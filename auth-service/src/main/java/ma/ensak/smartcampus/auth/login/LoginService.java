@@ -29,24 +29,28 @@ public class LoginService {
     }
 
     public LoginResult authenticate(String email, String password, String ipAddress) {
+        return login(email, password, ipAddress).result();
+    }
+
+    public LoginOutcome login(String email, String password, String ipAddress) {
         if (email == null || !email.toLowerCase(Locale.ROOT).endsWith(DOMAIN)) {
-            return LoginResult.INVALID_EMAIL_FORMAT;
+            return LoginOutcome.failure(LoginResult.INVALID_EMAIL_FORMAT);
         }
 
         User user = users.findByEmailIgnoreCase(email).orElse(null);
         if (user == null) {
-            return LoginResult.INVALID_CREDENTIALS;
+            return LoginOutcome.failure(LoginResult.INVALID_CREDENTIALS);
         }
         if (!user.isActive()) {
-            return LoginResult.INACTIVE_ACCOUNT;
+            return LoginOutcome.failure(LoginResult.INACTIVE_ACCOUNT);
         }
 
         if (password != null && passwordEncoder.matches(password, user.getPasswordHash())) {
             loginAttempts.registerSuccess(user);
-            return LoginResult.SUCCESS;
+            return new LoginOutcome(LoginResult.SUCCESS, user);
         }
 
         boolean logged = loginAttempts.registerFailure(user, ipAddress);
-        return logged ? LoginResult.LOCKED_AND_LOGGED : LoginResult.INVALID_CREDENTIALS;
+        return LoginOutcome.failure(logged ? LoginResult.LOCKED_AND_LOGGED : LoginResult.INVALID_CREDENTIALS);
     }
 }

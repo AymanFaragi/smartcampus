@@ -1,4 +1,6 @@
 package ma.ensak.smartcampus.auth.login;
 
-public record LoginResponse(String status, String message) {
+import ma.ensak.smartcampus.auth.user.UserView;
+
+public record LoginResponse(String token, long expiresIn, UserView user) {
 }
