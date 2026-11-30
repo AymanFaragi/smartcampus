@@ -1,8 +1,2 @@
-# Seul le JAR de target/ est necessaire au build
-target/*
-!auth-service/target/auth-service.jar
-.git/
-.idea/
-.vscode/
-*.iml
-docs/
+*
+!*/target/*.jar
