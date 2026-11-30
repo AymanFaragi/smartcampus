@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: smartcampus-config
+  labels:
+    app: smartcampus
+data:
+  DDL_AUTO: "create-drop"
+  LOGGING_LEVEL_MA_ENSAK_SMARTCAMPUS: "INFO"
