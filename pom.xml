@@ -23,6 +23,7 @@
     <module>auth-service</module>
     <module>api-gateway</module>
     <module>room-service</module>
+    <module>booking-service</module>
   </modules>
 
   <properties>
