@@ -6,16 +6,23 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.UUID;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.jayway.jsonpath.JsonPath;
+
+import ma.ensak.smartcampus.auth.user.Role;
+import ma.ensak.smartcampus.auth.user.User;
+import ma.ensak.smartcampus.auth.user.UserRepository;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -26,6 +33,12 @@ class AuthControllerTest {
 
     @Autowired
     private JwtDecoder jwtDecoder;
+
+    @Autowired
+    private UserRepository users;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     private static String body(String email, String password) {
         return "{\"email\":\"" + email + "\",\"password\":\"" + password + "\"}";
@@ -78,6 +91,22 @@ class AuthControllerTest {
                         .content(body("etudiant@gmail.com", "Secret123")))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.detail").value(AuthController.FORMAT_MESSAGE));
+    }
+
+    @Test
+    void troisiemeEchec_423_puisVerrouilleMemeAvecLeBonMotDePasse() throws Exception {
+        String email = "verrou-" + UUID.randomUUID() + "@usms.ac.ma";
+        users.save(new User(email, passwordEncoder.encode("Secret123"), Role.ETUDIANT, true));
+
+        for (int i = 1; i < LoginAttemptService.MAX_ATTEMPTS; i++) {
+            mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content(body(email, "faux")))
+                    .andExpect(status().isUnauthorized());
+        }
+        mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content(body(email, "faux")))
+                .andExpect(status().isLocked())
+                .andExpect(jsonPath("$.detail").value(AuthController.LOCKED_MESSAGE));
+        mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content(body(email, "Secret123")))
+                .andExpect(status().isLocked());
     }
 
     @Test

@@ -37,6 +37,8 @@ public class User {
 
     private LocalDateTime lastLoginAt;
 
+    private LocalDateTime lockedUntil;
+
     protected User() {
     }
 
@@ -75,6 +77,19 @@ public class User {
         return lastLoginAt;
     }
 
+    public LocalDateTime getLockedUntil() {
+        return lockedUntil;
+    }
+
+    public boolean isLockedAt(LocalDateTime now) {
+        return lockedUntil != null && now.isBefore(lockedUntil);
+    }
+
+    public void lockUntil(LocalDateTime until) {
+        lockedUntil = until;
+        failedAttempts = 0;
+    }
+
     /** Ajoute un échec de connexion et renvoie le nombre d'échecs consécutifs. */
     public int registerFailedAttempt() {
         return ++failedAttempts;
@@ -83,6 +98,7 @@ public class User {
     /** Connexion réussie : remet le compteur d'échecs à zéro et date la connexion. */
     public void registerSuccessfulLogin(LocalDateTime at) {
         failedAttempts = 0;
+        lockedUntil = null;
         lastLoginAt = at;
     }
 }

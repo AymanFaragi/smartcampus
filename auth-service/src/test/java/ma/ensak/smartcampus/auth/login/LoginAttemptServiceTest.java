@@ -5,6 +5,11 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -20,6 +25,8 @@ import ma.ensak.smartcampus.auth.user.UserRepository;
 @ExtendWith(MockitoExtension.class)
 class LoginAttemptServiceTest {
 
+    private static final Instant NOW = Instant.parse("2026-11-30T10:00:00Z");
+
     @Mock
     private UserRepository users;
 
@@ -31,7 +38,7 @@ class LoginAttemptServiceTest {
 
     @BeforeEach
     void setUp() {
-        loginAttempts = new LoginAttemptService(users, securityEvents);
+        loginAttempts = new LoginAttemptService(users, securityEvents, Clock.fixed(NOW, ZoneOffset.UTC));
         user = new User("etudiant@usms.ac.ma", "$2a$hash", Role.ETUDIANT, true);
     }
 
@@ -55,6 +62,19 @@ class LoginAttemptServiceTest {
         verify(securityEvents).save(event.capture());
         assertThat(event.getValue().getEmail()).isEqualTo("etudiant@usms.ac.ma");
         assertThat(event.getValue().getIpAddress()).isEqualTo("10.0.0.1");
+    }
+
+    @Test
+    void seuilAtteint_compteVerrouilleQuinzeMinutes() {
+        for (int i = 0; i < LoginAttemptService.MAX_ATTEMPTS; i++) {
+            loginAttempts.registerFailure(user, "10.0.0.1");
+        }
+
+        LocalDateTime now = LocalDateTime.ofInstant(NOW, ZoneOffset.UTC);
+        assertThat(user.getLockedUntil()).isEqualTo(now.plusMinutes(15));
+        assertThat(user.isLockedAt(now.plusMinutes(14))).isTrue();
+        assertThat(user.isLockedAt(now.plusMinutes(15))).isFalse();
+        assertThat(user.getFailedAttempts()).isZero();
     }
 
     @Test

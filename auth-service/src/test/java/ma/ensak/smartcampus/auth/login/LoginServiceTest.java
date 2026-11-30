@@ -2,6 +2,8 @@ package ma.ensak.smartcampus.auth.login;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
@@ -78,7 +80,7 @@ class LoginServiceTest {
         String email = newAccount(true);
         loginService.authenticate(email, "x", IP);
         loginService.authenticate(email, "x", IP);
-        assertThat(loginService.authenticate(email, "x", IP)).isEqualTo(LoginResult.LOCKED_AND_LOGGED);
+        assertThat(loginService.authenticate(email, "x", IP)).isEqualTo(LoginResult.ACCOUNT_LOCKED);
 
         assertThat(securityEvents.findByEmailIgnoreCase(email))
                 .singleElement()
@@ -86,6 +88,28 @@ class LoginServiceTest {
                     assertThat(event.getIpAddress()).isEqualTo(IP);
                     assertThat(event.getOccurredAt()).isNotNull();
                 });
+    }
+
+    @Test
+    void motDePasseCorrectPendantLeVerrouillage_refuse() {
+        String email = newAccount(true);
+        for (int i = 0; i < LoginAttemptService.MAX_ATTEMPTS; i++) {
+            loginService.authenticate(email, "x", IP);
+        }
+
+        assertThat(loginService.authenticate(email, "Secret123", IP)).isEqualTo(LoginResult.ACCOUNT_LOCKED);
+        assertThat(failedAttempts(email)).isZero();
+    }
+
+    @Test
+    void verrouExpire_connexionReussie() {
+        String email = newAccount(true);
+        User user = users.findByEmailIgnoreCase(email).orElseThrow();
+        user.lockUntil(LocalDateTime.now(ZoneOffset.UTC).minusMinutes(1));
+        users.save(user);
+
+        assertThat(loginService.authenticate(email, "Secret123", IP)).isEqualTo(LoginResult.SUCCESS);
+        assertThat(users.findByEmailIgnoreCase(email).orElseThrow().getLockedUntil()).isNull();
     }
 
     @Test

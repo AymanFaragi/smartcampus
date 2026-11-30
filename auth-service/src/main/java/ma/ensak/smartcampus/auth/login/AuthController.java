@@ -24,6 +24,7 @@ import ma.ensak.smartcampus.common.security.CurrentUser;
 public class AuthController {
 
     static final String FORMAT_MESSAGE = "Format d'e-mail invalide (domaine institutionnel requis)";
+    static final String LOCKED_MESSAGE = "Compte temporairement verrouillé, réessayez plus tard";
 
     private final LoginService loginService;
     private final TokenService tokenService;
@@ -54,9 +55,11 @@ public class AuthController {
     }
 
     private static ResponseEntity<ProblemDetail> failure(LoginResult result) {
-        ProblemDetail problem = result == LoginResult.INVALID_EMAIL_FORMAT
-                ? ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, FORMAT_MESSAGE)
-                : ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, LoginService.ERROR_MESSAGE);
+        ProblemDetail problem = switch (result) {
+            case INVALID_EMAIL_FORMAT -> ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, FORMAT_MESSAGE);
+            case ACCOUNT_LOCKED -> ProblemDetail.forStatusAndDetail(HttpStatus.LOCKED, LOCKED_MESSAGE);
+            default -> ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, LoginService.ERROR_MESSAGE);
+        };
         problem.setProperty("code", result.name());
         return ResponseEntity.status(problem.getStatus()).body(problem);
     }

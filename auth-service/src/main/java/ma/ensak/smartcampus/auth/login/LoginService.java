@@ -1,5 +1,7 @@
 package ma.ensak.smartcampus.auth.login;
 
+import java.time.Clock;
+import java.time.LocalDateTime;
 import java.util.Locale;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -17,11 +19,14 @@ public class LoginService {
     private final UserRepository users;
     private final PasswordEncoder passwordEncoder;
     private final LoginAttemptService loginAttempts;
+    private final Clock clock;
 
-    public LoginService(UserRepository users, PasswordEncoder passwordEncoder, LoginAttemptService loginAttempts) {
+    public LoginService(UserRepository users, PasswordEncoder passwordEncoder, LoginAttemptService loginAttempts,
+                        Clock clock) {
         this.users = users;
         this.passwordEncoder = passwordEncoder;
         this.loginAttempts = loginAttempts;
+        this.clock = clock;
     }
 
     public LoginResult authenticate(String email, String password) {
@@ -44,6 +49,9 @@ public class LoginService {
         if (!user.isActive()) {
             return LoginOutcome.failure(LoginResult.INACTIVE_ACCOUNT);
         }
+        if (user.isLockedAt(LocalDateTime.now(clock))) {
+            return LoginOutcome.failure(LoginResult.ACCOUNT_LOCKED);
+        }
 
         if (password != null && passwordEncoder.matches(password, user.getPasswordHash())) {
             loginAttempts.registerSuccess(user);
@@ -51,6 +59,6 @@ public class LoginService {
         }
 
         boolean logged = loginAttempts.registerFailure(user, ipAddress);
-        return LoginOutcome.failure(logged ? LoginResult.LOCKED_AND_LOGGED : LoginResult.INVALID_CREDENTIALS);
+        return LoginOutcome.failure(logged ? LoginResult.ACCOUNT_LOCKED : LoginResult.INVALID_CREDENTIALS);
     }
 }
