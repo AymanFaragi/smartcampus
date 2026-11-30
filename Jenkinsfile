@@ -16,14 +16,19 @@ pipeline {
 
         stage('Test') {
             steps {
-                sh 'mvn -B test'
+                sh 'mvn -B verify'
+            }
+            post {
+                always {
+                    junit allowEmptyResults: true, testResults: '**/target/surefire-reports/*.xml'
+                }
             }
         }
     }
 
     post {
         success {
-            archiveArtifacts artifacts: '*/target/*.jar', fingerprint: true
+            archiveArtifacts artifacts: '*-service/target/*.jar, api-gateway/target/*.jar', fingerprint: true
         }
     }
 }
