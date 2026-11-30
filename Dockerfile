@@ -4,7 +4,7 @@ WORKDIR /app
 
 RUN addgroup -S app && adduser -S app -G app
 
-COPY --chown=app:app target/smartcampus-0.1.0.jar app.jar
+COPY --chown=app:app auth-service/target/auth-service.jar app.jar
 
 USER app
 

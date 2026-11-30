@@ -1,6 +1,6 @@
 # Seul le JAR de target/ est necessaire au build
 target/*
-!target/smartcampus-0.1.0.jar
+!auth-service/target/auth-service.jar
 .git/
 .idea/
 .vscode/
