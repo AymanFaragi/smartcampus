@@ -1,0 +1,151 @@
+package ma.ensak.smartcampus.gateway;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+import javax.crypto.spec.SecretKeySpec;
+
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jwt.JwsHeader;
+import org.springframework.security.oauth2.jwt.JwtClaimsSet;
+import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
+import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.web.reactive.server.WebTestClient;
+
+import com.nimbusds.jose.jwk.source.ImmutableSecret;
+import com.sun.net.httpserver.HttpServer;
+
+@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT,
+        properties = "smartcampus.jwt.secret=" + ApiGatewayTest.SECRET)
+class ApiGatewayTest {
+
+    static final String SECRET = "cle-de-test-uniquement-pour-les-tests-gateway";
+
+    private static final Map<String, Map<String, List<String>>> received = new ConcurrentHashMap<>();
+    private static final HttpServer backend = startBackend();
+
+    @Autowired
+    private WebTestClient client;
+
+    private static HttpServer startBackend() {
+        try {
+            HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+            server.createContext("/", exchange -> {
+                received.put(exchange.getRequestURI().getPath(), Map.copyOf(exchange.getRequestHeaders()));
+                byte[] body = "{\"ok\":true}".getBytes(StandardCharsets.UTF_8);
+                exchange.getResponseHeaders().add("Content-Type", "application/json");
+                exchange.sendResponseHeaders(200, body.length);
+                exchange.getResponseBody().write(body);
+                exchange.close();
+            });
+            server.start();
+            return server;
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    @DynamicPropertySource
+    static void routes(DynamicPropertyRegistry registry) {
+        String url = "http://127.0.0.1:" + backend.getAddress().getPort();
+        registry.add("AUTH_SERVICE_URL", () -> url);
+        registry.add("ROOM_SERVICE_URL", () -> url);
+        registry.add("BOOKING_SERVICE_URL", () -> url);
+        registry.add("INCIDENT_SERVICE_URL", () -> url);
+    }
+
+    @AfterAll
+    static void stopBackend() {
+        backend.stop(0);
+    }
+
+    @BeforeEach
+    void reset() {
+        received.clear();
+    }
+
+    private static String token(String secret, Instant expiresAt) {
+        var key = new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
+        JwtClaimsSet claims = JwtClaimsSet.builder()
+                .issuer("smartcampus")
+                .subject("7")
+                .claim("email", "etudiant@usms.ac.ma")
+                .claim("role", "ETUDIANT")
+                .issuedAt(expiresAt.minus(Duration.ofHours(1)))
+                .expiresAt(expiresAt)
+                .build();
+        return new NimbusJwtEncoder(new ImmutableSecret<>(key))
+                .encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), claims))
+                .getTokenValue();
+    }
+
+    private static String validToken() {
+        return token(SECRET, Instant.now().plus(Duration.ofMinutes(30)));
+    }
+
+    private static List<String> header(String path, String name) {
+        return received.getOrDefault(path, Map.of()).entrySet().stream()
+                .filter(e -> e.getKey().equalsIgnoreCase(name))
+                .flatMap(e -> e.getValue().stream())
+                .collect(ArrayList::new, ArrayList::add, ArrayList::addAll);
+    }
+
+    @Test
+    void connexion_sansJeton_routeeVersAuthService() {
+        client.post().uri("/api/auth/login").contentType(MediaType.APPLICATION_JSON).bodyValue("{}")
+                .exchange()
+                .expectStatus().isOk();
+        assertThat(received).containsKey("/api/auth/login");
+    }
+
+    @Test
+    void routeProtegee_sansJeton_401_etNonTransmise() {
+        client.get().uri("/api/rooms").exchange()
+                .expectStatus().isUnauthorized()
+                .expectHeader().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON);
+        assertThat(received).isEmpty();
+    }
+
+    @Test
+    void jetonValide_routeEtJetonTransmis_enTetesXUserSupprimes() {
+        String token = validToken();
+        client.get().uri("/api/rooms")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                .header("X-User-Role", "ADMIN")
+                .header("X-User-Id", "1")
+                .exchange()
+                .expectStatus().isOk();
+
+        assertThat(header("/api/rooms", "Authorization")).containsExactly("Bearer " + token);
+        assertThat(header("/api/rooms", "X-User-Role")).isEmpty();
+        assertThat(header("/api/rooms", "X-User-Id")).isEmpty();
+    }
+
+    @Test
+    void cheminsInternes_jamaisRoutes() {
+        client.get().uri("/internal/rooms/1")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + validToken())
+                .exchange()
+                .expectStatus().isForbidden();
+        assertThat(received).isEmpty();
+    }
+}
