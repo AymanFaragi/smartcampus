@@ -60,7 +60,6 @@ public class AuthController {
             case ACCOUNT_LOCKED -> ProblemDetail.forStatusAndDetail(HttpStatus.LOCKED, LOCKED_MESSAGE);
             default -> ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, LoginService.ERROR_MESSAGE);
         };
-        problem.setProperty("code", result.name());
         return ResponseEntity.status(problem.getStatus()).body(problem);
     }
 }

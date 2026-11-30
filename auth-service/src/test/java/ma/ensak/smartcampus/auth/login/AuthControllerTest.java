@@ -86,6 +86,25 @@ class AuthControllerTest {
     }
 
     @Test
+    void compteInactifEtEmailInconnu_memeReponseQuUnMauvaisMotDePasse() throws Exception {
+        String wrongPassword = mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content(body("etudiant@usms.ac.ma", "faux")))
+                .andExpect(status().isUnauthorized())
+                .andReturn().getResponse().getContentAsString();
+        String inactive = mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content(body("ancien@usms.ac.ma", "Secret123")))
+                .andExpect(status().isUnauthorized())
+                .andReturn().getResponse().getContentAsString();
+        String unknown = mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content(body("inconnu@usms.ac.ma", "Secret123")))
+                .andExpect(status().isUnauthorized())
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(inactive).isEqualTo(wrongPassword).doesNotContain("INACTIVE");
+        assertThat(unknown).isEqualTo(wrongPassword);
+    }
+
+    @Test
     void domaineNonInstitutionnel_400() throws Exception {
         mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
                         .content(body("etudiant@gmail.com", "Secret123")))
