@@ -7,6 +7,7 @@ import java.util.Locale;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import ma.ensak.smartcampus.auth.user.PasswordPolicy;
 import ma.ensak.smartcampus.auth.user.User;
 import ma.ensak.smartcampus.auth.user.UserRepository;
 
@@ -14,7 +15,6 @@ import ma.ensak.smartcampus.auth.user.UserRepository;
 public class LoginService {
 
     public static final String ERROR_MESSAGE = "E-mail ou mot de passe incorrect";
-    private static final String DOMAIN = "@usms.ac.ma";
 
     private final UserRepository users;
     private final PasswordEncoder passwordEncoder;
@@ -38,7 +38,7 @@ public class LoginService {
     }
 
     public LoginOutcome login(String email, String password, String ipAddress) {
-        if (email == null || !email.toLowerCase(Locale.ROOT).endsWith(DOMAIN)) {
+        if (email == null || !email.toLowerCase(Locale.ROOT).endsWith(PasswordPolicy.DOMAIN)) {
             return LoginOutcome.failure(LoginResult.INVALID_EMAIL_FORMAT);
         }
 
