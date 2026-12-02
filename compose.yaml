@@ -131,5 +131,17 @@ services:
       incident-service:
         condition: service_healthy
 
+  frontend:
+    build:
+      context: ./frontend
+    image: smartcampus-frontend:dev
+    restart: unless-stopped
+    mem_limit: 64m
+    ports:
+      - "${FRONTEND_PORT:-4200}:8080"
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+
 volumes:
   postgres_data:
