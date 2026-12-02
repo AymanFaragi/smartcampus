@@ -1,5 +1,6 @@
 package ma.ensak.smartcampus.common.security;
 
+import java.util.Arrays;
 import java.util.List;
 
 import org.springframework.boot.autoconfigure.AutoConfiguration;
@@ -20,7 +21,11 @@ import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
+import org.springframework.security.oauth2.server.resource.web.BearerTokenResolver;
+import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.security.web.util.matcher.RequestMatcher;
 import org.springframework.web.method.support.HandlerMethodArgumentResolver;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
@@ -68,6 +73,7 @@ public class SecurityAutoConfiguration {
                         .requestMatchers("/error").permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth -> oauth
+                        .bearerTokenResolver(ignoringPublicPaths(paths))
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(converter))
                         .authenticationEntryPoint(ProblemResponses.unauthorized(mapper))
                         .accessDeniedHandler(ProblemResponses.forbidden(mapper)))
@@ -75,6 +81,17 @@ public class SecurityAutoConfiguration {
                         .authenticationEntryPoint(ProblemResponses.unauthorized(mapper))
                         .accessDeniedHandler(ProblemResponses.forbidden(mapper)));
         return http.build();
+    }
+
+    /** Sur un chemin public, un jeton envoyé (expiré, révoqué...) est ignoré au lieu de provoquer un 401. */
+    private static BearerTokenResolver ignoringPublicPaths(String[] publicPaths) {
+        DefaultBearerTokenResolver resolver = new DefaultBearerTokenResolver();
+        List<RequestMatcher> matchers = Arrays.stream(publicPaths)
+                .map(path -> (RequestMatcher) PathPatternRequestMatcher.withDefaults().matcher(path))
+                .toList();
+        return request -> matchers.stream().anyMatch(matcher -> matcher.matches(request))
+                ? null
+                : resolver.resolve(request);
     }
 
     @Bean

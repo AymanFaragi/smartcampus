@@ -101,6 +101,12 @@ class SecurityAutoConfigurationTest {
     }
 
     @Test
+    void cheminPublic_jetonInvalideIgnore_200() throws Exception {
+        mvc.perform(get("/test/public").header("Authorization", "Bearer jeton-invalide"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
     void jetonExpire_401() throws Exception {
         String expired = token(SECRET, "smartcampus", "ADMIN", Instant.now().minus(Duration.ofMinutes(5)));
         mvc.perform(get("/test/me").header("Authorization", "Bearer " + expired))
