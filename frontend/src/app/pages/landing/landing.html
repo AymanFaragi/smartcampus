@@ -1,0 +1,64 @@
+<div class="stage">
+  <header class="nav-wrap">
+    <nav class="nav-pill glass" aria-label="Navigation">
+      <app-brand />
+      <div class="actions">
+        <app-theme-toggle />
+        <a class="btn btn-gold" routerLink="/connexion">Se connecter</a>
+      </div>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <p class="kicker">Salles · réservations · signalements</p>
+    <h1>
+      <span class="dim">Trouvez une salle,</span>
+      <span class="rust">réservez-la</span>
+      en deux minutes.
+    </h1>
+    <p class="lede">
+      La plateforme de l'ENSA Khouribga pour trouver une salle libre, la réserver et signaler un
+      problème.
+    </p>
+    <a class="btn btn-gold" routerLink="/connexion"
+      >Se connecter <span aria-hidden="true">→</span></a
+    >
+    <ul class="facts mono">
+      <li>Compte institutionnel &#64;usms.ac.ma</li>
+      <li>Gratuit</li>
+      <li>Disponible 8h–20h</li>
+    </ul>
+  </section>
+</div>
+
+<section class="section">
+  <p class="kicker">Comment ça marche</p>
+  <ol class="rows">
+    @for (step of steps; track step.code) {
+      <li class="row">
+        <button
+          type="button"
+          class="row-head"
+          [attr.aria-expanded]="open() === step.code"
+          (click)="toggle(step.code)"
+        >
+          <span class="mono dim">{{ step.code }}</span>
+          <span class="row-name">{{ step.name }}</span>
+          <span class="mono" aria-hidden="true">{{ open() === step.code ? '−' : '+' }}</span>
+        </button>
+        @if (open() === step.code) {
+          <p class="row-body">{{ step.text }}</p>
+        }
+      </li>
+    }
+  </ol>
+</section>
+
+<section class="section final">
+  <h2>À vous de <em>jouer</em>.</h2>
+  <a class="btn btn-gold" routerLink="/connexion">Se connecter <span aria-hidden="true">→</span></a>
+</section>
+
+<footer class="footer">
+  <span>© {{ year }} SmartCampus · ENSA Khouribga</span>
+</footer>

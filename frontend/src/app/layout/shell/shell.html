@@ -1,0 +1,112 @@
+<header class="nav-wrap">
+  <nav class="nav-pill glass" aria-label="Navigation principale">
+    <app-brand />
+
+    <ul class="links">
+      <li><a routerLink="/salles" routerLinkActive="active">Salles</a></li>
+      <li><a routerLink="/reserver" routerLinkActive="active">Réserver</a></li>
+      <li><a routerLink="/mes-reservations" routerLinkActive="active">Mes réservations</a></li>
+      <li>
+        <a routerLink="/signalements" routerLinkActive="active">Signalements</a>
+      </li>
+      @if (isAdmin()) {
+        <li class="dropdown">
+          <button
+            type="button"
+            class="link-button"
+            [class.active]="router.url.startsWith('/admin')"
+            [attr.aria-expanded]="adminOpen()"
+            (click)="toggleAdminMenu()"
+          >
+            Administration ▾
+          </button>
+          @if (adminOpen()) {
+            <ul class="menu glass">
+              <li><a routerLink="/admin/salles" (click)="closeMenus()">Salles</a></li>
+              <li><a routerLink="/admin/signalements" (click)="closeMenus()">Signalements</a></li>
+              <li><a routerLink="/admin/comptes" (click)="closeMenus()">Comptes</a></li>
+              <li>
+                <a routerLink="/admin/securite" (click)="closeMenus()">Journal de sécurité</a>
+              </li>
+            </ul>
+          }
+        </li>
+      }
+    </ul>
+
+    <div class="actions">
+      <app-theme-toggle />
+      <div class="dropdown">
+        <button
+          type="button"
+          class="user-button"
+          aria-label="Menu utilisateur"
+          [attr.aria-expanded]="menuOpen()"
+          (click)="toggleUserMenu()"
+        >
+          <span class="initials">{{ initials() }}</span>
+          <span class="role mono">{{ roleLabel() }}</span>
+        </button>
+        @if (menuOpen()) {
+          <div class="menu glass user-menu">
+            <p class="email">{{ user()?.email }}</p>
+            <p class="mono dim">{{ roleLabel() }}</p>
+            <a routerLink="/profil" (click)="closeMenus()">Mon profil</a>
+            <button type="button" class="link-button" (click)="logout()">Se déconnecter</button>
+          </div>
+        }
+      </div>
+      <button
+        type="button"
+        class="icon-button burger"
+        aria-label="Ouvrir le menu"
+        (click)="sheetOpen.set(true)"
+      >
+        ☰
+      </button>
+    </div>
+  </nav>
+</header>
+
+@if (sheetOpen()) {
+  <div class="sheet glass" role="dialog" aria-label="Menu">
+    <button
+      type="button"
+      class="icon-button close"
+      aria-label="Fermer le menu"
+      (click)="sheetOpen.set(false)"
+    >
+      ✕
+    </button>
+    <a routerLink="/salles" (click)="closeMenus()">Salles</a>
+    <a routerLink="/reserver" (click)="closeMenus()">Réserver</a>
+    <a routerLink="/mes-reservations" (click)="closeMenus()">Mes réservations</a>
+    <a routerLink="/signalements" (click)="closeMenus()">Signalements</a>
+    @if (isAdmin()) {
+      <p class="mono dim">Administration</p>
+      <a routerLink="/admin/salles" (click)="closeMenus()">Salles</a>
+      <a routerLink="/admin/signalements" (click)="closeMenus()">Signalements</a>
+      <a routerLink="/admin/comptes" (click)="closeMenus()">Comptes</a>
+      <a routerLink="/admin/securite" (click)="closeMenus()">Journal de sécurité</a>
+    }
+    <hr />
+    <a routerLink="/profil" (click)="closeMenus()">Mon profil</a>
+    <button type="button" class="link-button" (click)="logout()">Se déconnecter</button>
+  </div>
+}
+
+@if (status.unavailable()) {
+  <div class="banner" role="alert">
+    <span>Un service est momentanément indisponible. Réessayez dans quelques instants.</span>
+    <button type="button" class="btn btn-ghost" (click)="retry()">Réessayer</button>
+  </div>
+}
+
+<main class="page">
+  <router-outlet />
+</main>
+
+<footer class="footer">
+  <span>© {{ year }} SmartCampus · ENSA Khouribga</span>
+  <span class="footer-links"><a href="#">Aide</a><a href="#">Confidentialité</a></span>
+</footer>

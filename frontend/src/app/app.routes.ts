@@ -1,3 +1,92 @@
 import { Routes } from '@angular/router';
 
-export const routes: Routes = [];
+import { authGuard, guestGuard, roleGuard } from './core/guards';
+import { PageInfo } from './pages/placeholder/placeholder';
+
+const placeholder = () => import('./pages/placeholder/placeholder').then((m) => m.Placeholder);
+
+function page(path: string, title: string, info: PageInfo): Routes[number] {
+  return {
+    path,
+    title: `${title} · SmartCampus`,
+    loadComponent: placeholder,
+    data: { page: info },
+  };
+}
+
+export const routes: Routes = [
+  {
+    path: '',
+    pathMatch: 'full',
+    canActivate: [guestGuard],
+    title: 'SmartCampus',
+    loadComponent: () => import('./pages/landing/landing').then((m) => m.Landing),
+  },
+  {
+    path: 'connexion',
+    canActivate: [guestGuard],
+    title: 'Connexion · SmartCampus',
+    loadComponent: () => import('./pages/login/login').then((m) => m.Login),
+  },
+  {
+    path: '',
+    canActivate: [authGuard],
+    loadComponent: () => import('./layout/shell/shell').then((m) => m.Shell),
+    children: [
+      page('tableau-de-bord', 'Tableau de bord', { kicker: 'Tableau de bord', title: 'Bonjour.' }),
+      page('salles', 'Salles', {
+        kicker: 'Salles',
+        title: 'Trouver une salle',
+        lede: 'Filtrez par capacité, équipement et créneau libre.',
+      }),
+      page('salles/:id', 'Salle', { kicker: 'Salle', title: "Détail d'une salle" }),
+      page('reserver', 'Réserver', { kicker: 'Réservation', title: 'Réserver une salle' }),
+      page('mes-reservations', 'Mes réservations', {
+        kicker: 'Réservations',
+        title: 'Mes réservations',
+      }),
+      page('signalements/nouveau', 'Signaler un problème', {
+        kicker: 'Signalement',
+        title: 'Signaler un problème',
+      }),
+      page('signalements', 'Mes signalements', {
+        kicker: 'Signalements',
+        title: 'Mes signalements',
+      }),
+      page('profil', 'Mon profil', { kicker: 'Profil', title: 'Mon profil' }),
+      {
+        path: 'admin',
+        canActivate: [roleGuard('ADMIN')],
+        children: [
+          { path: '', pathMatch: 'full', redirectTo: 'salles' },
+          page('salles', 'Administration', {
+            kicker: 'Administration · Salles',
+            title: 'Gérer les salles',
+          }),
+          page('signalements', 'Administration', {
+            kicker: 'Administration · Signalements',
+            title: 'Traiter les signalements',
+          }),
+          page('comptes', 'Administration', {
+            kicker: 'Administration · Comptes',
+            title: 'Comptes',
+          }),
+          page('securite', 'Administration', {
+            kicker: 'Administration · Journal de sécurité',
+            title: 'Journal de sécurité',
+          }),
+        ],
+      },
+      {
+        path: 'acces-refuse',
+        title: 'Accès refusé · SmartCampus',
+        loadComponent: () => import('./pages/forbidden/forbidden').then((m) => m.Forbidden),
+      },
+    ],
+  },
+  {
+    path: '**',
+    title: 'Page introuvable · SmartCampus',
+    loadComponent: () => import('./pages/not-found/not-found').then((m) => m.NotFound),
+  },
+];
