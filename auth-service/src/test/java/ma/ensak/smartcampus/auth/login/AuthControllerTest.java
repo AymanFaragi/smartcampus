@@ -70,6 +70,7 @@ class AuthControllerTest {
 
         assertThat(jwt.getClaimAsString("iss")).isEqualTo("smartcampus");
         assertThat(jwt.getSubject()).isNotBlank();
+        assertThat(jwt.getId()).isNotBlank();
         assertThat(jwt.getClaimAsString("email")).isEqualTo("admin@usms.ac.ma");
         assertThat(jwt.getClaimAsString("role")).isEqualTo("ADMIN");
         assertThat(jwt.getHeaders()).containsEntry("alg", "HS256");
