@@ -3,16 +3,19 @@ package ma.ensak.smartcampus.auth.login;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
+import ma.ensak.smartcampus.auth.token.LogoutService;
 import ma.ensak.smartcampus.auth.token.TokenService;
 import ma.ensak.smartcampus.auth.token.TokenService.IssuedToken;
 import ma.ensak.smartcampus.auth.user.UserRepository;
@@ -25,14 +28,18 @@ public class AuthController {
 
     static final String FORMAT_MESSAGE = "Format d'e-mail invalide (domaine institutionnel requis)";
     static final String LOCKED_MESSAGE = "Compte temporairement verrouillé, réessayez plus tard";
+    private static final String BEARER = "Bearer ";
 
     private final LoginService loginService;
     private final TokenService tokenService;
+    private final LogoutService logoutService;
     private final UserRepository users;
 
-    public AuthController(LoginService loginService, TokenService tokenService, UserRepository users) {
+    public AuthController(LoginService loginService, TokenService tokenService, LogoutService logoutService,
+                          UserRepository users) {
         this.loginService = loginService;
         this.tokenService = tokenService;
+        this.logoutService = logoutService;
         this.users = users;
     }
 
@@ -45,6 +52,15 @@ public class AuthController {
                     UserView.of(outcome.user())));
         }
         return failure(outcome.result());
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(@RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false)
+                                       String authorization) {
+        if (authorization != null && authorization.regionMatches(true, 0, BEARER, 0, BEARER.length())) {
+            logoutService.logout(authorization.substring(BEARER.length()).trim());
+        }
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/me")
