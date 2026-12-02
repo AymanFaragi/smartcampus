@@ -10,6 +10,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 import javax.crypto.spec.SecretKeySpec;
@@ -34,11 +35,19 @@ import org.springframework.test.web.reactive.server.WebTestClient;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import com.sun.net.httpserver.HttpServer;
 
+import ma.ensak.smartcampus.gateway.revocation.RevocationListener;
+import ma.ensak.smartcampus.gateway.revocation.RevocationListener.Revocation;
+import ma.ensak.smartcampus.gateway.revocation.RevocationListener.RevocationMessage;
+import ma.ensak.smartcampus.gateway.revocation.RevokedTokens;
+
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT,
-        properties = "smartcampus.jwt.secret=" + ApiGatewayTest.SECRET)
+        properties = {"smartcampus.jwt.secret=" + ApiGatewayTest.SECRET,
+                "spring.rabbitmq.listener.simple.auto-startup=false"})
 class ApiGatewayTest {
 
     static final String SECRET = "cle-de-test-uniquement-pour-les-tests-gateway";
+    private static final String REVOKED_AT_STARTUP = "revoque-avant-le-demarrage";
+    private static final Instant LATER = Instant.now().plus(Duration.ofHours(1));
 
     private static final Map<String, Map<String, List<String>>> received = new ConcurrentHashMap<>();
     private static final HttpServer backend = startBackend();
@@ -46,12 +55,25 @@ class ApiGatewayTest {
     @Autowired
     private WebTestClient client;
 
+    @Autowired
+    private RevokedTokens revokedTokens;
+
+    @Autowired
+    private RevocationListener revocationListener;
+
     private static HttpServer startBackend() {
         try {
             HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
             server.createContext("/", exchange -> {
-                received.put(exchange.getRequestURI().getPath(), Map.copyOf(exchange.getRequestHeaders()));
-                byte[] body = "{\"ok\":true}".getBytes(StandardCharsets.UTF_8);
+                String path = exchange.getRequestURI().getPath();
+                byte[] body;
+                if (path.equals("/internal/revoked-tokens")) {
+                    body = ("[{\"tokenId\":\"" + REVOKED_AT_STARTUP + "\",\"expiresAt\":\"" + LATER + "\"}]")
+                            .getBytes(StandardCharsets.UTF_8);
+                } else {
+                    received.put(path, Map.copyOf(exchange.getRequestHeaders()));
+                    body = "{\"ok\":true}".getBytes(StandardCharsets.UTF_8);
+                }
                 exchange.getResponseHeaders().add("Content-Type", "application/json");
                 exchange.sendResponseHeaders(200, body.length);
                 exchange.getResponseBody().write(body);
@@ -84,8 +106,13 @@ class ApiGatewayTest {
     }
 
     private static String token(String secret, Instant expiresAt) {
+        return token(secret, expiresAt, UUID.randomUUID().toString());
+    }
+
+    private static String token(String secret, Instant expiresAt, String tokenId) {
         var key = new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
         JwtClaimsSet claims = JwtClaimsSet.builder()
+                .id(tokenId)
                 .issuer("smartcampus")
                 .subject("7")
                 .claim("email", "etudiant@usms.ac.ma")
@@ -189,5 +216,37 @@ class ApiGatewayTest {
                 .exchange()
                 .expectStatus().isOk()
                 .expectHeader().valueEquals(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, "http://localhost:4200");
+    }
+
+    @Test
+    void jetonRevoqueParEvenement_401_etNonTransmis() {
+        String tokenId = UUID.randomUUID().toString();
+        String token = token(SECRET, LATER, tokenId);
+        revocationListener.onTokenRevoked(new RevocationMessage(UUID.randomUUID(), "auth.token-revoked",
+                Instant.now(), new Revocation(tokenId, LATER)));
+
+        client.get().uri("/api/rooms").header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                .exchange()
+                .expectStatus().isUnauthorized();
+        assertThat(received).isEmpty();
+    }
+
+    @Test
+    void jetonRevoqueAvantLeDemarrage_synchroniseDepuisAuthService_401() throws InterruptedException {
+        for (int i = 0; i < 50 && !revokedTokens.isRevoked(REVOKED_AT_STARTUP); i++) {
+            Thread.sleep(100);
+        }
+        client.get().uri("/api/rooms")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + token(SECRET, LATER, REVOKED_AT_STARTUP))
+                .exchange()
+                .expectStatus().isUnauthorized();
+    }
+
+    @Test
+    void deconnexion_avecJetonInvalide_transmiseQuandMeme() {
+        client.post().uri("/api/auth/logout").header(HttpHeaders.AUTHORIZATION, "Bearer jeton-invalide")
+                .exchange()
+                .expectStatus().isOk();
+        assertThat(header("/api/auth/logout", "Authorization")).containsExactly("Bearer jeton-invalide");
     }
 }
