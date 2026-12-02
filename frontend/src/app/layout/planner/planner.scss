@@ -1,0 +1,112 @@
+:host {
+  display: block;
+}
+
+.grid {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.cell {
+  fill: var(--g-cell);
+}
+.gl {
+  stroke: var(--g-line);
+  stroke-width: 1;
+}
+.gl-half {
+  stroke: var(--g-line);
+  stroke-width: 1;
+  stroke-dasharray: 2 6;
+}
+.lab,
+.lab-sel {
+  font: 500 13px var(--font-mono);
+  letter-spacing: 0.04em;
+  fill: var(--g-label);
+}
+.lab-sel {
+  fill: var(--accent-text);
+}
+.hr {
+  font: 400 12px var(--font-mono);
+  fill: var(--g-label);
+}
+.bk {
+  fill: var(--g-block);
+  stroke: var(--g-edge);
+  stroke-width: 1;
+}
+.hatch {
+  fill: url(#planner-hatch);
+  pointer-events: none;
+}
+.hatch-line {
+  stroke: var(--g-hatch);
+  stroke-width: 1.5;
+}
+.bt {
+  font: 500 11px var(--font-mono);
+  letter-spacing: 0.04em;
+  fill: var(--g-btext);
+}
+.sel {
+  fill: var(--g-sel);
+}
+.sel-edge {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  animation: pulse 2.8s 1.6s ease-in-out infinite;
+}
+.sel-dot {
+  fill: var(--accent-text);
+}
+.sel-t {
+  font: 600 11px var(--font-mono);
+  letter-spacing: 0.14em;
+  fill: var(--accent-text);
+}
+.sel-time {
+  font: 500 11px var(--font-mono);
+  letter-spacing: 0.02em;
+  fill: var(--ink);
+  opacity: 0.72;
+}
+.prob {
+  fill: var(--hl);
+}
+.halo {
+  fill: var(--hl);
+  opacity: 0.22;
+  animation: halo 2.8s 1.6s ease-in-out infinite;
+}
+.row {
+  animation: rowin 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.pick {
+  animation: fadein 0.5s 1s both;
+}
+
+@keyframes rowin {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+}
+@keyframes fadein {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pulse {
+  50% {
+    stroke-opacity: 0.35;
+  }
+}
+@keyframes halo {
+  50% {
+    opacity: 0.5;
+  }
+}

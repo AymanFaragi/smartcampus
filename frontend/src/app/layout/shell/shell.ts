@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { ServiceStatus } from '../../core/service-status';
@@ -7,21 +7,58 @@ import { Brand } from '../brand/brand';
 import { ThemeToggle } from '../theme-toggle/theme-toggle';
 
 const ROLE_LABELS: Record<Role, string> = {
-  ETUDIANT: 'Étudiant',
-  ENSEIGNANT: 'Enseignant',
-  ADMIN: 'Admin',
+  ETUDIANT: 'ÉTUDIANT',
+  ENSEIGNANT: 'ENSEIGNANT',
+  ADMIN: 'ADMIN',
 };
+
+export const MAIN_LINKS = [
+  { path: '/salles', label: 'Salles' },
+  { path: '/reserver', label: 'Réserver' },
+  { path: '/mes-reservations', label: 'Mes réservations' },
+  { path: '/signalements', label: 'Signalements' },
+];
+
+export const ADMIN_LINKS = [
+  {
+    path: '/admin/salles',
+    label: 'Salles',
+    description: 'Créer, modifier et désactiver des salles',
+  },
+  {
+    path: '/admin/signalements',
+    label: 'Signalements',
+    description: 'Traiter les problèmes signalés',
+  },
+  { path: '/admin/comptes', label: 'Comptes', description: 'Créer, désactiver, déverrouiller' },
+  {
+    path: '/admin/securite',
+    label: 'Journal de sécurité',
+    description: 'Comptes verrouillés après trois échecs',
+  },
+];
+
+type Menu = 'admin' | 'user' | 'sheet' | null;
 
 @Component({
   selector: 'app-shell',
   imports: [RouterOutlet, RouterLink, RouterLinkActive, Brand, ThemeToggle],
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
+  host: {
+    '(document:click)': 'closeOnOutsideClick($event)',
+    '(document:keydown.escape)': 'closeMenus()',
+  },
 })
 export class Shell {
   private readonly session = inject(Session);
+  private readonly host = inject(ElementRef<HTMLElement>);
   protected readonly router = inject(Router);
   protected readonly status = inject(ServiceStatus);
+
+  protected readonly mainLinks = MAIN_LINKS;
+  protected readonly adminLinks = ADMIN_LINKS;
+  protected readonly year = new Date().getFullYear();
 
   protected readonly user = this.session.user;
   protected readonly isAdmin = computed(() => this.user()?.role === 'ADMIN');
@@ -39,25 +76,22 @@ export class Shell {
       .join('');
   });
 
-  protected readonly menuOpen = signal(false);
-  protected readonly adminOpen = signal(false);
-  protected readonly sheetOpen = signal(false);
-  protected readonly year = new Date().getFullYear();
+  protected readonly menu = signal<Menu>(null);
 
-  protected toggleUserMenu(): void {
-    this.menuOpen.update((open) => !open);
-    this.adminOpen.set(false);
-  }
-
-  protected toggleAdminMenu(): void {
-    this.adminOpen.update((open) => !open);
-    this.menuOpen.set(false);
+  protected toggle(menu: Exclude<Menu, null>): void {
+    this.menu.update((current) => (current === menu ? null : menu));
   }
 
   protected closeMenus(): void {
-    this.menuOpen.set(false);
-    this.adminOpen.set(false);
-    this.sheetOpen.set(false);
+    this.menu.set(null);
+  }
+
+  protected closeOnOutsideClick(event: MouseEvent): void {
+    const target = event.target as Node | null;
+    const inside = target && this.host.nativeElement.querySelector('.nav')?.contains(target);
+    if (!inside && this.menu() !== 'sheet') {
+      this.closeMenus();
+    }
   }
 
   protected retry(): void {

@@ -1,0 +1,72 @@
+<svg
+  class="grid"
+  [attr.viewBox]="'0 0 900 ' + (height() + 12)"
+  role="img"
+  aria-label="Planning de la journée : créneaux réservés par salle de 8 h à 20 h ; la salle A-204 est libre de 10:00 à 12:00"
+>
+  <defs>
+    <pattern
+      id="planner-hatch"
+      width="10"
+      height="10"
+      patternUnits="userSpaceOnUse"
+      patternTransform="rotate(45)"
+    >
+      <line class="hatch-line" x1="0" y1="0" x2="0" y2="10" />
+    </pattern>
+  </defs>
+  <rect class="cell" x="110" y="40" width="768" [attr.height]="height() - 40" />
+  @for (x of halves; track x) {
+    <line class="gl-half" [attr.x1]="x" [attr.x2]="x" y1="40" [attr.y2]="bottom()" />
+  }
+  @for (x of columns; track x) {
+    <line class="gl" [attr.x1]="x" [attr.x2]="x" y1="40" [attr.y2]="bottom()" />
+  }
+  @for (y of rowLines(); track y) {
+    <line class="gl" x1="0" x2="878" [attr.y1]="y" [attr.y2]="y" />
+  }
+  @for (hour of hours; track hour.x) {
+    <text class="hr" [attr.x]="hour.x" y="26">{{ hour.label }}</text>
+  }
+
+  @for (room of rooms(); track room.name) {
+    <text [attr.class]="room.selected ? 'lab-sel' : 'lab'" x="16" [attr.y]="room.labelY">
+      {{ room.name }}
+    </text>
+    <g class="row" [style.animation-delay]="room.delay">
+      @for (block of room.blocks; track block.x) {
+        <rect
+          class="bk"
+          [attr.x]="block.x"
+          [attr.y]="block.y"
+          [attr.width]="block.width"
+          height="43"
+          rx="8"
+        />
+        <rect
+          class="hatch"
+          [attr.x]="block.x + 0.5"
+          [attr.y]="block.y + 0.5"
+          [attr.width]="block.width - 1"
+          height="42"
+          rx="7.5"
+        />
+        @if (block.label) {
+          <text class="bt" [attr.x]="block.x + 11.5" [attr.y]="block.textY">{{ block.label }}</text>
+        }
+      }
+    </g>
+    @if (room.problem) {
+      <circle class="halo" cx="82" [attr.cy]="problemY" r="11" />
+      <circle class="prob" cx="82" [attr.cy]="problemY" r="5" />
+    }
+  }
+
+  <g class="pick">
+    <rect class="sel" x="241" y="114" width="122" height="44" rx="9" />
+    <rect class="sel-edge" x="241.75" y="114.75" width="120.5" height="42.5" rx="8.25" />
+    <circle class="sel-dot" cx="256" cy="128.5" r="3" />
+    <text class="sel-t" x="265" y="132.5">LIBRE</text>
+    <text class="sel-time" x="252" y="149">10:00–12:00</text>
+  </g>
+</svg>

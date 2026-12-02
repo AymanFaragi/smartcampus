@@ -33,7 +33,11 @@ export const routes: Routes = [
     canActivate: [authGuard],
     loadComponent: () => import('./layout/shell/shell').then((m) => m.Shell),
     children: [
-      page('tableau-de-bord', 'Tableau de bord', { kicker: 'Tableau de bord', title: 'Bonjour.' }),
+      page('tableau-de-bord', 'Tableau de bord', {
+        kicker: 'Tableau de bord',
+        dim: 'Bonjour,',
+        title: 'bienvenue.',
+      }),
       page('salles', 'Salles', {
         kicker: 'Salles',
         title: 'Trouver une salle',

@@ -6,6 +6,7 @@ import { map } from 'rxjs';
 export interface PageInfo {
   kicker: string;
   title: string;
+  dim?: string;
   lede?: string;
 }
 
@@ -13,28 +14,48 @@ export interface PageInfo {
 @Component({
   selector: 'app-placeholder',
   template: `
-    <header class="page-header">
-      <p class="kicker">{{ page().kicker }}</p>
-      <h1>{{ page().title }}</h1>
+    <div class="head">
+      <div>
+        <p class="kicker">{{ page().kicker }}</p>
+        <h1>
+          @if (page().dim) {
+            <span class="dim">{{ page().dim }}</span>
+          }
+          {{ page().title }}
+        </h1>
+      </div>
       @if (page().lede) {
         <p class="lede">{{ page().lede }}</p>
       }
-    </header>
-    <p class="empty mono">Bientôt disponible</p>
+    </div>
+    <div class="tile empty">
+      <span class="mono-label">Bientôt disponible</span>
+      <p>Cette page arrive avec une prochaine version.</p>
+    </div>
   `,
   styles: `
-    .empty {
-      padding: 2rem 0;
-      border-top: 1px solid var(--line);
+    .lede {
+      max-width: 28em;
+      padding-bottom: 8px;
+      font-size: 15px;
       color: var(--dim);
+    }
+    .empty {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 48px 24px;
+    }
+    .empty p {
+      font: 300 26px/1.1 var(--font-display);
+      font-stretch: 108%;
+      color: var(--muted);
     }
   `,
 })
 export class Placeholder {
   protected readonly page = toSignal(
     inject(ActivatedRoute).data.pipe(map((data) => data['page'] as PageInfo)),
-    {
-      requireSync: true,
-    },
+    { requireSync: true },
   );
 }

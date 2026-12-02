@@ -2,75 +2,388 @@
   display: block;
 }
 
-.stage {
-  min-height: 100dvh;
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 100vh;
 }
 
-.nav-wrap {
-  padding: 1rem;
+// Panneau gauche : logo, planning, accroche
+.visual {
+  position: relative;
+  overflow: hidden;
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 32px 48px 48px;
+
+  > :not(.visual-grid) {
+    position: relative;
+    z-index: 1;
+  }
 }
 
-.nav-pill {
+.visual-grid {
+  position: absolute;
+  z-index: 0;
+  top: 50%;
+  left: 50%;
+  width: 128%;
+  transform: translate(-46%, -56%);
+  mask-image:
+    linear-gradient(90deg, transparent 4%, #000 28%, #000 74%, transparent 98%),
+    linear-gradient(180deg, transparent 2%, #000 22%, #000 72%, transparent 96%);
+  mask-composite: intersect;
+}
+
+.tagline {
+  font: 300 clamp(44px, 4.6vw, 68px) / 0.95 var(--font-display);
+  font-stretch: 110%;
+  letter-spacing: -0.04em;
+  color: var(--dim);
+
+  em {
+    font-style: normal;
+    color: var(--ink);
+  }
+}
+
+// Panneau droit : formulaire
+.side {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 32px 48px 48px;
+}
+
+.side-top {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.form-wrap {
+  flex: 1;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: 0.55rem 0.6rem 0.55rem 1.2rem;
-  border-radius: 999px;
+  justify-content: center;
+  padding: 24px 0;
 }
 
-.column {
+.col {
+  width: 100%;
   max-width: 420px;
-  margin: 0 auto;
-  padding: 4rem 1rem;
 
   h1 {
-    margin: 0.8rem 0;
-    font-size: 3rem;
+    font: 300 56px/0.95 var(--font-display);
+    font-stretch: 110%;
+    letter-spacing: -0.035em;
+  }
+}
+
+.lede {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 17px;
+}
+
+.note {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+
+  svg {
+    flex: none;
+    margin-top: 2px;
+    color: var(--dim);
+  }
+  &.bad,
+  &.bad svg {
+    color: var(--hl-text);
+  }
+  &.top {
+    margin-top: 26px;
   }
 }
 
 form {
+  margin-top: 36px;
   display: flex;
   flex-direction: column;
-  gap: 1.4rem;
-  margin-top: 2rem;
+  gap: 14px;
 }
 
-.password {
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+// Champ en pilule de verre, comme la navigation
+.pillf {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 14px;
+  height: 60px;
+  padding: 0 8px 0 22px;
+  border-radius: 999px;
+  background-color: var(--glass);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(22px) saturate(1.3);
+  box-shadow:
+    var(--shadow),
+    inset 0 1px 0 var(--pill-shine);
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
 
+  &:focus-within {
+    border-color: var(--line-strong);
+    background-color: var(--glass-focus);
+
+    label {
+      color: var(--muted);
+    }
+  }
+  &.bad {
+    border-color: var(--hl);
+  }
+  label {
+    flex: none;
+    width: 96px;
+    font: 500 11px var(--font-mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--dim);
+    cursor: text;
+  }
   input {
     flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0 14px 0 0;
+    background: none;
+    border: 0;
+    color: var(--ink);
+    font: 400 16px var(--font-body);
+
+    &::placeholder {
+      color: var(--dim);
+      opacity: 1;
+    }
+    &:disabled {
+      color: var(--muted);
+    }
   }
 }
 
-.info {
-  margin: 1.5rem 0 0;
-  padding: 0.6rem 1rem;
-  border-left: 2px solid var(--gold);
-  background: var(--surface);
-  font-size: 0.9rem;
-}
-
-.form-error {
-  margin: 0;
-}
-
-.locked {
-  margin: 0;
-  padding: 0.8rem 1rem;
-  border: 1px solid var(--rust);
-  border-radius: 12px;
-  color: var(--rust);
-  font-size: 0.9rem;
-}
-
-.hint {
-  margin-top: 1.5rem;
+.eye {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
   color: var(--dim);
-  font-size: 0.85rem;
+  cursor: pointer;
+  border-radius: 50%;
+  transition: color 0.2s;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--ink);
+  }
+}
+
+.err {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 22px;
+  font-size: 13px;
+  color: var(--hl-text);
+
+  &::before {
+    content: '';
+    flex: none;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--hl);
+  }
+}
+
+.form-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 22px 0;
+}
+
+// Envoi : la police d'affichage, grise jusqu'au survol
+.submit {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  margin-top: 14px;
+  padding: 18px 22px;
+  min-height: 44px;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--line);
+  cursor: pointer;
+  color: var(--dim);
+  font: 300 32px/1 var(--font-display);
+  font-stretch: 112%;
+  letter-spacing: -0.03em;
+  text-align: left;
+  transition: color 0.25s ease;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--ink);
+  }
+  .key {
+    font: 500 11px var(--font-mono);
+    letter-spacing: 0.12em;
+    color: var(--dim);
+  }
+  > span:first-child {
+    position: relative;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      right: -18px;
+      width: 10px;
+      height: 4px;
+      margin-top: -2px;
+      border-radius: 2px;
+      background: var(--accent);
+      opacity: 0;
+      transform: translateX(-8px);
+      transition:
+        opacity 0.25s ease,
+        transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+      pointer-events: none;
+    }
+  }
+  &:hover > span:first-child::before,
+  &:focus-visible > span:first-child::before {
+    opacity: 1;
+    transform: none;
+  }
+  &:disabled > span:first-child::before {
+    display: none;
+  }
+  &.busy {
+    color: var(--muted);
+    cursor: progress;
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: -1px;
+      height: 2px;
+      width: 28%;
+      background: var(--accent);
+      animation: load 1.1s ease-in-out infinite;
+    }
+  }
+  &:disabled:not(.busy) {
+    opacity: 0.4;
+    cursor: not-allowed;
+
+    &:hover {
+      color: var(--dim);
+    }
+  }
+}
+
+@keyframes load {
+  0% {
+    left: 0;
+    width: 10%;
+  }
+  50% {
+    width: 34%;
+  }
+  100% {
+    left: 90%;
+    width: 10%;
+  }
+}
+
+.help {
+  margin-top: 18px;
+  padding-left: 22px;
+  font-size: 13px;
+  color: var(--dim);
+}
+
+// Téléphone : le panneau devient un bandeau en haut
+@media (max-width: 899px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .visual {
+    min-height: 220px;
+    padding: 20px 16px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .tagline {
+    display: none;
+  }
+  .visual-grid {
+    width: 760px;
+    top: 56%;
+    transform: translate(-40%, -50%);
+    mask-image:
+      linear-gradient(90deg, transparent 14%, #000 34%, #000 62%, transparent 80%),
+      linear-gradient(180deg, transparent 0%, #000 26%, #000 70%, transparent 100%);
+  }
+  .side {
+    padding: 0 16px 40px;
+  }
+  .side-top {
+    position: absolute;
+    top: -208px;
+    right: 12px;
+  }
+  .form-wrap {
+    align-items: flex-start;
+    padding-top: 36px;
+  }
+  .col h1 {
+    font-size: 46px;
+  }
+  .pillf {
+    height: 56px;
+    padding-left: 18px;
+
+    label {
+      width: 88px;
+    }
+  }
+  .err,
+  .help,
+  .form-notes {
+    padding-left: 18px;
+  }
+  .submit {
+    font-size: 28px;
+    padding: 16px 18px;
+  }
 }

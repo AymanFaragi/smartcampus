@@ -1,0 +1,60 @@
+<section class="err" aria-labelledby="err-title">
+  <div class="err-t">
+    <p class="kicker">{{ notFound() ? 'Erreur 404' : 'Accès refusé · 403' }}</p>
+    <span class="code" aria-hidden="true"
+      >40<span class="dim">{{ notFound() ? '4' : '3' }}</span></span
+    >
+    @if (notFound()) {
+      <h1 id="err-title">Cette page n'existe pas.</h1>
+      <p>Le lien est peut-être ancien, ou la page a été déplacée. Ce créneau est vide.</p>
+    } @else {
+      <h1 id="err-title">Cette page est réservée à l'administration.</h1>
+      <p>
+        Votre compte ne donne pas accès à cette partie. Si vous pensez que c'est une erreur,
+        contactez l'administration.
+      </p>
+    }
+    <span class="path"
+      ><span>{{ notFound() ? 'ADRESSE' : 'PAGE' }}</span
+      ><b>{{ path }}</b></span
+    >
+    <div class="acts">
+      @if (notFound()) {
+        <a class="cta" routerLink="/tableau-de-bord">Retour au tableau de bord</a>
+        <a class="txt" routerLink="/salles">Voir les salles</a>
+      } @else {
+        <button class="cta" type="button" (click)="location.back()">Retour</button>
+      }
+    </div>
+  </div>
+
+  <div class="grid" aria-hidden="true">
+    @for (row of grid(); track $index) {
+      <div class="gr">
+        @for (cell of row; track $index) {
+          <span
+            [class]="'sl ' + cell.kind"
+            [style.flex]="cell.flex"
+            [style.animation-delay]="cell.delay"
+          >
+            @if (cell.kind === 'lockd') {
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="5" y="11" width="14" height="10" rx="2" />
+                <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+              </svg>
+            }
+          </span>
+        }
+      </div>
+    }
+  </div>
+</section>

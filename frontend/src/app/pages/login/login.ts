@@ -6,6 +6,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 
 import { Session } from '../../core/session';
 import { Brand } from '../../layout/brand/brand';
+import { Planner } from '../../layout/planner/planner';
 import { ThemeToggle } from '../../layout/theme-toggle/theme-toggle';
 
 type ServerError =
@@ -25,7 +26,7 @@ export function safeReturnUrl(value: string | null): string {
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, Brand, ThemeToggle],
+  imports: [ReactiveFormsModule, Brand, Planner, ThemeToggle],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })
@@ -67,6 +68,12 @@ export class Login {
         this.serverError.set(toServerError(error));
       },
     });
+  }
+
+  /** Erreur affichée sous l'e-mail : saisie invalide, ou domaine refusé par le serveur. */
+  protected emailError(): string | null {
+    const server = this.serverError();
+    return this.fieldError('email') ?? (server?.kind === 'email' ? server.message : null);
   }
 
   protected fieldError(name: 'email' | 'password'): string | null {

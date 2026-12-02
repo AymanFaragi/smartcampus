@@ -1,202 +1,398 @@
 :host {
   display: flex;
   flex-direction: column;
-  min-height: 100dvh;
+  min-height: 100vh;
+  background: var(--page-bg);
 }
 
-.nav-wrap {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  padding: 1rem;
-}
-
-.nav-pill {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: 0.55rem 0.6rem 0.55rem 1.2rem;
-  border-radius: 999px;
+.pill {
+  max-width: 1100px;
 }
 
 .links {
   display: flex;
   align-items: center;
-  gap: 1.4rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: 0.9rem;
-
-  a,
-  .link-button {
-    color: var(--muted);
-    text-decoration: none;
-  }
-  a:hover,
-  .link-button:hover,
-  .active {
-    color: var(--gold);
-  }
+  gap: 4px;
 }
 
-.actions {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.dropdown {
+.nl {
   position: relative;
-}
-
-.menu {
-  position: absolute;
-  top: calc(100% + 0.8rem);
-  right: 0;
-  min-width: 13rem;
-  margin: 0;
-  padding: 0.6rem;
-  list-style: none;
-  border-radius: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-
-  a,
-  .link-button {
-    display: block;
-    padding: 0.45rem 0.6rem;
-    color: var(--text);
-    text-decoration: none;
-    text-align: left;
-  }
-  a:hover,
-  .link-button:hover {
-    color: var(--gold);
-  }
-}
-
-.user-menu {
-  .email {
-    margin: 0.3rem 0.6rem 0;
-    font-size: 0.85rem;
-    word-break: break-all;
-  }
-  .dim {
-    margin: 0 0.6rem 0.4rem;
-  }
-}
-
-.user-button {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.2rem 0.8rem 0.2rem 0.2rem;
-  border: 1px solid var(--line);
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
   border-radius: 999px;
-  background: transparent;
-  color: var(--text);
+  font: 500 14px var(--font-body);
+  color: var(--muted);
+  text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
+  transition: color 0.2s;
+
+  &:hover,
+  &:focus-visible,
+  &.open,
+  &.active {
+    color: var(--ink);
+  }
+  &.active::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 6px;
+    width: 4px;
+    height: 4px;
+    margin-left: -2px;
+    border-radius: 50%;
+    background: var(--accent-text);
+  }
+  svg {
+    transition: transform 0.2s ease;
+  }
+  &.open svg {
+    transform: rotate(180deg);
+  }
 }
 
-.initials {
+// Compte : une petite fente cramoisie, les initiales et le rôle derrière un filet
+.me {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 12px 0 6px;
+  border: 0;
+  background: none;
+  border-radius: 999px;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.2s;
+
+  &:hover,
+  &:focus-visible,
+  &.open {
+    color: var(--ink);
+  }
+  .role {
+    padding-left: 10px;
+    border-left: 1px solid var(--line-strong);
+    font: 500 11px/14px var(--font-mono);
+    letter-spacing: 0.12em;
+  }
+}
+
+.avatar {
+  position: relative;
+  flex: none;
+  padding-left: 14px;
+  font: 500 15px/1 var(--font-display);
+  font-stretch: 110%;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 8px;
+    height: 4px;
+    margin-top: -2px;
+    border-radius: 2px;
+    background: var(--accent);
+  }
+}
+
+// Variante en tuile (menu du téléphone)
+.tile-avatar {
+  width: 34px;
+  height: 34px;
+  padding: 0 0 5px;
   display: grid;
   place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 50%;
-  background: var(--gold);
-  color: var(--on-gold);
-  font-size: 0.75rem;
-  font-weight: 600;
+  border-radius: 10px;
+  background: var(--line);
+  font-size: 13px;
+
+  &::after {
+    left: 50%;
+    top: auto;
+    bottom: 6px;
+    width: 12px;
+    height: 3px;
+    margin: 0 0 0 -6px;
+  }
 }
 
 .burger {
   display: none;
 }
 
-.sheet {
-  position: fixed;
-  inset: 0;
-  z-index: 20;
-  display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
-  padding: 4.5rem 1.5rem 1.5rem;
-  font-size: 1.2rem;
+.anchor {
+  position: relative;
+  display: inline-flex;
+}
+
+.dd {
+  position: absolute;
+  top: calc(100% + 12px);
+  z-index: 60;
+  margin: 0;
+  padding: 8px;
+  list-style: none;
+  min-width: 288px;
+  border-radius: 24px;
+  background-color: var(--glass-solid);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(28px);
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.35);
+  animation: ddin 0.16s ease-out;
 
   a,
-  .link-button {
-    color: var(--text);
-    text-decoration: none;
-    text-align: left;
-  }
-  .close {
-    position: absolute;
-    top: 1rem;
-    right: 1rem;
-  }
-  hr {
+  button {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
     width: 100%;
+    padding: 12px 16px;
     border: 0;
-    border-top: 1px solid var(--line);
+    border-radius: 16px;
+    background: none;
+    text-align: left;
+    text-decoration: none;
+    color: var(--ink);
+    cursor: pointer;
+    transition: background-color 0.15s;
+
+    &:hover,
+    &:focus-visible {
+      background: var(--hover);
+    }
+  }
+  .t {
+    font: 500 15px var(--font-body);
+  }
+  .d {
+    font: 400 13px var(--font-body);
+    color: var(--muted);
+  }
+  .who {
+    padding: 12px 16px 16px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 8px;
   }
 }
 
-.banner {
+.who .em {
+  display: block;
+  font: 500 14px var(--font-body);
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.who .rl {
+  display: block;
+  margin-top: 4px;
+  font: 500 11px var(--font-mono);
+  letter-spacing: 0.12em;
+  color: var(--dim);
+}
+
+.dd-admin {
+  left: -8px;
+  top: calc(100% + 16px);
+}
+
+.dd-user {
+  right: 8px;
+}
+
+@keyframes ddin {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+// Menu plein écran du téléphone
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 16px 32px;
+  background-color: var(--glass-solid);
+  backdrop-filter: blur(28px);
+
+  ul {
+    list-style: none;
+    margin: 32px 0 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  li {
+    border-bottom: 1px solid var(--line);
+  }
+  li a {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    padding: 16px 4px;
+    text-decoration: none;
+    color: var(--dim);
+    transition: color 0.25s;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--ink);
+    }
+  }
+  .i {
+    font: 500 12px var(--font-mono);
+    letter-spacing: 0.06em;
+    width: 24px;
+  }
+  .x {
+    font: 300 32px/1 var(--font-display);
+    font-stretch: 110%;
+    letter-spacing: -0.03em;
+  }
+  .sub {
+    margin-top: 24px;
+    font: 500 11px var(--font-mono);
+    letter-spacing: 0.12em;
+    color: var(--dim);
+  }
+  .sub-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin-top: 8px;
+
+    a {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      color: var(--muted);
+      text-decoration: none;
+    }
+  }
+}
+
+.sheet-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  width: calc(100% - 2rem);
-  max-width: 1000px;
-  margin: 0 auto 1rem;
-  padding: 0.6rem 1rem;
-  border-left: 2px solid var(--rust);
-  background: var(--surface);
-  font-size: 0.9rem;
+  height: 56px;
+  padding-left: 16px;
+}
+
+.sheet-foot {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+
+  .who {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .who-text {
+    min-width: 0;
+  }
+  button {
+    min-height: 44px;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font: 500 14px var(--font-body);
+    cursor: pointer;
+    white-space: nowrap;
+  }
 }
 
 .page {
   flex: 1;
-  width: 100%;
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: 2rem 1rem 4rem;
+  padding: 128px 0 96px;
 }
 
-.footer {
+// Service indisponible (503)
+.banner {
   display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 1rem;
-  width: 100%;
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: 1.5rem 1rem;
-  border-top: 1px solid var(--line);
-  color: var(--dim);
-  font-size: 0.8rem;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 32px;
+  padding: 12px 12px 12px 16px;
+  border-radius: 999px;
+  background: var(--inset);
+  border: 1px solid var(--line-strong);
+  font-size: 14px;
 
-  .footer-links {
-    display: flex;
-    gap: 1rem;
+  .ico {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: var(--hl-text);
+    border: 1px solid var(--line-strong);
   }
-  a {
-    color: var(--dim);
+  .msg {
+    flex: 1;
+  }
+  button {
+    flex: none;
+    min-height: 36px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    background: none;
+    color: var(--muted);
+    font: 500 13px var(--font-body);
+    cursor: pointer;
+    transition:
+      color 0.2s,
+      border-color 0.2s;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--ink);
+      border-color: var(--ink);
+    }
   }
 }
 
-@media (max-width: 860px) {
+.foot .wrap {
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 899px) {
   .links,
-  .user-button .role {
+  .nav-sep,
+  .me,
+  .dd {
     display: none;
   }
   .burger {
-    display: inline-grid;
+    display: block;
+  }
+  .page {
+    padding: 104px 0 64px;
+  }
+  .banner {
+    flex-wrap: wrap;
+    border-radius: 20px;
   }
 }
