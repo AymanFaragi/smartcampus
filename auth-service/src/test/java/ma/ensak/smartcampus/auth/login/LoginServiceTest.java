@@ -57,6 +57,13 @@ class LoginServiceTest {
     }
 
     @Test
+    void emailAvecMajuscules_connexionReussie() {
+        String email = newAccount(true);
+        String saisi = Character.toUpperCase(email.charAt(0)) + email.substring(1, email.indexOf('@')) + "@USMS.ac.ma";
+        assertThat(loginService.authenticate(saisi, "Secret123")).isEqualTo(LoginResult.SUCCESS);
+    }
+
+    @Test
     void domaineNonInstitutionnel_refuse() {
         assertThat(loginService.authenticate("etudiant@gmail.com", "Secret123"))
                 .isEqualTo(LoginResult.INVALID_EMAIL_FORMAT);
