@@ -73,6 +73,7 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/room_db
       DB_USER: room_user
       DB_PASSWORD: ${SERVICES_DB_PASSWORD}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-false}
 
   booking-service:
     <<: *service
