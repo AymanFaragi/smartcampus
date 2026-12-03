@@ -1,0 +1,185 @@
+<form class="bar" aria-label="Filtres" (submit)="submit($event)">
+  <div class="fx">
+    <button
+      class="fb"
+      type="button"
+      [class.open]="menu() === 'building'"
+      [attr.aria-expanded]="menu() === 'building'"
+      aria-haspopup="listbox"
+      (click)="toggleMenu('building')"
+    >
+      <span class="lb">Bâtiment</span>
+      <span class="vl">{{ buildingLabel() }}<ng-container *ngTemplateOutlet="chevron" /></span>
+    </button>
+    @if (menu() === 'building') {
+      <div class="dd" role="listbox" aria-label="Bâtiment">
+        <button
+          class="opt"
+          type="button"
+          role="option"
+          [class.sel]="!draft().building"
+          [attr.aria-selected]="!draft().building"
+          (click)="pickBuilding(null)"
+        >
+          <span class="th mono">∗</span><span class="tt">Tous</span>
+        </button>
+        @for (building of buildings; track building.value) {
+          <button
+            class="opt"
+            type="button"
+            role="option"
+            [class.sel]="draft().building === building.value"
+            [attr.aria-selected]="draft().building === building.value"
+            (click)="pickBuilding(building.value)"
+          >
+            <span class="th mono">{{ building.value === 'AMPHI' ? 'AM' : building.value }}</span>
+            <span class="tt">{{ building.label }}</span>
+          </button>
+        }
+      </div>
+    }
+  </div>
+
+  <div class="fx">
+    <button
+      class="fb"
+      type="button"
+      [class.open]="menu() === 'type'"
+      [attr.aria-expanded]="menu() === 'type'"
+      aria-haspopup="listbox"
+      (click)="toggleMenu('type')"
+    >
+      <span class="lb">Type</span>
+      <span class="vl">{{ typeLabel() }}<ng-container *ngTemplateOutlet="chevron" /></span>
+    </button>
+    @if (menu() === 'type') {
+      <div class="dd" role="listbox" aria-label="Type de salle">
+        <button
+          class="opt"
+          type="button"
+          role="option"
+          [class.sel]="!draft().type"
+          [attr.aria-selected]="!draft().type"
+          (click)="pickType(null)"
+        >
+          <span class="th mono">∗</span><span class="tt">Tous les types</span>
+        </button>
+        @for (type of types; track type[0]) {
+          <button
+            class="opt"
+            type="button"
+            role="option"
+            [class.sel]="draft().type === type[0]"
+            [attr.aria-selected]="draft().type === type[0]"
+            (click)="pickType(type[0])"
+          >
+            <span class="th mono">{{ type[1].charAt(0) }}</span>
+            <span class="tt">{{ type[1] }}</span>
+          </button>
+        }
+      </div>
+    }
+  </div>
+
+  <div class="fx">
+    <div class="stepper">
+      <span class="lb" id="cap-lb">CAPACITÉ MIN.</span>
+      <span class="ctl">
+        <button
+          type="button"
+          aria-label="Diminuer la capacité minimale"
+          [disabled]="draft().minCapacity === 0"
+          (click)="changeCapacity(-1)"
+        >
+          −
+        </button>
+        <b aria-live="polite" aria-labelledby="cap-lb">{{ capacityLabel() }}</b>
+        <button
+          type="button"
+          aria-label="Augmenter la capacité minimale"
+          (click)="changeCapacity(1)"
+        >
+          +
+        </button>
+      </span>
+    </div>
+  </div>
+
+  <div class="fx">
+    <button
+      class="fb"
+      type="button"
+      [class.open]="menu() === 'equipment'"
+      [attr.aria-expanded]="menu() === 'equipment'"
+      aria-haspopup="listbox"
+      (click)="toggleMenu('equipment')"
+    >
+      <span class="lb">Équipements</span>
+      <span class="vl">{{ equipmentLabel() }}<ng-container *ngTemplateOutlet="chevron" /></span>
+    </button>
+    @if (menu() === 'equipment') {
+      <div class="dd" role="listbox" aria-multiselectable="true" aria-label="Équipements">
+        @for (item of equipment; track item) {
+          <button
+            class="opt"
+            type="button"
+            role="option"
+            [class.sel]="draft().equipment.includes(item)"
+            [attr.aria-selected]="draft().equipment.includes(item)"
+            (click)="toggleEquipment(item)"
+          >
+            <span class="th"><app-equipment-icon [kind]="item" [size]="20" /></span>
+            <span class="tt">{{ equipmentLabels[item] }}</span>
+            <span class="box" aria-hidden="true">✓</span>
+          </button>
+        }
+      </div>
+    }
+  </div>
+
+  <button
+    class="toggle"
+    type="button"
+    role="switch"
+    [class.on]="draft().withoutProblems"
+    [attr.aria-checked]="draft().withoutProblems"
+    (click)="toggleWithoutProblems()"
+  >
+    <span class="sw" aria-hidden="true"></span>Sans problème signalé
+  </button>
+  <button class="go" type="submit">Rechercher</button>
+</form>
+
+@if (chips().length > 0) {
+  <div class="chips">
+    @for (chip of chips(); track chip.label) {
+      <span class="chip">
+        {{ chip.label }}
+        <button
+          type="button"
+          [attr.aria-label]="'Retirer le filtre ' + chip.label"
+          (click)="remove(chip)"
+        >
+          ×
+        </button>
+      </span>
+    }
+    <button class="clear" type="button" (click)="clear()">Effacer les filtres</button>
+  </div>
+}
+
+<ng-template #chevron>
+  <svg
+    width="12"
+    height="12"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2.4"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M6 9l6 6 6-6" />
+  </svg>
+</ng-template>

@@ -6,7 +6,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 
 import { Room, RoomPage } from '../../core/rooms';
 import { room } from '../../testing';
-import { PAGE_SIZE, Rooms } from './rooms';
+import { PAGE_SIZE, Rooms, paramsFromSearch, searchFromParams } from './rooms';
 
 function pageOf(items: Room[], total = items.length, page = 0): RoomPage {
   return { items, total, page, size: PAGE_SIZE, totalPages: Math.ceil(total / PAGE_SIZE) };
@@ -117,5 +117,68 @@ describe('Rooms', () => {
     await harness.fixture.whenStable();
     await reply(pageOf([room()]));
     expect(element().querySelectorAll('article.row').length).toBe(1);
+  });
+
+  it('filtres de l’URL envoyés au serveur, avec leurs puces', async () => {
+    await open('/salles?batiment=a&capacite=40&equipements=VISIO,PROJECTEUR&sansProbleme=oui');
+    http
+      .expectOne(
+        (request) =>
+          request.url === '/api/rooms' &&
+          request.params.get('building') === 'A' &&
+          request.params.get('minCapacity') === '40' &&
+          request.params.getAll('equipment')?.join() === 'PROJECTEUR,VISIO' &&
+          request.params.get('withoutProblems') === 'true' &&
+          !request.params.has('type'),
+      )
+      .flush(pageOf([]));
+    await harness.fixture.whenStable();
+
+    const chips = Array.from(element().querySelectorAll('.chip')).map((chip) =>
+      chip.textContent?.replace('×', '').trim(),
+    );
+    expect(chips).toEqual([
+      'Bâtiment A',
+      '≥ 40 places',
+      'Projecteur',
+      'Visio',
+      'Sans problème signalé',
+    ]);
+    expect(text()).toContain('Aucune salle ne correspond à ces critères.');
+  });
+
+  it('effacer les filtres : nouvelle recherche sans critère', async () => {
+    await open('/salles?type=LABO&page=2');
+    http.expectOne((request) => request.params.get('type') === 'LABO').flush(pageOf([]));
+    await harness.fixture.whenStable();
+
+    element().querySelector<HTMLButtonElement>('.clear')!.click();
+    await harness.fixture.whenStable();
+
+    await reply(pageOf([room()]));
+    expect(element().querySelectorAll('.chip').length).toBe(0);
+  });
+
+  it('paramètres d’URL invalides ignorés', () => {
+    expect(
+      searchFromParams({
+        batiment: 'Z',
+        type: 'piscine',
+        capacite: '9000',
+        equipements: 'VISIO,LASER',
+        sansProbleme: 'peut-être',
+      }),
+    ).toEqual({
+      building: null,
+      type: null,
+      minCapacity: 300,
+      equipment: ['VISIO'],
+      withoutProblems: false,
+    });
+  });
+
+  it('aller-retour recherche ↔ URL', () => {
+    const search = searchFromParams({ batiment: 'AMPHI', type: 'amphi', equipements: 'VISIO' });
+    expect(searchFromParams(paramsFromSearch(search) as never)).toEqual(search);
   });
 });

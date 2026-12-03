@@ -27,6 +27,30 @@ export interface RoomPage {
   totalPages: number;
 }
 
+/** Critères de recherche ; une valeur vide (null, 0, liste vide, false) ne filtre pas. */
+export interface RoomSearch {
+  building: string | null;
+  type: RoomType | null;
+  minCapacity: number;
+  equipment: Equipment[];
+  withoutProblems: boolean;
+}
+
+export const NO_SEARCH: RoomSearch = {
+  building: null,
+  type: null,
+  minCapacity: 0,
+  equipment: [],
+  withoutProblems: false,
+};
+
+export const BUILDINGS: readonly { value: string; label: string }[] = [
+  { value: 'A', label: 'Bâtiment A' },
+  { value: 'B', label: 'Bâtiment B' },
+  { value: 'C', label: 'Bâtiment C' },
+  { value: 'AMPHI', label: 'Amphis' },
+];
+
 export const ROOM_TYPES: Record<RoomType, string> = {
   SALLE_COURS: 'Salle de cours',
   AMPHI: 'Amphithéâtre',
@@ -63,8 +87,23 @@ export function problemLabel(count: number): string {
 export class Rooms {
   private readonly http = inject(HttpClient);
 
-  list(page = 0, size = 20): Observable<RoomPage> {
-    const params = new HttpParams().set('page', page).set('size', size);
+  list(search: RoomSearch = NO_SEARCH, page = 0, size = 20): Observable<RoomPage> {
+    let params = new HttpParams().set('page', page).set('size', size);
+    if (search.building) {
+      params = params.set('building', search.building);
+    }
+    if (search.type) {
+      params = params.set('type', search.type);
+    }
+    if (search.minCapacity > 0) {
+      params = params.set('minCapacity', search.minCapacity);
+    }
+    for (const item of search.equipment) {
+      params = params.append('equipment', item);
+    }
+    if (search.withoutProblems) {
+      params = params.set('withoutProblems', true);
+    }
     return this.http.get<RoomPage>('/api/rooms', { params });
   }
 

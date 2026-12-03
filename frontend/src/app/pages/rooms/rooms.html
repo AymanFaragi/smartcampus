@@ -10,7 +10,9 @@
   </div>
 </div>
 
-<div class="mb-4 flex min-h-9 items-center justify-end">
+<app-room-filters [value]="search()" (search)="applySearch($event)" />
+
+<div class="mt-6 mb-4 flex min-h-9 items-center justify-end">
   @if (result(); as result) {
     <p class="count" aria-live="polite">
       <b>{{ result.total }}</b> {{ result.total === 1 ? 'SALLE' : 'SALLES' }}
@@ -55,6 +57,9 @@
           </svg>
         </span>
         <p>Aucune salle ne correspond à ces critères.</p>
+        @if (filtered()) {
+          <button class="txt" type="button" (click)="clearSearch()">Effacer les filtres</button>
+        }
       </div>
     } @else {
       <div class="rows-h" aria-hidden="true">
