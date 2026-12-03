@@ -89,17 +89,37 @@ export const EQUIPMENT_LABELS: Record<Equipment, string> = {
   PROJECTEUR: 'Projecteur',
   TABLEAU_BLANC: 'Tableau blanc',
   ORDINATEURS: 'Ordinateurs',
-  VISIO: 'Visio',
+  VISIO: 'Visioconférence',
 };
 
-/** « BÂT. A · ÉTAGE 2 » ; les amphis ont leur propre bâtiment. */
+/** Libellés courts (en-tête des tuiles, lignes de la liste). */
+export const ROOM_TYPES_SHORT: Record<RoomType, string> = {
+  SALLE_COURS: 'COURS',
+  AMPHI: 'AMPHI',
+  LABO: 'LABO',
+  SALLE_REUNION: 'RÉUNION',
+};
+
+/** « BÂT. A · ÉT. 2 », « BÂT. C · RDC » ; les amphis ont leur propre bâtiment. */
 export function location(room: Room): string {
-  const building = room.building === 'AMPHI' ? 'AMPHI' : `BÂT. ${room.building}`;
-  return room.floor === 0 ? `${building} · RDC` : `${building} · ÉTAGE ${room.floor}`;
+  if (room.building === 'AMPHI') {
+    return room.floor === 0 ? 'AMPHIS · RDC' : `AMPHIS · ÉT. ${room.floor}`;
+  }
+  return `BÂT. ${room.building} · ${room.floor === 0 ? 'RDC' : 'ÉT. ' + room.floor}`;
+}
+
+/** Libellé du bâtiment : « Bâtiment A » ou « Amphis ». */
+export function buildingLabel(building: string): string {
+  return BUILDINGS.find((b) => b.value === building)?.label ?? `Bâtiment ${building}`;
 }
 
 export function problemLabel(count: number): string {
   return count === 1 ? '1 PROBLÈME' : `${count} PROBLÈMES`;
+}
+
+/** Remplissage de la jauge de capacité (racine carrée : les petites salles restent visibles). */
+export function capacityPercent(capacity: number): number {
+  return Math.min(100, Math.round(Math.sqrt(capacity / 220) * 100));
 }
 
 @Injectable({ providedIn: 'root' })

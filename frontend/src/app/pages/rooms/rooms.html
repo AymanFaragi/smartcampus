@@ -1,34 +1,84 @@
-<div class="mb-8 flex flex-wrap items-end justify-between gap-x-12 gap-y-4 max-lg:mb-6">
+<div class="head">
   <div>
     <p class="kicker mb-4">Salles</p>
     <h1 class="page-title"><span class="text-dim">Trouvez la</span> bonne salle.</h1>
-    @if (result(); as result) {
-      <p class="mt-4 text-[17px] text-muted">
-        <b class="font-medium text-ink">{{ result.total }} salles actives</b> sur le campus.
+    @if (catalogue(); as catalogue) {
+      <p class="lede">
+        <b>{{ catalogue.total }} salles actives</b> sur le campus, dans {{ campus().buildings }} et
+        {{ campus().amphis }}.
       </p>
     }
   </div>
+  <div class="seg" role="group" aria-label="Affichage">
+    <button
+      type="button"
+      [class.on]="view() === 'grille'"
+      [attr.aria-pressed]="view() === 'grille'"
+      (click)="setView('grille')"
+    >
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        aria-hidden="true"
+      >
+        <rect x="3.5" y="3.5" width="7" height="7" rx="2" />
+        <rect x="13.5" y="3.5" width="7" height="7" rx="2" />
+        <rect x="3.5" y="13.5" width="7" height="7" rx="2" />
+        <rect x="13.5" y="13.5" width="7" height="7" rx="2" />
+      </svg>
+      Grille
+    </button>
+    <button
+      type="button"
+      [class.on]="view() === 'liste'"
+      [attr.aria-pressed]="view() === 'liste'"
+      (click)="setView('liste')"
+    >
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="M4 6h16M4 12h16M4 18h16" />
+      </svg>
+      Liste
+    </button>
+  </div>
 </div>
 
-<app-room-filters [value]="search()" (search)="applySearch($event)" />
-
-<div class="mt-6 mb-4 flex min-h-9 items-center justify-end">
-  @if (result(); as result) {
-    <p class="count" aria-live="polite">
-      <b>{{ result.total }}</b> {{ result.total === 1 ? 'SALLE' : 'SALLES' }}
-    </p>
-  }
-</div>
+<app-room-filters
+  [value]="search()"
+  [counts]="buildingCounts()"
+  [resultCount]="state().kind === 'loading' ? null : (result()?.total ?? 0)"
+  (search)="applySearch($event)"
+/>
 
 @switch (state().kind) {
   @case ('loading') {
-    <div class="rows" aria-busy="true" aria-label="Chargement des salles">
+    <div class="grid" aria-busy="true" aria-label="Chargement des salles">
       @for (k of skeletons; track k) {
-        <div class="sk-row">
-          <i class="w-6"></i>
-          <i class="h-8 w-28"></i>
-          <span class="flex flex-1 flex-col gap-2"><i class="w-1/3"></i><i class="w-1/2"></i></span>
-          <i class="h-8 w-16 max-lg:hidden"></i>
+        <div class="sk">
+          <span class="flex items-center gap-3">
+            <i class="size-12 rounded-[14px]"></i>
+            <span class="flex flex-1 flex-col gap-2"
+              ><i class="h-3 w-2/5"></i><i class="h-2.5 w-3/5"></i
+            ></span>
+          </span>
+          <i class="h-6 w-[70%]"></i>
+          <i class="h-1.5 w-full"></i>
+          <span class="flex gap-2">
+            <i class="size-9 rounded-xl"></i><i class="size-9 rounded-xl"></i
+            ><i class="size-9 rounded-xl"></i>
+          </span>
         </div>
       }
     </div>
@@ -36,7 +86,7 @@
   @case ('error') {
     <div class="empty">
       <p>Impossible de charger les salles pour le moment.</p>
-      <button class="txt" type="button" (click)="retry()">Réessayer</button>
+      <button class="book" type="button" (click)="retry()">Réessayer</button>
     </div>
   }
   @case ('ready') {
@@ -57,8 +107,12 @@
           </svg>
         </span>
         <p>Aucune salle ne correspond à ces critères.</p>
-        @if (filtered()) {
-          <button class="txt" type="button" (click)="clearSearch()">Effacer les filtres</button>
+        <button class="book" type="button" (click)="clearSearch()">Effacer les filtres</button>
+      </div>
+    } @else if (view() === 'grille') {
+      <div class="grid">
+        @for (room of result()!.items; track room.id) {
+          <app-room-card [room]="room" />
         }
       </div>
     } @else {
@@ -67,114 +121,36 @@
       </div>
       <div class="rows">
         @for (room of result()!.items; track room.id; let i = $index) {
-          <article
-            class="row"
-            [class.open]="openId() === room.id"
+          <app-room-row
+            [room]="room"
+            [index]="index(i)"
+            [open]="openId() === room.id"
+            (openChange)="setOpen(room.id, $event)"
             [style.animation-delay.ms]="i * 40"
-            [attr.aria-label]="room.code + ', ' + room.name"
-          >
-            <span class="ix">{{ index(i) }}</span>
-            <span class="r-code">{{ room.code }}</span>
-            <span class="r-nm">
-              <b>{{ room.name }}</b>
-              <span>
-                {{ location(room) }} · {{ types[room.type].toUpperCase() }}
-                @if (room.openIncidents > 0) {
-                  <span class="pb">{{ problemLabel(room.openIncidents) }}</span>
-                }
-              </span>
-            </span>
-            <span class="r-eq" [attr.aria-label]="equipmentList(room)">
-              @for (item of room.equipment; track item) {
-                <span class="tipped" tabindex="0" [attr.data-tip]="equipmentLabels[item]">
-                  <app-equipment-icon [kind]="item" />
-                </span>
-              }
-            </span>
-            <span class="r-cap" [attr.aria-label]="room.capacity + ' places'">
-              <span
-                ><b>{{ room.capacity }}</b
-                >PL.</span
-              >
-              <i aria-hidden="true"><em [style.width.%]="capacityPercent(room)"></em></i>
-            </span>
-            <span class="r-act">
-              <a
-                class="book see"
-                [routerLink]="['/salles', room.id]"
-                [attr.aria-label]="'Voir la salle ' + room.code"
-                >Voir</a
-              >
-              <a
-                class="book"
-                routerLink="/reserver"
-                [queryParams]="{ salle: room.id }"
-                [attr.aria-label]="'Réserver la salle ' + room.code"
-                >Réserver</a
-              >
-            </span>
-            <button
-              class="tg"
-              type="button"
-              [attr.aria-expanded]="openId() === room.id"
-              [attr.aria-label]="
-                (openId() === room.id ? 'Masquer le détail de ' : 'Afficher le détail de ') +
-                room.code
-              "
-              (click)="toggle(room)"
-            ></button>
-            <div class="det" [attr.aria-hidden]="openId() !== room.id">
-              <div class="det-in">
-                <div class="det-g">
-                  <div class="det-c">
-                    <span class="lb">ÉQUIPEMENTS</span>
-                    <span class="deqs">
-                      @for (item of equipment; track item) {
-                        <span class="deq" [class.no]="!room.equipment.includes(item)">
-                          <app-equipment-icon [kind]="item" [size]="18" />
-                          {{ equipmentLabels[item] }}
-                        </span>
-                      }
-                    </span>
-                  </div>
-                  <div class="det-c">
-                    <span class="lb">PROBLÈMES SIGNALÉS</span>
-                    @if (room.openIncidents > 0) {
-                      <p class="pbi">
-                        <span>
-                          {{ room.openIncidents }}
-                          {{
-                            room.openIncidents === 1 ? 'problème en cours' : 'problèmes en cours'
-                          }}
-                        </span>
-                        <a class="st" [routerLink]="['/salles', room.id]">DÉTAIL</a>
-                      </p>
-                    } @else {
-                      <p class="pb-none">Aucun problème signalé.</p>
-                    }
-                  </div>
-                </div>
-              </div>
-            </div>
-          </article>
+          />
         }
       </div>
+    }
 
-      @if (pages() > 1) {
-        <nav class="pager" aria-label="Pagination">
-          <button type="button" [disabled]="pageIndex() === 0" (click)="goTo(pageIndex() - 1)">
-            Précédent
-          </button>
-          <span class="pg">PAGE {{ pageIndex() + 1 }} / {{ pages() }}</span>
-          <button
-            type="button"
-            [disabled]="pageIndex() + 1 >= pages()"
-            (click)="goTo(pageIndex() + 1)"
-          >
-            Suivant
-          </button>
-        </nav>
-      }
+    @if (pages() > 1) {
+      <nav class="pager" aria-label="Pagination">
+        <button type="button" [disabled]="pageIndex() === 0" (click)="goTo(pageIndex() - 1)">
+          Précédent
+        </button>
+        <span class="dots" aria-hidden="true">
+          @for (dot of dots(); track dot) {
+            <i [class.on]="dot === pageIndex()"></i>
+          }
+        </span>
+        <span class="pg">PAGE {{ pageIndex() + 1 }} / {{ pages() }}</span>
+        <button
+          type="button"
+          [disabled]="pageIndex() + 1 >= pages()"
+          (click)="goTo(pageIndex() + 1)"
+        >
+          Suivant
+        </button>
+      </nav>
     }
   }
 }

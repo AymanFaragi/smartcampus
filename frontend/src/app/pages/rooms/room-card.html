@@ -1,0 +1,42 @@
+<div class="cover" [class.warn]="room().openIncidents > 0">
+  <app-room-illustration class="ill" [type]="room().type" />
+  <span class="loc">{{ location(room()) }}</span>
+  <span class="cv-code">{{ room().code }}</span>
+</div>
+<div class="r-body">
+  <div class="r-name">
+    <h3>{{ room().name }}</h3>
+    @if (room().openIncidents > 0) {
+      <span class="badge">{{ problemLabel(room().openIncidents) }}</span>
+    } @else {
+      <span class="typ">{{ typeShort[room().type] }}</span>
+    }
+  </div>
+  <div class="stats2">
+    <div>
+      <span class="lb">CAPACITÉ</span>
+      <span class="big">{{ room().capacity }}<small>places</small></span>
+      <span class="track" aria-hidden="true"><i [style.width.%]="capacity()"></i></span>
+    </div>
+    <div>
+      <span class="lb">ÉQUIPEMENTS · {{ room().equipment.length }}/4</span>
+      <div class="eq" [attr.aria-label]="equipmentAria()">
+        @for (item of equipment(); track item.kind) {
+          <span
+            class="eqi tipped"
+            [class.no]="!item.has"
+            tabindex="0"
+            [attr.data-tip]="item.tip"
+            [attr.aria-label]="item.tip"
+          >
+            <app-equipment-icon [kind]="item.kind" [size]="18" />
+          </span>
+        }
+      </div>
+    </div>
+  </div>
+</div>
+<div class="r-actions">
+  <a [routerLink]="['/salles', room().id]">Détails</a>
+  <a routerLink="/reserver" [queryParams]="{ salle: room().id }">Réserver</a>
+</div>

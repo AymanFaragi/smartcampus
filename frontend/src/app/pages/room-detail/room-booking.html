@@ -1,0 +1,92 @@
+<div class="bk-head">
+  <h2 id="bk-title">Réserver cette salle</h2>
+  <p class="sub">Choisissez un jour et un créneau, on vérifie qu'elle est libre.</p>
+</div>
+
+<div class="grp">
+  <p class="grp-l">
+    <span>JOUR</span><b>{{ dayLabel() }}</b>
+  </p>
+  <div class="days" role="group" aria-label="Jour">
+    @for (d of days; track d.aria; let i = $index) {
+      <button
+        class="day"
+        type="button"
+        [class.sel]="day() === i"
+        [attr.aria-pressed]="day() === i"
+        [attr.aria-label]="d.aria"
+        (click)="day.set(i)"
+      >
+        <span class="wd">{{ d.wd }}</span><span class="dn">{{ d.n }}</span>
+      </button>
+    }
+  </div>
+</div>
+
+<div class="grp">
+  <p class="grp-l">
+    <span>CRÉNEAU</span><b>DURÉE {{ duration() }}</b>
+  </p>
+  <div class="times">
+    <button
+      class="rd"
+      type="button"
+      [class.on]="mode() === 'start'"
+      [attr.aria-pressed]="mode() === 'start'"
+      (click)="mode.set('start')"
+    >
+      <span class="lb">DÉBUT</span><span class="v">{{ startTime() }}</span>
+    </button>
+    <button
+      class="rd"
+      type="button"
+      [class.on]="mode() === 'end'"
+      [attr.aria-pressed]="mode() === 'end'"
+      (click)="mode.set('end')"
+    >
+      <span class="lb">FIN</span><span class="v">{{ endTime() }}</span>
+    </button>
+  </div>
+  <div class="tl" role="group" aria-label="Créneau par demi-heure, de 8 h à 20 h">
+    @for (row of rows(); track $index) {
+      <div class="tl-row">
+        @for (h of row.hours; track h) {
+          <span class="tl-h" aria-hidden="true">{{ h }}</span>
+        }
+        @for (c of row.cells; track c.slot) {
+          <button
+            class="cell"
+            type="button"
+            [class.in]="c.inside"
+            [class.first]="c.first"
+            [class.last]="c.last"
+            [attr.aria-label]="c.aria"
+            [attr.aria-pressed]="c.inside"
+            (click)="pick(c.slot)"
+          ></button>
+        }
+      </div>
+    }
+  </div>
+  <p class="tl-hint" aria-live="polite">
+    {{
+      mode() === 'start' ? "Touchez l'heure de début." : "Touchez l'heure de fin · 30 min à 4 h."
+    }}
+  </p>
+  @if (error()) {
+    <p class="err" role="alert">{{ error() }}</p>
+  }
+</div>
+
+<div class="bk-foot">
+  <p class="rules">LUN–SAM · 08:00–20:00 · 30 MIN À 4 H · {{ room().capacity }} PERS. MAX.</p>
+  @if (room().active) {
+    <a class="cta" routerLink="/reserver" [queryParams]="query()"
+      ><span>Vérifier et réserver</span><span class="k">{{ startTime() }}–{{ endTime() }}</span></a
+    >
+  } @else {
+    <button class="cta" type="button" disabled>
+      <span>Vérifier et réserver</span><span class="k">{{ startTime() }}–{{ endTime() }}</span>
+    </button>
+  }
+</div>

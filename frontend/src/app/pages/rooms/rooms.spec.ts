@@ -6,7 +6,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 
 import { Room, RoomPage } from '../../core/rooms';
 import { room } from '../../testing';
-import { PAGE_SIZE, Rooms, paramsFromSearch, searchFromParams } from './rooms';
+import { CATALOGUE_SIZE, PAGE_SIZE, Rooms, paramsFromSearch, searchFromParams } from './rooms';
 
 function pageOf(items: Room[], total = items.length, page = 0): RoomPage {
   return { items, total, page, size: PAGE_SIZE, totalPages: Math.ceil(total / PAGE_SIZE) };
@@ -33,6 +33,12 @@ describe('Rooms', () => {
     await harness.fixture.whenStable();
   }
 
+  /** Catalogue complet, chargé une fois pour les compteurs de l'en-tête et du menu « Bâtiment ». */
+  async function catalogue(items: Room[] = []): Promise<void> {
+    http.expectOne(`/api/rooms?page=0&size=${CATALOGUE_SIZE}`).flush(pageOf(items));
+    await harness.fixture.whenStable();
+  }
+
   function element(): HTMLElement {
     return harness.routeNativeElement!;
   }
@@ -43,33 +49,53 @@ describe('Rooms', () => {
 
   afterEach(() => http.verify());
 
-  it('chargement puis liste des salles', async () => {
+  it('chargement puis grille des salles', async () => {
     await open();
     expect(element().querySelector('[aria-busy=true]')).not.toBeNull();
 
+    await catalogue([
+      room(),
+      room({ id: 5, code: 'B-102', building: 'B' }),
+      room({ id: 6, code: 'AMPHI-1', building: 'AMPHI', type: 'AMPHI' }),
+    ]);
     await reply(pageOf([room(), room({ id: 5, code: 'B-102', name: 'Salle de cours' })]));
 
     expect(element().querySelector('[aria-busy=true]')).toBeNull();
-    expect(element().querySelectorAll('article.row').length).toBe(2);
-    expect(text()).toContain('2 salles actives');
-    expect(text()).toContain('A-204');
-    expect(text()).toContain('BÂT. A · ÉTAGE 2 · LABO');
-    const links = Array.from(element().querySelectorAll('a.book')).map((a) =>
+    expect(element().querySelectorAll('app-room-card').length).toBe(2);
+    expect(text()).toContain('3 salles actives');
+    expect(text()).toContain('2 bâtiments et 1 amphithéâtre');
+    expect(text()).toContain('BÂT. A · ÉT. 2');
+    expect(text()).toContain('2 SALLES');
+    const links = Array.from(element().querySelectorAll('.r-actions a')).map((a) =>
       a.getAttribute('href'),
     );
     expect(links).toContain('/salles/4');
     expect(links).toContain('/reserver?salle=4');
   });
 
+  it('équipements absents marqués sur la carte', async () => {
+    await open();
+    await catalogue();
+    await reply(pageOf([room()]));
+    const absent = Array.from(element().querySelectorAll('.eqi.no')).map((e) =>
+      e.getAttribute('aria-label'),
+    );
+    expect(absent).toEqual(['Tableau blanc : non', 'Visioconférence : non']);
+  });
+
   it('badge quand la salle a des problèmes ouverts', async () => {
     await open();
+    await catalogue();
     await reply(pageOf([room({ openIncidents: 2 })]));
     expect(text()).toContain('2 PROBLÈMES');
   });
 
-  it('le « + » ouvre le détail avec les équipements absents barrés', async () => {
-    await open();
+  it('vue liste : le « + » ouvre le détail avec les équipements absents barrés', async () => {
+    await open('/salles?vue=liste');
+    await catalogue();
     await reply(pageOf([room()]));
+    expect(element().querySelectorAll('app-room-row').length).toBe(1);
+    expect(text()).toContain('01');
 
     const toggle = element().querySelector<HTMLButtonElement>('button.tg')!;
     toggle.click();
@@ -79,21 +105,35 @@ describe('Rooms', () => {
     const absent = Array.from(element().querySelectorAll('.deq.no')).map((e) =>
       e.textContent?.trim(),
     );
-    expect(absent).toEqual(['Tableau blanc', 'Visio']);
+    expect(absent).toEqual(['Tableau blanc', 'Visioconférence']);
     expect(text()).toContain('Aucun problème signalé.');
+  });
+
+  it('bascule grille → liste sans nouvelle recherche', async () => {
+    await open();
+    await catalogue();
+    await reply(pageOf([room()]));
+
+    Array.from(element().querySelectorAll<HTMLButtonElement>('.seg button'))
+      .find((b) => b.textContent?.includes('Liste'))!
+      .click();
+    await harness.fixture.whenStable();
+    expect(element().querySelector('app-room-row')).not.toBeNull();
+    expect(element().querySelector('app-room-card')).toBeNull();
   });
 
   it('aucune salle : message vide', async () => {
     await open();
+    await catalogue();
     await reply(pageOf([]));
     expect(text()).toContain('Aucune salle ne correspond à ces critères.');
   });
 
   it('pagination : ?page=2 demande la page 1 au serveur', async () => {
     await open('/salles?page=2');
+    await catalogue();
     await reply(pageOf([room()], 12, 1), 1);
     expect(text()).toContain('PAGE 2 / 2');
-    expect(text()).toContain('11');
 
     const [previous, next] = Array.from(
       element().querySelectorAll<HTMLButtonElement>('.pager button'),
@@ -107,6 +147,7 @@ describe('Rooms', () => {
 
   it('erreur serveur : bouton pour réessayer', async () => {
     await open();
+    await catalogue();
     http
       .expectOne(`/api/rooms?page=0&size=${PAGE_SIZE}`)
       .flush(null, { status: 503, statusText: 'Indisponible' });
@@ -116,11 +157,12 @@ describe('Rooms', () => {
     element().querySelector<HTMLButtonElement>('.empty button')!.click();
     await harness.fixture.whenStable();
     await reply(pageOf([room()]));
-    expect(element().querySelectorAll('article.row').length).toBe(1);
+    expect(element().querySelectorAll('app-room-card').length).toBe(1);
   });
 
   it('filtres de l’URL envoyés au serveur, avec leurs puces', async () => {
     await open('/salles?batiment=a&capacite=40&equipements=VISIO,PROJECTEUR&sansProbleme=oui');
+    await catalogue();
     http
       .expectOne(
         (request) =>
@@ -135,13 +177,13 @@ describe('Rooms', () => {
     await harness.fixture.whenStable();
 
     const chips = Array.from(element().querySelectorAll('.chip')).map((chip) =>
-      chip.textContent?.replace('×', '').trim(),
+      chip.textContent?.trim(),
     );
     expect(chips).toEqual([
       'Bâtiment A',
-      '≥ 40 places',
+      '40 places min.',
       'Projecteur',
-      'Visio',
+      'Visioconférence',
       'Sans problème signalé',
     ]);
     expect(text()).toContain('Aucune salle ne correspond à ces critères.');
@@ -149,6 +191,7 @@ describe('Rooms', () => {
 
   it('effacer les filtres : nouvelle recherche sans critère', async () => {
     await open('/salles?type=LABO&page=2');
+    await catalogue();
     http.expectOne((request) => request.params.get('type') === 'LABO').flush(pageOf([]));
     await harness.fixture.whenStable();
 
