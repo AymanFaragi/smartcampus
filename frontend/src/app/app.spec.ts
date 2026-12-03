@@ -1,4 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 
@@ -14,7 +15,7 @@ describe('App', () => {
     }
     TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter(routes), provideHttpClient()],
+      providers: [provideRouter(routes), provideHttpClient(), provideHttpClientTesting()],
     });
     const fixture = TestBed.createComponent(App);
     await TestBed.inject(Router).navigateByUrl(url);
@@ -32,7 +33,7 @@ describe('App', () => {
 
   it('étudiant : pas de menu d’administration', async () => {
     const page = await navigate('/salles', fakeToken('ETUDIANT'));
-    expect(page.textContent).toContain('Trouver une salle');
+    expect(page.textContent).toContain('Trouvez la bonne salle.');
     expect(page.textContent).not.toContain('Administration');
   });
 

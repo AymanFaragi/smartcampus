@@ -1,3 +1,4 @@
+import { Room } from './core/rooms';
 import { Role } from './core/session';
 
 function base64Url(value: object): string {
@@ -20,4 +21,21 @@ export function fakeToken(
     base64Url({ sub: '7', email, role, exp, jti: 'x' }),
     'signature',
   ].join('.');
+}
+
+/** Salle de test (A-204), à compléter selon le cas. */
+export function room(overrides: Partial<Room> = {}): Room {
+  return {
+    id: 4,
+    code: 'A-204',
+    name: 'Labo informatique',
+    building: 'A',
+    floor: 2,
+    capacity: 30,
+    type: 'LABO',
+    equipment: ['PROJECTEUR', 'ORDINATEURS'],
+    active: true,
+    openIncidents: 0,
+    ...overrides,
+  };
 }

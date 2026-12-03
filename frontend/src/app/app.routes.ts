@@ -38,12 +38,16 @@ export const routes: Routes = [
         dim: 'Bonjour,',
         title: 'bienvenue.',
       }),
-      page('salles', 'Salles', {
-        kicker: 'Salles',
-        title: 'Trouver une salle',
-        lede: 'Filtrez par capacité, équipement et créneau libre.',
-      }),
-      page('salles/:id', 'Salle', { kicker: 'Salle', title: "Détail d'une salle" }),
+      {
+        path: 'salles',
+        title: 'Salles · SmartCampus',
+        loadComponent: () => import('./pages/rooms/rooms').then((m) => m.Rooms),
+      },
+      {
+        path: 'salles/:id',
+        title: 'Salle · SmartCampus',
+        loadComponent: () => import('./pages/room-detail/room-detail').then((m) => m.RoomDetail),
+      },
       page('reserver', 'Réserver', { kicker: 'Réservation', title: 'Réserver une salle' }),
       page('mes-reservations', 'Mes réservations', {
         kicker: 'Réservations',

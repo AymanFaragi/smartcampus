@@ -1,0 +1,94 @@
+<nav class="crumbs mb-6" aria-label="Fil d'Ariane">
+  <a routerLink="/salles">SALLES</a>
+  <span aria-hidden="true">/</span>
+  <span aria-current="page">{{ room()?.code ?? '…' }}</span>
+</nav>
+
+@switch (state().kind) {
+  @case ('loading') {
+    <div class="flex flex-col gap-4" aria-busy="true" aria-label="Chargement de la salle">
+      <i class="sk h-3 w-24"></i>
+      <i class="sk h-14 w-2/3"></i>
+      <i class="sk h-3 w-1/2"></i>
+    </div>
+  }
+  @case ('not-found') {
+    <div class="empty">
+      <p>Cette salle n'existe pas ou n'est plus disponible.</p>
+      <a class="cta cta-sm" routerLink="/salles">Retour aux salles</a>
+    </div>
+  }
+  @case ('error') {
+    <div class="empty">
+      <p>Impossible de charger cette salle pour le moment.</p>
+      <button class="txt" type="button" (click)="retry()">Réessayer</button>
+    </div>
+  }
+  @case ('ready') {
+    @if (room(); as room) {
+      <header class="mb-10 max-lg:mb-8">
+        <p class="kicker mb-4">{{ room.code }}</p>
+        <h1 class="page-title">{{ room.name }}</h1>
+        <p class="meta mt-5">
+          <span>{{ room.building === 'AMPHI' ? 'AMPHIS' : 'BÂTIMENT ' + room.building }}</span>
+          <span>{{ floor(room).toUpperCase() }}</span>
+          <span>{{ room.capacity }} PLACES</span>
+          <span>{{ types[room.type].toUpperCase() }}</span>
+        </p>
+      </header>
+
+      <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-4 max-lg:grid-cols-1">
+        <section class="tile flex flex-col gap-4" aria-labelledby="eq-title">
+          <h2 class="mono-label" id="eq-title">Équipements</h2>
+          <ul class="flex flex-col gap-3">
+            @for (item of equipment; track item) {
+              <li class="deq" [class.no]="!room.equipment.includes(item)">
+                <app-equipment-icon [kind]="item" [size]="20" />
+                {{ equipmentLabels[item] }}
+                @if (!room.equipment.includes(item)) {
+                  <span class="sr-only">(absent)</span>
+                }
+              </li>
+            }
+          </ul>
+        </section>
+
+        <section class="tile flex flex-col gap-4" aria-labelledby="pb-title">
+          <h2 class="mono-label" id="pb-title">Problèmes signalés</h2>
+          @if (room.openIncidents > 0) {
+            <p class="pbi">
+              <span>
+                {{ room.openIncidents }}
+                {{ room.openIncidents === 1 ? 'problème en cours' : 'problèmes en cours' }}
+              </span>
+              <span class="badge">{{ problemLabel(room.openIncidents) }}</span>
+            </p>
+          } @else {
+            <p class="text-sm text-dim">Aucun problème signalé.</p>
+          }
+          <a
+            class="txt mt-auto self-start"
+            routerLink="/signalements/nouveau"
+            [queryParams]="{ salle: room.id }"
+            >Signaler un problème</a
+          >
+        </section>
+
+        <section
+          class="tile col-span-full flex flex-wrap items-center justify-between gap-x-8 gap-y-4"
+          aria-labelledby="book-title"
+        >
+          <div>
+            <h2 class="mono-label mb-2" id="book-title">Réserver cette salle</h2>
+            <p class="text-[15px] text-muted">
+              Choisissez un créneau ; la disponibilité est vérifiée avant la confirmation.
+            </p>
+          </div>
+          <a class="cta cta-sm" routerLink="/reserver" [queryParams]="{ salle: room.id }"
+            >Réserver</a
+          >
+        </section>
+      </div>
+    }
+  }
+}

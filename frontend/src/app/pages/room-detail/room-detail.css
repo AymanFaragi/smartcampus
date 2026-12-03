@@ -1,0 +1,109 @@
+.crumbs {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 500 12px var(--font-mono);
+  letter-spacing: 0.1em;
+  color: var(--dim);
+}
+.crumbs a {
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.crumbs a:hover,
+.crumbs a:focus-visible {
+  color: var(--ink);
+}
+.crumbs [aria-current] {
+  color: var(--ink);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  font: 500 12px var(--font-mono);
+  letter-spacing: 0.1em;
+  color: var(--dim);
+}
+
+/* Équipements : présents en encre, absents estompés et barrés */
+.deq {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  color: var(--ink);
+}
+.deq.no {
+  color: var(--dim);
+  text-decoration: line-through;
+}
+.deq.no > app-equipment-icon {
+  opacity: 0.5;
+}
+
+.pbi {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--inset);
+  font-size: 14px;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  font: 500 10px var(--font-mono);
+  letter-spacing: 0.1em;
+  color: var(--hl-text);
+  white-space: nowrap;
+}
+.badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--hl);
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 72px 24px;
+  border-radius: 24px;
+  border: 1px dashed var(--line-strong);
+  text-align: center;
+}
+.empty p {
+  font: 300 28px/1.1 var(--font-display);
+  font-stretch: 108%;
+  letter-spacing: -0.02em;
+  color: var(--muted);
+}
+
+.sk {
+  display: block;
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--line) 0, var(--line-strong) 50%, var(--line) 100%);
+  background-size: 200% 100%;
+  animation: sh 1.4s linear infinite;
+}
+@keyframes sh {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
