@@ -3,6 +3,7 @@ package ma.ensak.smartcampus.common.events;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -113,6 +114,12 @@ class AfterCommitRelayTest {
         });
 
         verify(amqp, never()).convertAndSend(anyString(), anyString(), any(Object.class));
+    }
+
+    @Test
+    void horsTransaction_envoiImmediat() {
+        publisher.publish(Events.ROOM_DEACTIVATED, new Events.RoomDeactivated(3L, "B-12"));
+        verify(amqp).convertAndSend(eq(Events.EXCHANGE), eq(Events.ROOM_DEACTIVATED), any(Object.class));
     }
 
     @Test
