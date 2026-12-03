@@ -126,6 +126,22 @@ class ApiGatewayTest {
     }
 
     @Test
+    void jetonExpire_401() {
+        client.get().uri("/api/bookings/me")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + token(SECRET, Instant.now().minusSeconds(60)))
+                .exchange()
+                .expectStatus().isUnauthorized();
+    }
+
+    @Test
+    void signatureInvalide_401() {
+        String forged = token("une-autre-cle-secrete-de-plus-de-32-octets", Instant.now().plusSeconds(600));
+        client.get().uri("/api/incidents/me").header(HttpHeaders.AUTHORIZATION, "Bearer " + forged)
+                .exchange()
+                .expectStatus().isUnauthorized();
+    }
+
+    @Test
     void jetonValide_routeEtJetonTransmis_enTetesXUserSupprimes() {
         String token = validToken();
         client.get().uri("/api/rooms")
@@ -141,11 +157,37 @@ class ApiGatewayTest {
     }
 
     @Test
+    void chaqueServiceAUneRoute() {
+        String token = validToken();
+        for (String path : List.of("/api/auth/me", "/api/rooms/1", "/api/bookings/me", "/api/incidents/me")) {
+            client.get().uri(path).header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                    .exchange()
+                    .expectStatus().isOk();
+            assertThat(received).containsKey(path);
+        }
+    }
+
+    @Test
     void cheminsInternes_jamaisRoutes() {
         client.get().uri("/internal/rooms/1")
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + validToken())
                 .exchange()
                 .expectStatus().isForbidden();
         assertThat(received).isEmpty();
+    }
+
+    @Test
+    void santeSansJeton_200() {
+        client.get().uri("/actuator/health/liveness").exchange().expectStatus().isOk();
+    }
+
+    @Test
+    void cors_origineAngularAutorisee() {
+        client.options().uri("/api/rooms")
+                .header(HttpHeaders.ORIGIN, "http://localhost:4200")
+                .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "GET")
+                .exchange()
+                .expectStatus().isOk()
+                .expectHeader().valueEquals(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, "http://localhost:4200");
     }
 }
