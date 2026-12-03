@@ -135,7 +135,8 @@ class AuthControllerTest {
         mvc.perform(get("/api/auth/me").header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.email").value("etudiant@usms.ac.ma"))
-                .andExpect(jsonPath("$.role").value("ETUDIANT"));
+                .andExpect(jsonPath("$.role").value("ETUDIANT"))
+                .andExpect(jsonPath("$.lastLoginAt").isNotEmpty());
     }
 
     @Test
