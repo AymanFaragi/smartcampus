@@ -61,7 +61,11 @@ export const routes: Routes = [
         kicker: 'Signalements',
         title: 'Mes signalements',
       }),
-      page('profil', 'Mon profil', { kicker: 'Profil', title: 'Mon profil' }),
+      {
+        path: 'profil',
+        title: 'Mon profil · SmartCampus',
+        loadComponent: () => import('./pages/profile/profile').then((m) => m.Profile),
+      },
       {
         path: 'admin',
         canActivate: [roleGuard('ADMIN')],

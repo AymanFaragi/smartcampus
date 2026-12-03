@@ -2,15 +2,9 @@ import { Component, ElementRef, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { ServiceStatus } from '../../core/service-status';
-import { Role, Session } from '../../core/session';
+import { ROLE_LABELS, Session } from '../../core/session';
 import { Brand } from '../brand/brand';
 import { ThemeToggle } from '../theme-toggle/theme-toggle';
-
-const ROLE_LABELS: Record<Role, string> = {
-  ETUDIANT: 'ÉTUDIANT',
-  ENSEIGNANT: 'ENSEIGNANT',
-  ADMIN: 'ADMIN',
-};
 
 export const MAIN_LINKS = [
   { path: '/salles', label: 'Salles' },

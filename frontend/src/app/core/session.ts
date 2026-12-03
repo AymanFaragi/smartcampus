@@ -4,6 +4,13 @@ import { Observable, finalize, map } from 'rxjs';
 
 export type Role = 'ETUDIANT' | 'ENSEIGNANT' | 'ADMIN';
 
+/** Libellés courts des rôles (barre de navigation, profil). */
+export const ROLE_LABELS: Record<Role, string> = {
+  ETUDIANT: 'ÉTUDIANT',
+  ENSEIGNANT: 'ENSEIGNANT',
+  ADMIN: 'ADMIN',
+};
+
 export interface User {
   id: number;
   email: string;
@@ -55,6 +62,12 @@ export class Session {
   readonly user = computed<User | null>(() => {
     const claims = this.claims();
     return claims ? { id: Number(claims.sub), email: claims.email, role: claims.role } : null;
+  });
+
+  /** Fin de validité du jeton, en millisecondes (null hors session). */
+  readonly expiresAt = computed(() => {
+    const claims = this.claims();
+    return claims ? claims.exp * 1000 : null;
   });
 
   currentToken(): string | null {
