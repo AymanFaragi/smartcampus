@@ -24,6 +24,16 @@ pipeline {
                 }
             }
         }
+
+        stage('Frontend') {
+            steps {
+                dir('frontend') {
+                    sh 'npm ci --no-audit --no-fund'
+                    sh 'npx ng test --watch=false'
+                    sh 'npx ng build'
+                }
+            }
+        }
     }
 
     post {
