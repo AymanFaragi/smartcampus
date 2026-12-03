@@ -8,38 +8,23 @@ import { ErrorPage } from '../error-page/error-page';
 @Component({
   selector: 'app-not-found',
   imports: [Brand, ErrorPage, ThemeToggle],
+  host: { class: 'block min-h-screen bg-[image:var(--page-bg)]' },
   template: `
-    <div class="navbar">
+    <div class="sticky top-0 z-40 h-0">
       <div class="wrap">
-        <header class="nav">
-          <div class="pill not-found-pill">
+        <header class="flex justify-center pt-4 max-lg:pt-3">
+          <div
+            class="glass-pill flex h-[60px] max-w-[1100px] flex-1 items-center rounded-full pr-2 pl-5 max-lg:h-14 max-lg:pl-4"
+          >
             <app-brand />
-            <div class="nav-right"><app-theme-toggle /></div>
+            <div class="ml-auto"><app-theme-toggle /></div>
           </div>
         </header>
       </div>
     </div>
-    <main class="page">
+    <main class="pt-32 pb-24 max-lg:pt-26 max-lg:pb-16">
       <div class="wrap"><app-error-page code="404" /></div>
     </main>
-  `,
-  styles: `
-    :host {
-      display: block;
-      min-height: 100vh;
-      background: var(--page-bg);
-    }
-    .not-found-pill {
-      max-width: 1100px;
-    }
-    .page {
-      padding: 128px 0 96px;
-    }
-    @media (max-width: 899px) {
-      .page {
-        padding: 104px 0 64px;
-      }
-    }
   `,
 })
 export class NotFound {}

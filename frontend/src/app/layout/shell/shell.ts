@@ -44,7 +44,7 @@ type Menu = 'admin' | 'user' | 'sheet' | null;
   selector: 'app-shell',
   imports: [RouterOutlet, RouterLink, RouterLinkActive, Brand, ThemeToggle],
   templateUrl: './shell.html',
-  styleUrl: './shell.scss',
+  styleUrl: './shell.css',
   host: {
     '(document:click)': 'closeOnOutsideClick($event)',
     '(document:keydown.escape)': 'closeMenus()',

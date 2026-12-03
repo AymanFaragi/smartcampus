@@ -28,7 +28,7 @@ export function safeReturnUrl(value: string | null): string {
   selector: 'app-login',
   imports: [ReactiveFormsModule, Brand, Planner, ThemeToggle],
   templateUrl: './login.html',
-  styleUrl: './login.scss',
+  styleUrl: './login.css',
 })
 export class Login {
   private readonly session = inject(Session);

@@ -14,7 +14,7 @@ const ROWS = [
   selector: 'app-error-page',
   imports: [RouterLink],
   templateUrl: './error-page.html',
-  styleUrl: './error-page.scss',
+  styleUrl: './error-page.css',
 })
 export class ErrorPage {
   readonly code = input.required<'404' | '403'>();

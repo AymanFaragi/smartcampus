@@ -1,0 +1,141 @@
+:host {
+  display: block;
+  position: relative;
+}
+
+/* Pilule transparente tant que la page n'a pas défilé */
+.landing-pill {
+  background-color: var(--glass);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(22px) saturate(1.4);
+  box-shadow:
+    var(--shadow),
+    inset 0 1px 0 var(--pill-shine);
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease;
+}
+.landing-pill.stuck {
+  background-color: var(--glass-stuck);
+  border-color: var(--line-strong);
+}
+
+.scene {
+  background: var(--scene);
+}
+
+/* Planning du héros : déborde jusqu'au bord de l'écran, fondu sur les côtés */
+.hero-grid {
+  position: absolute;
+  top: 50%;
+  right: calc((100vw - 100%) / -2);
+  transform: translateY(-47%);
+  width: min(1000px, 78vw);
+  z-index: 0;
+  mask-image:
+    linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(0, 0, 0, 0.25) 14%,
+      #000 40%,
+      #000 76%,
+      transparent 100%
+    ),
+    linear-gradient(180deg, transparent 0%, #000 14%, #000 82%, transparent 100%);
+  mask-composite: intersect;
+}
+
+.chip {
+  backdrop-filter: blur(24px);
+  box-shadow: var(--shadow);
+}
+
+/* « Comment ça marche » : lignes dépliables */
+.st-row:hover :is(.st-name, .st-n, .st-plus),
+.st-row:focus-visible :is(.st-name, .st-n, .st-plus) {
+  color: var(--ink);
+}
+.st-n {
+  transition: color 0.25s;
+}
+.st-name {
+  font-weight: 300;
+  font-size: clamp(28px, 3.6vw, 48px);
+  line-height: 1;
+  font-stretch: 112%;
+  letter-spacing: -0.03em;
+  transition:
+    color 0.25s,
+    font-size 0.35s ease;
+}
+.st-plus::before,
+.st-plus::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1.5px;
+  margin-top: -0.75px;
+  background: currentColor;
+  transition: transform 0.3s;
+}
+.st-plus::after {
+  transform: rotate(90deg);
+}
+.st-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.4s ease;
+}
+.st-range i {
+  position: absolute;
+  top: 0;
+  height: 1px;
+  background: var(--accent);
+  transition:
+    height 0.3s,
+    top 0.3s;
+}
+.tag::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.st.open .st-name {
+  color: var(--ink);
+  font-size: clamp(40px, 6.4vw, 92px);
+}
+.st.open .st-n {
+  color: var(--accent-text);
+}
+.st.open .st-meta {
+  color: var(--muted);
+}
+.st.open .st-plus::after {
+  transform: rotate(0);
+}
+.st.open .st-body {
+  grid-template-rows: 1fr;
+}
+.st.open .st-range i {
+  height: 3px;
+  top: -1px;
+}
+
+@media (max-width: 899px) {
+  .hero-grid {
+    position: relative;
+    top: auto;
+    right: auto;
+    transform: none;
+    width: 720px;
+    margin: 0 0 -24px -150px;
+    mask-image:
+      linear-gradient(90deg, transparent 14%, #000 30%, #000 62%, transparent 74%),
+      linear-gradient(180deg, transparent 0%, #000 16%, #000 78%, transparent 100%);
+  }
+}

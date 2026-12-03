@@ -18,7 +18,7 @@ interface Step {
   selector: 'app-landing',
   imports: [RouterLink, Brand, Planner, ThemeToggle],
   templateUrl: './landing.html',
-  styleUrl: './landing.scss',
+  styleUrl: './landing.css',
   host: { '(window:scroll)': 'onScroll()' },
 })
 export class Landing {

@@ -77,7 +77,7 @@ function time(hour: number): string {
 @Component({
   selector: 'app-planner',
   templateUrl: './planner.html',
-  styleUrl: './planner.scss',
+  styleUrl: './planner.css',
 })
 export class Planner {
   readonly compact = input(false);

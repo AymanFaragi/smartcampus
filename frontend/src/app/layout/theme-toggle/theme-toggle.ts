@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 
 import { Theme } from '../../core/theme';
 
@@ -8,12 +8,12 @@ import { Theme } from '../../core/theme';
     <button
       type="button"
       class="icon-btn"
-      [class.light]="theme.current() === 'clair'"
       aria-label="Basculer entre le thème clair et le thème sombre"
       (click)="theme.toggle()"
     >
       <svg
-        class="sun"
+        class="transition-opacity duration-300"
+        [class.opacity-0]="!light()"
         width="20"
         height="20"
         viewBox="0 0 24 24"
@@ -29,7 +29,8 @@ import { Theme } from '../../core/theme';
         />
       </svg>
       <svg
-        class="moon"
+        class="transition-opacity duration-300"
+        [class.opacity-0]="light()"
         width="20"
         height="20"
         viewBox="0 0 24 24"
@@ -45,19 +46,8 @@ import { Theme } from '../../core/theme';
       </svg>
     </button>
   `,
-  styles: `
-    svg {
-      transition: opacity 0.3s;
-    }
-    .sun,
-    .light .moon {
-      opacity: 0;
-    }
-    .light .sun {
-      opacity: 1;
-    }
-  `,
 })
 export class ThemeToggle {
   protected readonly theme = inject(Theme);
+  protected readonly light = computed(() => this.theme.current() === 'clair');
 }

@@ -1,0 +1,57 @@
+/* Grille de créneaux : l'un est vide (404) ou verrouillé (403) */
+.sl {
+  position: relative;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--line);
+  animation: slIn 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.sl.mid {
+  background: var(--line-strong);
+}
+.sl.gap {
+  background: none;
+  border: 2px dashed var(--accent-text);
+  opacity: 0.8;
+  animation:
+    slIn 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both,
+    gapPulse 2.4s ease-in-out 1s infinite;
+}
+.sl.gap::after {
+  content: '?';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 300 22px/1 var(--font-display);
+  color: var(--accent-text);
+}
+.sl.lockd {
+  background: var(--accent);
+}
+.sl.lockd svg {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin: -10px 0 0 -10px;
+  color: #fff;
+}
+
+@keyframes slIn {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+}
+@keyframes gapPulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (max-width: 899px) {
+  .sl {
+    height: 28px;
+    border-radius: 8px;
+  }
+}
