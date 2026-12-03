@@ -1,5 +1,6 @@
 package ma.ensak.smartcampus.common.security;
 
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -57,6 +58,16 @@ class SecurityAutoConfigurationTest {
     }
 
     @Test
+    void cheminPublic_sansJeton_200() throws Exception {
+        mvc.perform(get("/test/public")).andExpect(status().isOk());
+    }
+
+    @Test
+    void santeNonBloqueeParLaSecurite() throws Exception {
+        mvc.perform(get("/actuator/health/liveness")).andExpect(status().isNotFound());
+    }
+
+    @Test
     void sansJeton_401_problemDetail() throws Exception {
         mvc.perform(get("/test/me"))
                 .andExpect(status().isUnauthorized())
@@ -84,10 +95,37 @@ class SecurityAutoConfigurationTest {
     }
 
     @Test
+    void administrateur_accesAutorise() throws Exception {
+        mvc.perform(get("/test/admin").header("Authorization", "Bearer " + validToken("ADMIN")))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void jetonExpire_401() throws Exception {
+        String expired = token(SECRET, "smartcampus", "ADMIN", Instant.now().minus(Duration.ofMinutes(5)));
+        mvc.perform(get("/test/me").header("Authorization", "Bearer " + expired))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
     void signatureInvalide_401() throws Exception {
         String forged = token("une-autre-cle-secrete-de-plus-de-32-octets", "smartcampus", "ADMIN",
                 Instant.now().plus(Duration.ofMinutes(30)));
         mvc.perform(get("/test/me").header("Authorization", "Bearer " + forged))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void mauvaisEmetteur_401() throws Exception {
+        String other = token(SECRET, "autre-emetteur", "ADMIN", Instant.now().plus(Duration.ofMinutes(30)));
+        mvc.perform(get("/test/me").header("Authorization", "Bearer " + other))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void secretTropCourt_refuseAuDemarrage() {
+        assertThatThrownBy(() -> new JwtProperties("court", "smartcampus", Duration.ofMinutes(60)))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("32");
     }
 }
