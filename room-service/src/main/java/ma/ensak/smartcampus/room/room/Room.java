@@ -109,6 +109,22 @@ public class Room {
         return openIncidents;
     }
 
+    public void update(String code, String name, String building, int floor, int capacity, RoomType type,
+                       Set<Equipment> equipment) {
+        this.code = code;
+        this.name = name;
+        this.building = building;
+        this.floor = floor;
+        this.capacity = capacity;
+        this.type = type;
+        this.equipment.clear();
+        this.equipment.addAll(equipment);
+    }
+
+    public void activate() {
+        this.active = true;
+    }
+
     public void deactivate() {
         this.active = false;
     }
