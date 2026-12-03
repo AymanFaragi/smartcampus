@@ -34,10 +34,13 @@ class RoomControllerTest {
     }
 
     private Room save(String code, int capacity, Equipment... equipment) {
+        return save(code, RoomType.SALLE_COURS, capacity, equipment);
+    }
+
+    private Room save(String code, RoomType type, int capacity, Equipment... equipment) {
         EnumSet<Equipment> set = EnumSet.noneOf(Equipment.class);
         set.addAll(List.of(equipment));
-        return rooms.save(new Room(code, "Salle " + code, code.substring(0, 1), 1, capacity, RoomType.SALLE_COURS,
-                set));
+        return rooms.save(new Room(code, "Salle " + code, code.substring(0, 1), 1, capacity, type, set));
     }
 
     @BeforeEach
@@ -128,5 +131,72 @@ class RoomControllerTest {
 
         mvc.perform(get("/api/rooms/{id}", room.getId()).with(etudiant()))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void recherche_parBatimentEtType() throws Exception {
+        save("A-101", 40);
+        save("A-204", RoomType.LABO, 30);
+        save("B-204", RoomType.LABO, 28);
+
+        mvc.perform(get("/api/rooms").param("building", "a").param("type", "LABO").with(etudiant()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.items[0].code").value("A-204"));
+    }
+
+    @Test
+    void recherche_capaciteMinimale() throws Exception {
+        save("A-101", 40);
+        save("A-102", 36);
+        save("B-204", 12);
+
+        mvc.perform(get("/api/rooms").param("minCapacity", "36").with(etudiant()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(2))
+                .andExpect(jsonPath("$.items[0].code").value("A-101"))
+                .andExpect(jsonPath("$.items[1].code").value("A-102"));
+    }
+
+    @Test
+    void recherche_tousLesEquipementsDemandes() throws Exception {
+        save("A-101", 40, Equipment.PROJECTEUR, Equipment.TABLEAU_BLANC);
+        save("A-204", 30, Equipment.PROJECTEUR, Equipment.ORDINATEURS);
+        save("B-102", 32, Equipment.TABLEAU_BLANC);
+
+        mvc.perform(get("/api/rooms").param("equipment", "PROJECTEUR", "TABLEAU_BLANC").with(etudiant()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.items[0].code").value("A-101"));
+    }
+
+    @Test
+    void recherche_sansProbleme() throws Exception {
+        save("A-101", 40);
+        Room withProblem = save("A-102", 36);
+        withProblem.incidentOpened();
+        rooms.save(withProblem);
+
+        mvc.perform(get("/api/rooms").param("withoutProblems", "true").with(etudiant()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.items[0].code").value("A-101"));
+    }
+
+    @Test
+    void recherche_salleDesactiveeExclue() throws Exception {
+        Room inactive = save("A-204", RoomType.LABO, 30);
+        inactive.deactivate();
+        rooms.save(inactive);
+
+        mvc.perform(get("/api/rooms").param("type", "LABO").with(etudiant()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(0));
+    }
+
+    @Test
+    void recherche_typeInconnu_400() throws Exception {
+        mvc.perform(get("/api/rooms").param("type", "PISCINE").with(etudiant()))
+                .andExpect(status().isBadRequest());
     }
 }
