@@ -112,4 +112,13 @@ public class Room {
     public void deactivate() {
         this.active = false;
     }
+
+    public void incidentOpened() {
+        this.openIncidents++;
+    }
+
+    /** Ne descend jamais sous zéro (un événement de clôture peut arriver sans son ouverture). */
+    public void incidentClosed() {
+        this.openIncidents = Math.max(0, this.openIncidents - 1);
+    }
 }
