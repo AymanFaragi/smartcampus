@@ -1,0 +1,132 @@
+<div class="head">
+  <div>
+    <p class="kicker">Tableau de bord</p>
+    <h1 class="page-title"><span class="text-dim">Bonjour,</span> {{ name() }}.</h1>
+  </div>
+  <div class="head-r">
+    <p class="today">{{ today() }}</p>
+    @if (thisWeek() !== null) {
+      <p class="summary">
+        @if (thisWeek()) {
+          Vous avez <b>{{ thisWeek() }} réservation{{ thisWeek()! > 1 ? 's' : '' }}</b> cette
+          semaine.
+        } @else {
+          Aucune réservation à venir cette semaine.
+        }
+      </p>
+    }
+  </div>
+</div>
+
+@if (admin()) {
+  <app-admin-tiles
+    [incidents]="openIncidents()"
+    [locked]="locked()"
+    [now]="now()"
+    (unlock)="unlocking.set($event)"
+  />
+}
+
+<div class="main-grid">
+  <section class="tile" aria-labelledby="cal-title">
+    @if (bookings().kind === 'error') {
+      <h2 class="cal-na" id="cal-title">Cette semaine</h2>
+      <p class="na">Les réservations sont indisponibles pour le moment.</p>
+    } @else {
+      <app-week-calendar [bookings]="confirmed()" [now]="now()" (opened)="opened.set($event)" />
+    }
+  </section>
+  <app-side-tiles
+    class="side"
+    [upcoming]="upcoming()"
+    [incidents]="myIncidents()"
+    [student]="student()"
+    [now]="now()"
+    (cancel)="askCancel($event)"
+  />
+</div>
+
+<app-quick-search [now]="now()" />
+
+@if (detail(); as d) {
+  <div class="scrim" (click)="$event.target === $event.currentTarget && opened.set(null)">
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="bk-title">
+      <p class="bk-k"><i aria-hidden="true"></i>{{ d.kicker }}</p>
+      <h2 id="bk-title">{{ d.booking.roomCode }}</h2>
+      @if (d.booking.roomName) {
+        <p class="bk-n">{{ d.booking.roomName }}</p>
+      }
+      <dl class="bk-m">
+        <div>
+          <dt>Horaire</dt>
+          <dd>{{ d.time }}</dd>
+        </div>
+        <div>
+          <dt>Durée</dt>
+          <dd>{{ d.duration }}</dd>
+        </div>
+        <div>
+          <dt>Personnes</dt>
+          <dd>{{ d.people }}</dd>
+        </div>
+      </dl>
+      <div class="d-acts">
+        <button type="button" (click)="opened.set(null)">Fermer</button>
+        <a [routerLink]="['/salles', d.booking.roomId]">Voir la salle</a>
+        @if (!d.past) {
+          <button class="danger" type="button" (click)="askCancel(d.booking)">Annuler</button>
+        }
+      </div>
+    </div>
+  </div>
+}
+
+@if (cancelling()) {
+  <div class="scrim">
+    <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="cancel-title">
+      <h2 id="cancel-title">Annuler la réservation ?</h2>
+      <p>{{ cancelText() }}</p>
+      <div class="d-acts">
+        <button type="button" (click)="cancelling.set(null)">Garder</button>
+        <button class="danger" type="button" [disabled]="busy()" (click)="confirmCancel()">
+          Oui, annuler
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (unlocking(); as account) {
+  <div class="scrim">
+    <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="unlock-title">
+      <h2 id="unlock-title">Déverrouiller ce compte ?</h2>
+      <p>
+        {{ account.email }} pourra se reconnecter tout de suite. Le compteur d'échecs repart à zéro
+        et l'action est inscrite au journal de sécurité.
+      </p>
+      <div class="d-acts">
+        <button type="button" (click)="unlocking.set(null)">Annuler</button>
+        <button type="button" [disabled]="busy()" (click)="confirmUnlock()">Déverrouiller</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (toast(); as message) {
+  <div class="toast" role="status">
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.6"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+    {{ message }}
+  </div>
+}

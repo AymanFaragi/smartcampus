@@ -1,0 +1,241 @@
+.t-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 32px;
+}
+.t-label,
+.when,
+.ago,
+.stat .l {
+  font: 500 11px var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.t-link,
+.txt-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 500 13px var(--font-sans);
+  color: var(--muted);
+  text-decoration: none;
+  cursor: pointer;
+}
+.txt-btn {
+  min-height: 44px;
+  font-size: 14px;
+}
+.t-link:hover,
+.t-link:focus-visible,
+.txt-btn:hover,
+.txt-btn:focus-visible {
+  color: var(--ink);
+}
+.txt-btn.danger:hover,
+.txt-btn.danger:focus-visible {
+  color: var(--hl-text);
+}
+.nx {
+  display: flex;
+  gap: 16px;
+  margin-top: 16px;
+}
+.dbadge {
+  flex: none;
+  width: 72px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--tile-border);
+  text-align: center;
+  background: var(--inset);
+}
+.dbadge span {
+  display: block;
+}
+.m {
+  padding: 4px 0;
+  background: var(--accent);
+  color: #fff;
+  font: 500 11px var(--font-mono);
+  letter-spacing: 0.14em;
+}
+.d,
+.ring .c,
+.stat .n {
+  font: 300 32px/1 var(--font-display);
+  font-stretch: 110%;
+  letter-spacing: -0.03em;
+}
+.d {
+  padding-top: 8px;
+}
+.w {
+  padding: 4px 0 8px;
+  font: 500 10px var(--font-mono);
+  letter-spacing: 0.14em;
+  color: var(--dim);
+}
+.when {
+  color: var(--accent-text);
+}
+h3,
+.none {
+  margin-top: 8px;
+  font: 300 26px/1.05 var(--font-display);
+  font-stretch: 108%;
+  letter-spacing: -0.03em;
+}
+.none {
+  margin-top: 16px;
+  color: var(--dim);
+}
+.m1 {
+  margin-top: 8px;
+  font: 500 12px var(--font-mono);
+  color: var(--muted);
+}
+.na {
+  margin-top: 16px;
+  font-size: 14px;
+  color: var(--dim);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--inset);
+  border: 1px solid var(--tile-border);
+  font-size: 13px;
+  color: var(--muted);
+}
+.chip svg {
+  color: var(--dim);
+}
+.acts {
+  display: flex;
+  gap: 24px;
+  margin-top: 16px;
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+}
+.quota {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-top: 16px;
+}
+.ring {
+  flex: none;
+  position: relative;
+  width: 104px;
+  height: 104px;
+}
+.ring svg {
+  display: block;
+  transform: rotate(-90deg);
+}
+.ring circle {
+  fill: none;
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke: var(--line-strong);
+}
+.ring circle.on {
+  stroke: var(--accent);
+}
+.ring .c {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  padding-top: 36px;
+}
+.ring small {
+  margin-left: 2px;
+  font: 500 13px var(--font-mono);
+  color: var(--dim);
+}
+.q-txt b {
+  display: block;
+  font: 500 16px var(--font-sans);
+}
+.q-txt span {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 16px;
+}
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--inset);
+}
+.stat .l {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+}
+.ico {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line-strong);
+  color: var(--muted);
+}
+.ico.open {
+  color: var(--hl-text);
+  border-color: var(--hl);
+}
+.latest {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--muted);
+}
+.no {
+  margin-right: 8px;
+  font: 500 12px var(--font-mono);
+  color: var(--dim);
+}
+.ago {
+  flex: none;
+  letter-spacing: 0;
+}
+@media (max-width: 899px) {
+  .tile {
+    padding: 20px 16px;
+    border-radius: 20px;
+  }
+}
