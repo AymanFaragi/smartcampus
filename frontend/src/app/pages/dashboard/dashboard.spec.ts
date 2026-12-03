@@ -119,7 +119,7 @@ describe('Dashboard', () => {
     expect(text()).toContain('25 personnes');
     expect(text()).toContain('2 réservations à venir');
     expect(text()).toContain('Vous pouvez encore en réserver 1.');
-    expect(element().querySelectorAll('.ring circle.on').length).toBe(2);
+    expect(element().querySelectorAll('.dial circle.on').length).toBe(2);
 
     const stats = Array.from(element().querySelectorAll('.stat .n')).map((n) => n.textContent);
     expect(stats).toEqual(['1', '1', '1']);
@@ -206,7 +206,7 @@ describe('Dashboard', () => {
     expect(tiles.textContent).toContain('m.bennani@usms.ac.ma');
     expect(tiles.textContent).toContain("JUSQU'À 10:45 · 3 ÉCHECS");
     expect(tiles.textContent).not.toContain('libre@usms.ac.ma');
-    expect(element().querySelector('.ring')).toBeNull();
+    expect(element().querySelector('.dial')).toBeNull();
 
     await click('Déverrouiller');
     expect(text()).toContain('Déverrouiller ce compte ?');

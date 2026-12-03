@@ -66,7 +66,7 @@
   letter-spacing: 0.14em;
 }
 .d,
-.ring .c,
+.dial .c,
 .stat .n {
   font: 300 32px/1 var(--font-display);
   font-stretch: 110%;
@@ -139,26 +139,26 @@ h3,
   gap: 24px;
   margin-top: 16px;
 }
-.ring {
+.dial {
   flex: none;
   position: relative;
   width: 104px;
   height: 104px;
 }
-.ring svg {
+.dial svg {
   display: block;
   transform: rotate(-90deg);
 }
-.ring circle {
+.dial circle {
   fill: none;
   stroke-width: 10;
   stroke-linecap: round;
   stroke: var(--line-strong);
 }
-.ring circle.on {
+.dial circle.on {
   stroke: var(--accent);
 }
-.ring .c {
+.dial .c {
   position: absolute;
   inset: 0;
   display: flex;
@@ -166,7 +166,7 @@ h3,
   justify-content: center;
   padding-top: 36px;
 }
-.ring small {
+.dial small {
   margin-left: 2px;
   font: 500 13px var(--font-mono);
   color: var(--dim);
