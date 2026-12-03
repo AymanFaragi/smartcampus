@@ -110,6 +110,9 @@ services:
     mem_limit: 384m
     environment:
       JWT_SECRET: ${JWT_SECRET:?definir JWT_SECRET dans .env}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: smartcampus
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?definir RABBITMQ_PASSWORD dans .env}
       AUTH_SERVICE_URL: http://auth-service:8080
       ROOM_SERVICE_URL: http://room-service:8080
       BOOKING_SERVICE_URL: http://booking-service:8080
@@ -117,6 +120,8 @@ services:
     ports:
       - "${GATEWAY_PORT:-8081}:8080"
     depends_on:
+      rabbitmq:
+        condition: service_healthy
       auth-service:
         condition: service_healthy
       room-service:

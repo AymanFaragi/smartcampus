@@ -2,6 +2,7 @@ package ma.ensak.smartcampus.auth.token;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.UUID;
 
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
@@ -30,6 +31,7 @@ public class TokenService {
     public IssuedToken issue(User user) {
         Instant now = clock.instant();
         JwtClaimsSet claims = JwtClaimsSet.builder()
+                .id(UUID.randomUUID().toString())
                 .issuer(properties.issuer())
                 .subject(String.valueOf(user.getId()))
                 .claim(CurrentUser.EMAIL_CLAIM, user.getEmail())
