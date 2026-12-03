@@ -1,0 +1,65 @@
+package ma.ensak.smartcampus.auth.login;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
+
+import ma.ensak.smartcampus.auth.token.TokenService;
+import ma.ensak.smartcampus.auth.token.TokenService.IssuedToken;
+import ma.ensak.smartcampus.auth.user.UserRepository;
+import ma.ensak.smartcampus.auth.user.UserView;
+import ma.ensak.smartcampus.common.security.CurrentUser;
+
+@RestController
+@RequestMapping("/api/auth")
+public class AuthController {
+
+    static final String FORMAT_MESSAGE = "Format d'e-mail invalide (domaine institutionnel requis)";
+    static final String LOCKED_MESSAGE = "Compte temporairement verrouillé, réessayez plus tard";
+
+    private final LoginService loginService;
+    private final TokenService tokenService;
+    private final UserRepository users;
+
+    public AuthController(LoginService loginService, TokenService tokenService, UserRepository users) {
+        this.loginService = loginService;
+        this.tokenService = tokenService;
+        this.users = users;
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<?> login(@Valid @RequestBody LoginRequest request, HttpServletRequest http) {
+        LoginOutcome outcome = loginService.login(request.email(), request.password(), http.getRemoteAddr());
+        if (outcome.result() == LoginResult.SUCCESS) {
+            IssuedToken token = tokenService.issue(outcome.user());
+            return ResponseEntity.ok(new LoginResponse(token.value(), token.expiresInSeconds(),
+                    UserView.of(outcome.user())));
+        }
+        return failure(outcome.result());
+    }
+
+    @GetMapping("/me")
+    public UserView me(CurrentUser currentUser) {
+        return users.findById(currentUser.id())
+                .map(UserView::of)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Utilisateur introuvable"));
+    }
+
+    private static ResponseEntity<ProblemDetail> failure(LoginResult result) {
+        ProblemDetail problem = switch (result) {
+            case INVALID_EMAIL_FORMAT -> ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, FORMAT_MESSAGE);
+            case ACCOUNT_LOCKED -> ProblemDetail.forStatusAndDetail(HttpStatus.LOCKED, LOCKED_MESSAGE);
+            default -> ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, LoginService.ERROR_MESSAGE);
+        };
+        return ResponseEntity.status(problem.getStatus()).body(problem);
+    }
+}

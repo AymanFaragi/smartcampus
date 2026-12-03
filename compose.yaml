@@ -1,39 +1,130 @@
-services:
-  api:
-    build: .
-    image: smartcampus:1.0
-    restart: unless-stopped
-    ports:
-      - "8081:8080"
-    environment:
-      - DB_URL=jdbc:postgresql://db:5432/smartcampus
-      - DB_USER=smartcampus
-      - DB_PASSWORD=smartcampus
-      - DDL_AUTO=update
-    depends_on:
-      db:
-        condition: service_healthy
-    healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:8080/actuator/health"]
-      interval: 10s
-      timeout: 5s
-      retries: 3
-      start_period: 30s
+x-service: &service
+  build:
+    context: .
+  restart: unless-stopped
+  mem_limit: 384m
+  environment: &service-env
+    JWT_SECRET: ${JWT_SECRET:?definir JWT_SECRET dans .env}
+    RABBITMQ_HOST: rabbitmq
+    RABBITMQ_USER: smartcampus
+    RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?definir RABBITMQ_PASSWORD dans .env}
+  depends_on:
+    postgres:
+      condition: service_healthy
+    rabbitmq:
+      condition: service_healthy
 
-  db:
-    image: postgres:13                 
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
     environment:
-      - POSTGRES_DB=smartcampus
-      - POSTGRES_USER=smartcampus
-      - POSTGRES_PASSWORD=smartcampus
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?definir POSTGRES_PASSWORD dans .env}
+      SERVICES_DB_PASSWORD: ${SERVICES_DB_PASSWORD:?definir SERVICES_DB_PASSWORD dans .env}
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "smartcampus", "-d", "smartcampus"]
+      test: ["CMD", "pg_isready", "-U", "postgres"]
       interval: 5s
       timeout: 3s
-      retries: 5
-      start_period: 10s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: smartcampus
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?definir RABBITMQ_PASSWORD dans .env}
+    ports:
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  auth-service:
+    <<: *service
+    build:
+      context: .
+      args:
+        SERVICE: auth-service
+    image: smartcampus-auth-service:dev
+    environment:
+      <<: *service-env
+      DB_URL: jdbc:postgresql://postgres:5432/auth_db
+      DB_USER: auth_user
+      DB_PASSWORD: ${SERVICES_DB_PASSWORD}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-false}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+
+  room-service:
+    <<: *service
+    build:
+      context: .
+      args:
+        SERVICE: room-service
+    image: smartcampus-room-service:dev
+    environment:
+      <<: *service-env
+      DB_URL: jdbc:postgresql://postgres:5432/room_db
+      DB_USER: room_user
+      DB_PASSWORD: ${SERVICES_DB_PASSWORD}
+
+  booking-service:
+    <<: *service
+    build:
+      context: .
+      args:
+        SERVICE: booking-service
+    image: smartcampus-booking-service:dev
+    environment:
+      <<: *service-env
+      DB_URL: jdbc:postgresql://postgres:5432/booking_db
+      DB_USER: booking_user
+      DB_PASSWORD: ${SERVICES_DB_PASSWORD}
+
+  incident-service:
+    <<: *service
+    build:
+      context: .
+      args:
+        SERVICE: incident-service
+    image: smartcampus-incident-service:dev
+    environment:
+      <<: *service-env
+      DB_URL: jdbc:postgresql://postgres:5432/incident_db
+      DB_USER: incident_user
+      DB_PASSWORD: ${SERVICES_DB_PASSWORD}
+
+  api-gateway:
+    build:
+      context: .
+      args:
+        SERVICE: api-gateway
+    image: smartcampus-api-gateway:dev
+    restart: unless-stopped
+    mem_limit: 384m
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?definir JWT_SECRET dans .env}
+      AUTH_SERVICE_URL: http://auth-service:8080
+      ROOM_SERVICE_URL: http://room-service:8080
+      BOOKING_SERVICE_URL: http://booking-service:8080
+      INCIDENT_SERVICE_URL: http://incident-service:8080
+    ports:
+      - "${GATEWAY_PORT:-8081}:8080"
+    depends_on:
+      auth-service:
+        condition: service_healthy
+      room-service:
+        condition: service_healthy
+      booking-service:
+        condition: service_healthy
+      incident-service:
+        condition: service_healthy
 
 volumes:
   postgres_data:
