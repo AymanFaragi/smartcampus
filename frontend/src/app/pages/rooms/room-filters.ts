@@ -1,14 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import {
-  Component,
-  ElementRef,
-  computed,
-  inject,
-  input,
-  linkedSignal,
-  output,
-  signal,
-} from '@angular/core';
+import { Component, ElementRef, computed, inject, input, output, signal } from '@angular/core';
 
 import {
   BUILDINGS,
@@ -29,12 +20,31 @@ type Menu = 'building' | 'type' | 'equipment' | null;
 
 interface Chip {
   label: string;
+  aria: string;
   without: RoomSearch;
 }
 
+const BUILDING_OPTIONS = [
+  { value: null, short: '∗', label: 'Tous', desc: 'Tout le campus' },
+  ...BUILDINGS.map((b) => ({
+    value: b.value as string | null,
+    short: b.value === 'AMPHI' ? 'AM' : b.value,
+    label: b.label,
+    desc: b.value === 'AMPHI' ? 'Grands effectifs' : `Salles du bâtiment ${b.value}`,
+  })),
+];
+
+const TYPE_OPTIONS: { value: RoomType | null; label: string; desc: string }[] = [
+  { value: null, label: 'Tous les types', desc: 'Toutes les salles' },
+  { value: 'SALLE_COURS', label: ROOM_TYPES.SALLE_COURS, desc: 'Cours et TD, tableau' },
+  { value: 'AMPHI', label: ROOM_TYPES.AMPHI, desc: 'Plus de 150 places' },
+  { value: 'LABO', label: ROOM_TYPES.LABO, desc: 'Informatique, électronique' },
+  { value: 'SALLE_REUNION', label: ROOM_TYPES.SALLE_REUNION, desc: 'Petits groupes, visio' },
+];
+
 /**
- * Barre de filtres : les choix restent en brouillon jusqu'à « Rechercher ».
- * Les puces sous la barre montrent la recherche appliquée et se retirent une à une.
+ * Barre de filtres : chaque choix relance la recherche ; « Rechercher » ferme les menus.
+ * Sous la barre, les puces des filtres actifs et le nombre de résultats.
  */
 @Component({
   selector: 'app-room-filters',
@@ -51,27 +61,32 @@ export class RoomFilters {
 
   /** Recherche appliquée (celle de l'URL). */
   readonly value = input.required<RoomSearch>();
+  /** Salles actives par bâtiment, « tous » compris. */
+  readonly counts = input<Record<string, number>>({});
+  /** Nombre de résultats ; null pendant le chargement. */
+  readonly resultCount = input<number | null>(null);
   readonly search = output<RoomSearch>();
 
-  protected readonly draft = linkedSignal(() => this.value());
   protected readonly menu = signal<Menu>(null);
 
-  protected readonly buildings = BUILDINGS;
-  protected readonly types = Object.entries(ROOM_TYPES) as [RoomType, string][];
+  protected readonly buildingOptions = BUILDING_OPTIONS;
+  protected readonly typeOptions = TYPE_OPTIONS;
   protected readonly equipment = EQUIPMENT;
   protected readonly equipmentLabels = EQUIPMENT_LABELS;
 
-  protected readonly buildingLabel = computed(() => buildingLabel(this.draft().building) ?? 'Tous');
+  protected readonly buildingLabel = computed(
+    () => BUILDING_OPTIONS.find((o) => o.value === this.value().building)?.label ?? 'Tous',
+  );
   protected readonly typeLabel = computed(() => {
-    const type = this.draft().type;
+    const type = this.value().type;
     return type ? ROOM_TYPES[type] : 'Tous';
   });
   protected readonly capacityLabel = computed(() => {
-    const min = this.draft().minCapacity;
-    return min > 0 ? `≥ ${min}` : 'Toutes';
+    const min = this.value().minCapacity;
+    return min > 0 ? `${min} pl.` : 'Toutes';
   });
   protected readonly equipmentLabel = computed(() => {
-    const selected = this.draft().equipment;
+    const selected = this.value().equipment;
     if (selected.length === 0) {
       return 'Tous';
     }
@@ -80,44 +95,45 @@ export class RoomFilters {
 
   protected readonly chips = computed(() => chipsFor(this.value()));
 
+  protected count(building: string | null): number {
+    return this.counts()[building ?? 'tous'] ?? 0;
+  }
+
   protected toggleMenu(menu: Exclude<Menu, null>): void {
     this.menu.update((open) => (open === menu ? null : menu));
   }
 
   protected pickBuilding(building: string | null): void {
-    this.draft.update((search) => ({ ...search, building }));
     this.menu.set(null);
+    this.apply({ building });
   }
 
   protected pickType(type: RoomType | null): void {
-    this.draft.update((search) => ({ ...search, type }));
     this.menu.set(null);
+    this.apply({ type });
   }
 
   protected toggleEquipment(item: Equipment): void {
-    this.draft.update((search) => ({
-      ...search,
-      equipment: search.equipment.includes(item)
-        ? search.equipment.filter((other) => other !== item)
-        : EQUIPMENT.filter((other) => other === item || search.equipment.includes(other)),
-    }));
+    const selected = this.value().equipment;
+    this.apply({
+      equipment: selected.includes(item)
+        ? selected.filter((other) => other !== item)
+        : EQUIPMENT.filter((other) => other === item || selected.includes(other)),
+    });
   }
 
   protected changeCapacity(step: number): void {
-    this.draft.update((search) => ({
-      ...search,
-      minCapacity: Math.min(MAX_CAPACITY, Math.max(0, search.minCapacity + step * CAPACITY_STEP)),
-    }));
+    const next = this.value().minCapacity + step * CAPACITY_STEP;
+    this.apply({ minCapacity: Math.min(MAX_CAPACITY, Math.max(0, next)) });
   }
 
   protected toggleWithoutProblems(): void {
-    this.draft.update((search) => ({ ...search, withoutProblems: !search.withoutProblems }));
+    this.apply({ withoutProblems: !this.value().withoutProblems });
   }
 
   protected submit(event: Event): void {
     event.preventDefault();
     this.menu.set(null);
-    this.search.emit(this.draft());
   }
 
   protected remove(chip: Chip): void {
@@ -125,6 +141,7 @@ export class RoomFilters {
   }
 
   protected clear(): void {
+    this.menu.set(null);
     this.search.emit(NO_SEARCH);
   }
 
@@ -135,37 +152,42 @@ export class RoomFilters {
       this.menu.set(null);
     }
   }
-}
 
-function buildingLabel(value: string | null): string | null {
-  return BUILDINGS.find((building) => building.value === value)?.label ?? null;
+  private apply(change: Partial<RoomSearch>): void {
+    this.search.emit({ ...this.value(), ...change });
+  }
 }
 
 function chipsFor(search: RoomSearch): Chip[] {
   const chips: Chip[] = [];
+  const chip = (label: string, without: RoomSearch, aria = `Retirer le filtre ${label}`) =>
+    chips.push({ label, aria, without });
   if (search.building) {
-    chips.push({
-      label: buildingLabel(search.building) ?? search.building,
-      without: { ...search, building: null },
-    });
+    const label = BUILDINGS.find((b) => b.value === search.building)?.label ?? search.building;
+    chip(label, { ...search, building: null });
   }
   if (search.type) {
-    chips.push({ label: ROOM_TYPES[search.type], without: { ...search, type: null } });
+    chip(ROOM_TYPES[search.type], { ...search, type: null });
   }
   if (search.minCapacity > 0) {
-    chips.push({
-      label: `≥ ${search.minCapacity} places`,
-      without: { ...search, minCapacity: 0 },
-    });
+    chip(
+      `${search.minCapacity} places min.`,
+      { ...search, minCapacity: 0 },
+      'Retirer la capacité minimale',
+    );
   }
   for (const item of search.equipment) {
-    chips.push({
-      label: EQUIPMENT_LABELS[item],
-      without: { ...search, equipment: search.equipment.filter((other) => other !== item) },
+    chip(EQUIPMENT_LABELS[item], {
+      ...search,
+      equipment: search.equipment.filter((other) => other !== item),
     });
   }
   if (search.withoutProblems) {
-    chips.push({ label: 'Sans problème signalé', without: { ...search, withoutProblems: false } });
+    chip(
+      'Sans problème signalé',
+      { ...search, withoutProblems: false },
+      'Retirer le filtre sans problème',
+    );
   }
   return chips;
 }

@@ -26,7 +26,7 @@ describe('RoomFilters', () => {
     await fixture.whenStable();
   }
 
-  it('les choix restent en brouillon jusqu’à « Rechercher »', async () => {
+  it('chaque choix relance aussitôt la recherche', async () => {
     await open();
 
     await click('.fb', 'Bâtiment');
@@ -34,24 +34,28 @@ describe('RoomFilters', () => {
     await click('.fb', 'Type');
     await click('.opt', 'Labo');
     await click('.ctl button[aria-label^="Augmenter"]');
-    await click('.ctl button[aria-label^="Augmenter"]');
     await click('.fb', 'Équipements');
-    await click('.opt', 'Visio');
-    await click('.opt', 'Projecteur');
+    await click('.opt', 'Visioconférence');
     await click('.toggle');
-    expect(emitted).toEqual([]);
-    expect(element().textContent).toContain('≥ 20');
-
-    element().querySelector('form')!.dispatchEvent(new Event('submit'));
     expect(emitted).toEqual([
-      {
-        building: 'B',
-        type: 'LABO',
-        minCapacity: 20,
-        equipment: ['PROJECTEUR', 'VISIO'],
-        withoutProblems: true,
-      },
+      { ...NO_SEARCH, building: 'B' },
+      { ...NO_SEARCH, type: 'LABO' },
+      { ...NO_SEARCH, minCapacity: 10 },
+      { ...NO_SEARCH, equipment: ['VISIO'] },
+      { ...NO_SEARCH, withoutProblems: true },
     ]);
+  });
+
+  it('affiche la capacité choisie et ferme le menu à la validation', async () => {
+    await open({ ...NO_SEARCH, minCapacity: 20 });
+    expect(element().textContent).toContain('20 pl.');
+    expect(element().textContent).toContain('20 places min.');
+
+    await click('.fb', 'Type');
+    element().querySelector('form')!.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+    expect(element().querySelector('.dd')).toBeNull();
+    expect(emitted).toEqual([]);
   });
 
   it('retirer une puce relance la recherche sans ce critère', async () => {

@@ -13,27 +13,21 @@
     </button>
     @if (menu() === 'building') {
       <div class="dd" role="listbox" aria-label="Bâtiment">
-        <button
-          class="opt"
-          type="button"
-          role="option"
-          [class.sel]="!draft().building"
-          [attr.aria-selected]="!draft().building"
-          (click)="pickBuilding(null)"
-        >
-          <span class="th mono">∗</span><span class="tt">Tous</span>
-        </button>
-        @for (building of buildings; track building.value) {
+        @for (o of buildingOptions; track o.short) {
           <button
             class="opt"
             type="button"
             role="option"
-            [class.sel]="draft().building === building.value"
-            [attr.aria-selected]="draft().building === building.value"
-            (click)="pickBuilding(building.value)"
+            [class.sel]="value().building === o.value"
+            [attr.aria-selected]="value().building === o.value"
+            (click)="pickBuilding(o.value)"
           >
-            <span class="th mono">{{ building.value === 'AMPHI' ? 'AM' : building.value }}</span>
-            <span class="tt">{{ building.label }}</span>
+            <span class="th mono">{{ o.short }}</span>
+            <span
+              ><span class="tt">{{ o.label }}</span
+              ><span class="td">{{ o.desc }}</span></span
+            >
+            <span class="cnt">{{ count(o.value) }}</span>
           </button>
         }
       </div>
@@ -54,27 +48,76 @@
     </button>
     @if (menu() === 'type') {
       <div class="dd" role="listbox" aria-label="Type de salle">
-        <button
-          class="opt"
-          type="button"
-          role="option"
-          [class.sel]="!draft().type"
-          [attr.aria-selected]="!draft().type"
-          (click)="pickType(null)"
-        >
-          <span class="th mono">∗</span><span class="tt">Tous les types</span>
-        </button>
-        @for (type of types; track type[0]) {
+        @for (o of typeOptions; track o.label) {
           <button
             class="opt"
             type="button"
             role="option"
-            [class.sel]="draft().type === type[0]"
-            [attr.aria-selected]="draft().type === type[0]"
-            (click)="pickType(type[0])"
+            [class.sel]="value().type === o.value"
+            [attr.aria-selected]="value().type === o.value"
+            (click)="pickType(o.value)"
           >
-            <span class="th mono">{{ type[1].charAt(0) }}</span>
-            <span class="tt">{{ type[1] }}</span>
+            <span class="th">
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                @switch (o.value) {
+                  @case (null) {
+                    <rect x="3.5" y="3.5" width="7" height="7" rx="2" />
+                    <rect x="13.5" y="3.5" width="7" height="7" rx="2" />
+                    <rect x="3.5" y="13.5" width="7" height="7" rx="2" />
+                    <rect x="13.5" y="13.5" width="7" height="7" rx="2" />
+                  }
+                  @case ('SALLE_COURS') {
+                    <rect x="4" y="3" width="16" height="6" rx="1.5" />
+                    <path
+                      d="M5 13h4M10.5 13h4M16 13h3M5 17h4M10.5 17h4M16 17h3M5 21h4M10.5 21h4M16 21h3"
+                    />
+                  }
+                  @case ('AMPHI') {
+                    <path d="M3 19a9 9 0 0 1 18 0M6.5 19a5.5 5.5 0 0 1 11 0M10 19a2 2 0 0 1 4 0" />
+                    <path d="M9 4h6" />
+                  }
+                  @case ('LABO') {
+                    <rect x="3" y="4" width="18" height="12" rx="2" />
+                    <path d="M9 20h6M12 16v4" />
+                  }
+                  @case ('SALLE_REUNION') {
+                    <ellipse cx="12" cy="12" rx="5.5" ry="3.5" />
+                    <circle cx="12" cy="4.5" r="1.6" />
+                    <circle cx="12" cy="19.5" r="1.6" />
+                    <circle cx="3.5" cy="12" r="1.6" />
+                    <circle cx="20.5" cy="12" r="1.6" />
+                  }
+                }
+              </svg>
+            </span>
+            <span
+              ><span class="tt">{{ o.label }}</span
+              ><span class="td">{{ o.desc }}</span></span
+            >
+            <svg
+              class="ck"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 12.5l4.5 4.5L19 7.5" />
+            </svg>
           </button>
         }
       </div>
@@ -88,7 +131,6 @@
         <button
           type="button"
           aria-label="Diminuer la capacité minimale"
-          [disabled]="draft().minCapacity === 0"
           (click)="changeCapacity(-1)"
         >
           −
@@ -124,13 +166,28 @@
             class="opt"
             type="button"
             role="option"
-            [class.sel]="draft().equipment.includes(item)"
-            [attr.aria-selected]="draft().equipment.includes(item)"
+            [class.sel]="value().equipment.includes(item)"
+            [attr.aria-selected]="value().equipment.includes(item)"
             (click)="toggleEquipment(item)"
           >
             <span class="th"><app-equipment-icon [kind]="item" [size]="20" /></span>
-            <span class="tt">{{ equipmentLabels[item] }}</span>
-            <span class="box" aria-hidden="true">✓</span>
+            <span
+              ><span class="tt">{{ equipmentLabels[item] }}</span></span
+            >
+            <span class="box" aria-hidden="true">
+              <svg
+                width="12"
+                height="12"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="3.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M5 12.5l4.5 4.5L19 7.5" />
+              </svg>
+            </span>
           </button>
         }
       </div>
@@ -141,8 +198,8 @@
     class="toggle"
     type="button"
     role="switch"
-    [class.on]="draft().withoutProblems"
-    [attr.aria-checked]="draft().withoutProblems"
+    [class.on]="value().withoutProblems"
+    [attr.aria-checked]="value().withoutProblems"
     (click)="toggleWithoutProblems()"
   >
     <span class="sw" aria-hidden="true"></span>Sans problème signalé
@@ -150,23 +207,35 @@
   <button class="go" type="submit">Rechercher</button>
 </form>
 
-@if (chips().length > 0) {
+<div class="under">
   <div class="chips">
     @for (chip of chips(); track chip.label) {
       <span class="chip">
         {{ chip.label }}
-        <button
-          type="button"
-          [attr.aria-label]="'Retirer le filtre ' + chip.label"
-          (click)="remove(chip)"
-        >
-          ×
+        <button type="button" [attr.aria-label]="chip.aria" (click)="remove(chip)">
+          <svg
+            width="12"
+            height="12"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.6"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
         </button>
       </span>
     }
-    <button class="clear" type="button" (click)="clear()">Effacer les filtres</button>
+    @if (chips().length > 0) {
+      <button class="clear" type="button" (click)="clear()">Effacer les filtres</button>
+    }
   </div>
-}
+  <p class="count" aria-live="polite">
+    <b>{{ resultCount() ?? '…' }}</b> {{ (resultCount() ?? 0) > 1 ? 'SALLES' : 'SALLE' }}
+  </p>
+</div>
 
 <ng-template #chevron>
   <svg
