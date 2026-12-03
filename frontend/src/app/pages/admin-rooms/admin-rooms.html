@@ -1,142 +1,291 @@
-<div class="mb-8 flex flex-wrap items-end justify-between gap-x-12 gap-y-4 max-lg:mb-6">
+<header class="head">
   <div>
     <p class="kicker mb-4">Administration · Salles</p>
-    <h1 class="page-title"><span class="text-dim">Catalogue</span> des salles.</h1>
+    <h1 class="page-title">Catalogue des salles.</h1>
   </div>
   <button class="cta" type="button" (click)="create()">Nouvelle salle</button>
-</div>
+</header>
 
-<div class="filters">
-  <form class="search" role="search" (submit)="find($event, q.value)">
+<nav class="atabs" aria-label="Administration">
+  <a class="on" routerLink="/admin/salles" aria-current="page">SALLES</a>
+  <a routerLink="/admin/signalements">SIGNALEMENTS</a>
+  <a routerLink="/admin/comptes">COMPTES</a>
+  <a routerLink="/admin/securite">JOURNAL DE SÉCURITÉ</a>
+</nav>
+
+<div class="filters" role="search">
+  <label class="search">
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      aria-hidden="true"
+    >
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="M20 20l-4.2-4.2" />
+    </svg>
     <input
-      #q
+      #search
       type="search"
-      placeholder="Code ou nom"
-      aria-label="Rechercher une salle par code ou nom"
-      [value]="search().q"
+      aria-label="Rechercher une salle"
+      placeholder="Code ou nom, ex. A-204"
+      [value]="q()"
+      (input)="q.set(search.value)"
     />
-    <button class="txt" type="submit">Rechercher</button>
-  </form>
-  <label>
-    <span class="mono-label">Bâtiment</span>
-    <select #b (change)="filterBuilding(b.value)">
-      <option value="">Tous</option>
-      @for (building of buildings; track building.value) {
-        <option [value]="building.value">{{ building.label }}</option>
-      }
-    </select>
   </label>
-  <label>
-    <span class="mono-label">Type</span>
-    <select #t (change)="filterType(t.value)">
-      <option value="">Tous</option>
-      @for (type of types; track type[0]) {
-        <option [value]="type[0]">{{ type[1] }}</option>
-      }
-    </select>
-  </label>
-  <label>
-    <span class="mono-label">Statut</span>
-    <select #s (change)="filterStatus(s.value)">
-      <option value="">Tous</option>
-      <option value="active">Actives</option>
-      <option value="inactive">Désactivées</option>
-    </select>
-  </label>
+  <div class="fx">
+    <button
+      class="fb"
+      type="button"
+      [class.open]="menu() === 'building'"
+      aria-haspopup="listbox"
+      [attr.aria-expanded]="menu() === 'building'"
+      (click)="toggleMenu('building')"
+    >
+      <span class="lb">BÂTIMENT</span>{{ buildingLabel()
+      }}<ng-container *ngTemplateOutlet="chevron" />
+    </button>
+    @if (menu() === 'building') {
+      <div class="dd" role="listbox" aria-label="Bâtiment">
+        <button
+          class="opt"
+          type="button"
+          role="option"
+          [class.sel]="!building()"
+          [attr.aria-selected]="!building()"
+          (click)="pickBuilding(null)"
+        >
+          <span>Tous</span><span class="cnt">{{ countBuilding(null) }}</span>
+        </button>
+        @for (b of buildings; track b.value) {
+          <button
+            class="opt"
+            type="button"
+            role="option"
+            [class.sel]="building() === b.value"
+            [attr.aria-selected]="building() === b.value"
+            (click)="pickBuilding(b.value)"
+          >
+            <span>{{ b.label }}</span><span class="cnt">{{ countBuilding(b.value) }}</span>
+          </button>
+        }
+      </div>
+    }
+  </div>
+  <div class="fx">
+    <button
+      class="fb"
+      type="button"
+      [class.open]="menu() === 'type'"
+      aria-haspopup="listbox"
+      [attr.aria-expanded]="menu() === 'type'"
+      (click)="toggleMenu('type')"
+    >
+      <span class="lb">TYPE</span>{{ type() ? types[type()!] : 'Tous'
+      }}<ng-container *ngTemplateOutlet="chevron" />
+    </button>
+    @if (menu() === 'type') {
+      <div class="dd" role="listbox" aria-label="Type">
+        <button
+          class="opt"
+          type="button"
+          role="option"
+          [class.sel]="!type()"
+          [attr.aria-selected]="!type()"
+          (click)="pickType(null)"
+        >
+          <span>Tous</span><span class="cnt">{{ countType(null) }}</span>
+        </button>
+        @for (t of typeKeys; track t) {
+          <button
+            class="opt"
+            type="button"
+            role="option"
+            [class.sel]="type() === t"
+            [attr.aria-selected]="type() === t"
+            (click)="pickType(t)"
+          >
+            <span>{{ types[t] }}</span><span class="cnt">{{ countType(t) }}</span>
+          </button>
+        }
+      </div>
+    }
+  </div>
+  <div class="seg" role="radiogroup" aria-label="Statut">
+    @for (o of statusOptions; track o[0]) {
+      <button
+        type="button"
+        role="radio"
+        [class.on]="status() === o[0]"
+        [attr.aria-checked]="status() === o[0]"
+        (click)="status.set(o[0])"
+      >
+        {{ o[1] }}
+      </button>
+    }
+  </div>
 </div>
 
-@switch (state().kind) {
-  @case ('loading') {
-    <p class="mono-label py-12 text-center" aria-busy="true">Chargement…</p>
-  }
-  @case ('error') {
-    <div class="empty">
-      <p>Impossible de charger le catalogue pour le moment.</p>
-      <button class="txt" type="button" (click)="retry()">Réessayer</button>
-    </div>
-  }
-  @case ('ready') {
-    <p class="mono-label mb-3 text-right" aria-live="polite">
-      <b class="font-medium text-ink">{{ result()!.total }}</b>
-      {{ result()!.total === 1 ? 'SALLE' : 'SALLES' }}
-    </p>
-    @if (result()!.items.length === 0) {
-      <div class="empty"><p>Aucune salle ne correspond à ces critères.</p></div>
-    } @else {
-      <ul class="rows">
-        @for (room of result()!.items; track room.id) {
-          <li class="row" [class.off]="!room.active">
-            <a class="code" [routerLink]="['/salles', room.id]">{{ room.code }}</a>
-            <span class="min-w-0">
-              <b class="block truncate font-medium">{{ room.name }}</b>
-              <span class="mono-label">
-                {{ location(room) }} · {{ room.capacity }} PLACES ·
-                {{ typeLabels[room.type].toUpperCase() }}
-              </span>
-            </span>
-            <span class="badge" [class.on]="room.active">
-              {{ room.active ? 'ACTIVE' : 'DÉSACTIVÉE' }}
-            </span>
-            <span class="flex items-center justify-end gap-4">
-              <button class="txt" type="button" (click)="edit(room)">Modifier</button>
+<p class="count">
+  <span
+    ><b>{{ rows().length }}</b> SALLES AFFICHÉES</span
+  >
+  <span
+    >{{ all().length - inactive() }} ACTIVES · {{ inactive() }} DÉSACTIVÉE{{
+      inactive() > 1 ? 'S' : ''
+    }}</span
+  >
+  <span>{{ withProblems() }} AVEC PROBLÈME</span>
+</p>
+
+<div class="rows-h" aria-hidden="true">
+  <span>CODE</span><span>NOM</span><span>PLACES</span><span>TYPE</span><span>ÉQUIP.</span
+  ><span>STATUT</span><span></span>
+</div>
+<div class="rows">
+  @switch (state().kind) {
+    @case ('loading') {
+      <p class="empty" aria-busy="true">Chargement du catalogue…</p>
+    }
+    @case ('error') {
+      <p class="empty">
+        Impossible de charger le catalogue.
+        <button class="act" type="button" (click)="retry()">Réessayer</button>
+      </p>
+    }
+    @case ('ready') {
+      @for (room of rows(); track room.id; let i = $index) {
+        <article class="row" [class.off]="!room.active" [style.animation-delay.ms]="i * 40">
+          <span class="r-code">{{ room.code }}</span>
+          <span class="r-nm"
+            ><b>{{ room.name }}</b
+            ><span
+              >{{ location(room) }}
+              @if (room.openIncidents > 0) {
+                <span class="pb">{{ problemLabel(room.openIncidents) }}</span>
+              }
+            </span></span
+          >
+          <span class="r-cap"
+            ><b>{{ room.capacity }}</b
+            >PL.</span
+          >
+          <span class="r-type">{{ types[room.type] }}</span>
+          <span class="eqs" [attr.aria-label]="equipmentAria(room)">
+            @for (item of room.equipment; track item) {
+              <app-equipment-icon [kind]="item" />
+            }
+          </span>
+          <span class="st" [class.off]="!room.active">{{
+            room.active ? 'ACTIVE' : 'DÉSACTIVÉE'
+          }}</span>
+          <span class="acts">
+            <button
+              class="act"
+              type="button"
+              [attr.aria-label]="'Modifier ' + room.code"
+              (click)="edit(room)"
+            >
+              Modifier
+            </button>
+            @if (room.active) {
               <button
-                class="txt"
+                class="act danger"
                 type="button"
                 [disabled]="busyId() === room.id"
-                (click)="toggleStatus(room)"
+                [attr.aria-label]="'Désactiver ' + room.code"
+                (click)="confirming.set(room)"
               >
-                {{ room.active ? 'Désactiver' : 'Réactiver' }}
+                Désactiver
               </button>
-            </span>
-          </li>
-        }
-      </ul>
-      @if (pages() > 1) {
-        <nav class="mt-8 flex items-center justify-center gap-6" aria-label="Pagination">
-          <button
-            class="txt"
-            type="button"
-            [disabled]="pageIndex() === 0"
-            (click)="goTo(pageIndex() - 1)"
-          >
-            Précédent
-          </button>
-          <span class="mono-label">PAGE {{ pageIndex() + 1 }} / {{ pages() }}</span>
-          <button
-            class="txt"
-            type="button"
-            [disabled]="pageIndex() + 1 >= pages()"
-            (click)="goTo(pageIndex() + 1)"
-          >
-            Suivant
-          </button>
-        </nav>
+            } @else {
+              <button
+                class="act"
+                type="button"
+                [disabled]="busyId() === room.id"
+                [attr.aria-label]="'Réactiver ' + room.code"
+                (click)="reactivate(room)"
+              >
+                Réactiver
+              </button>
+            }
+          </span>
+        </article>
+      } @empty {
+        <p class="empty">Aucune salle ne correspond à ces filtres.</p>
       }
     }
   }
-}
+</div>
 
 @if (panel(); as panel) {
-  <app-room-form [room]="panel.room" (saved)="saved($event, !panel.room)" (closed)="closePanel()" />
+  <app-room-form
+    [room]="panel.room"
+    [taken]="all()"
+    (saved)="saved($event, !panel.room)"
+    (closed)="closePanel()"
+  />
 }
 
 @if (confirming(); as room) {
   <div class="scrim" aria-hidden="true" (click)="confirming.set(null)"></div>
-  <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dx-title">
-    <h2 class="text-[28px] leading-tight font-light tracking-[-0.02em]" id="dx-title">
-      Désactiver la salle {{ room.code }} ?
-    </h2>
-    <p class="mt-3 text-[15px] text-muted">
-      Elle n'apparaîtra plus dans la recherche et ses réservations à venir seront annulées. Vous
-      pourrez la réactiver plus tard.
-    </p>
-    <div class="mt-8 flex items-center justify-end gap-6">
-      <button class="txt" type="button" (click)="confirming.set(null)">Annuler</button>
-      <button class="cta cta-sm" type="button" (click)="confirmDeactivation()">Désactiver</button>
+  <div class="mid">
+    <div
+      class="dlg"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="dlg-t"
+      aria-describedby="dlg-d"
+    >
+      <h2 id="dlg-t">Désactiver {{ room.code }} ?</h2>
+      <p id="dlg-d">
+        Elle disparaîtra des recherches et
+        <b>toutes ses réservations à venir seront annulées</b>. Les étudiants concernés seront
+        prévenus.
+      </p>
+      <div class="dlg-f">
+        <button class="danger" type="button" (click)="confirmDeactivation()">Désactiver</button>
+        <button class="ghost" type="button" (click)="confirming.set(null)">Annuler</button>
+      </div>
     </div>
   </div>
 }
 
 @if (toast(); as message) {
-  <p class="toast" role="status">{{ message }}</p>
+  <div class="toast" role="status">
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.6"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+    {{ message }}
+  </div>
 }
+
+<ng-template #chevron>
+  <svg
+    width="12"
+    height="12"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2.4"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M6 9l6 6 6-6" />
+  </svg>
+</ng-template>

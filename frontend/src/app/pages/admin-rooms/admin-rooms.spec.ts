@@ -46,34 +46,64 @@ describe('AdminRooms', () => {
 
   afterEach(() => http.verify());
 
-  it('liste les salles avec leur statut', async () => {
-    await open([room(), room({ id: 5, code: 'A-102', active: false })]);
-    expect(text()).toContain('2 SALLES');
-    expect(text()).toContain('ACTIVE');
+  function rowCodes(): string[] {
+    return Array.from(element().querySelectorAll('.row .r-code')).map((c) => c.textContent!.trim());
+  }
+
+  it('liste les salles avec leur statut et les compteurs', async () => {
+    await open([
+      room(),
+      room({ id: 5, code: 'A-102', active: false }),
+      room({ id: 6, code: 'B-001', building: 'B', openIncidents: 2 }),
+    ]);
+    expect(text()).toContain('3 SALLES AFFICHÉES');
+    expect(text()).toContain('2 ACTIVES · 1 DÉSACTIVÉE');
+    expect(text()).toContain('1 AVEC PROBLÈME');
+    expect(text()).toContain('BÂT. A · ÉTAGE 2');
     expect(text()).toContain('DÉSACTIVÉE');
     expect(text()).toContain('Réactiver');
   });
 
-  it('filtre par statut', async () => {
-    await open([room()]);
-    const status = element().querySelectorAll('select')[2];
-    status.value = 'inactive';
-    status.dispatchEvent(new Event('change'));
+  it('filtre par statut, recherche et bâtiment sans nouvel appel', async () => {
+    await open([
+      room(),
+      room({ id: 5, code: 'A-102', name: 'Salle de cours', active: false }),
+      room({ id: 6, code: 'B-001', building: 'B' }),
+    ]);
+
+    await click('Désactivées');
+    expect(rowCodes()).toEqual(['A-102']);
+
+    await click('Toutes');
+    const search = element().querySelector<HTMLInputElement>('input[type=search]')!;
+    search.value = 'labo';
+    search.dispatchEvent(new Event('input'));
     await fixture.whenStable();
-    http.expectOne(`${LIST}&active=false`).flush(pageOf([]));
+    expect(rowCodes()).toEqual(['A-204', 'B-001']);
+
+    element().querySelector<HTMLButtonElement>('.fb')!.click();
     await fixture.whenStable();
-    expect(text()).toContain('Aucune salle ne correspond à ces critères.');
+    Array.from(element().querySelectorAll<HTMLButtonElement>('.opt'))
+      .find((o) => o.textContent!.includes('Bâtiment B'))!
+      .click();
+    await fixture.whenStable();
+    expect(rowCodes()).toEqual(['B-001']);
+
+    search.value = 'zzz';
+    search.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(text()).toContain('Aucune salle ne correspond à ces filtres.');
   });
 
   it('désactiver demande confirmation, puis prévient', async () => {
     await open([room()]);
 
     await click('Désactiver');
-    expect(text()).toContain('Désactiver la salle A-204 ?');
-    expect(text()).toContain('réservations à venir seront annulées');
+    expect(text()).toContain('Désactiver A-204 ?');
+    expect(text()).toContain('toutes ses réservations à venir seront annulées');
 
     const dialog = element().querySelector('[role=alertdialog]')!;
-    dialog.querySelector<HTMLButtonElement>('.cta')!.click();
+    dialog.querySelector<HTMLButtonElement>('.danger')!.click();
     await fixture.whenStable();
 
     const request = http.expectOne('/api/rooms/4/status');
@@ -84,7 +114,7 @@ describe('AdminRooms', () => {
 
     http.expectOne(LIST).flush(pageOf([room({ active: false })]));
     await fixture.whenStable();
-    expect(text()).toContain('Salle A-204 désactivée');
+    expect(text()).toContain('Salle désactivée — les réservations concernées sont annulées.');
   });
 
   it('annuler la désactivation : aucun appel', async () => {
@@ -101,13 +131,28 @@ describe('AdminRooms', () => {
     await fixture.whenStable();
     http.expectOne(LIST).flush(pageOf([room()]));
     await fixture.whenStable();
-    expect(text()).toContain('Salle A-204 réactivée');
+    expect(text()).toContain('Salle réactivée · A-204');
   });
 
-  it('« Nouvelle salle » ouvre le panneau', async () => {
+  it('charge toutes les pages du catalogue', async () => {
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+    });
+    http = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(AdminRooms);
+    await fixture.whenStable();
+    http.expectOne(LIST).flush({ ...pageOf([room()]), total: 2, totalPages: 2 });
+    http
+      .expectOne(LIST.replace('page=0', 'page=1'))
+      .flush({ ...pageOf([room({ id: 6, code: 'B-001' })]), page: 1, total: 2, totalPages: 2 });
+    await fixture.whenStable();
+    expect(rowCodes()).toEqual(['A-204', 'B-001']);
+  });
+
+  it('« Nouvelle salle » ouvre le tiroir', async () => {
     await open([]);
     await click('Nouvelle salle');
     expect(element().querySelector('app-room-form')).not.toBeNull();
-    expect(text()).toContain('Créer une salle');
+    expect(text()).toContain('Ajouter une salle');
   });
 });

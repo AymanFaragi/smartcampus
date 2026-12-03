@@ -11,13 +11,14 @@ describe('RoomForm', () => {
   let http: HttpTestingController;
   let saved: Room[];
 
-  async function open(existing: Room | null = null): Promise<void> {
+  async function open(existing: Room | null = null, taken: Room[] = []): Promise<void> {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting()],
     });
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(RoomForm);
     fixture.componentRef.setInput('room', existing);
+    fixture.componentRef.setInput('taken', taken);
     saved = [];
     fixture.componentInstance.saved.subscribe((result) => saved.push(result));
     await fixture.whenStable();
@@ -31,27 +32,35 @@ describe('RoomForm', () => {
     return element().textContent ?? '';
   }
 
-  function type(name: string, value: string): void {
-    const input = element().querySelector<HTMLInputElement>(`[formcontrolname=${name}]`)!;
-    input.value = value;
-    input.dispatchEvent(new Event('input'));
+  function input(id: string): HTMLInputElement {
+    return element().querySelector<HTMLInputElement>(`#${id}`)!;
+  }
+
+  function type(id: string, value: string): void {
+    input(id).value = value;
+    input(id).dispatchEvent(new Event('input'));
+  }
+
+  function click(label: string): void {
+    const button = Array.from(element().querySelectorAll('button')).find(
+      (b) => b.textContent?.trim() === label || b.getAttribute('aria-label') === label,
+    );
+    button!.click();
   }
 
   async function fill(): Promise<void> {
-    type('code', ' a-204 ');
-    type('name', 'Labo informatique');
-    type('building', 'a');
-    type('floor', '2');
-    type('capacity', '30');
-    const select = element().querySelector('select')!;
-    select.value = 'LABO';
-    select.dispatchEvent(new Event('change'));
-    element().querySelectorAll<HTMLInputElement>('input[type=checkbox]')[2].click();
+    type('f-code', ' a-204 ');
+    type('f-name', 'Labo informatique');
+    click('Étage au-dessus');
+    click('Étage au-dessus');
+    type('f-cap', '30');
+    click('Labo');
+    click('Ordinateurs');
     await fixture.whenStable();
   }
 
-  async function submit(): Promise<void> {
-    element().querySelector('form')!.dispatchEvent(new Event('submit'));
+  async function save(): Promise<void> {
+    click('Enregistrer');
     await fixture.whenStable();
   }
 
@@ -59,8 +68,12 @@ describe('RoomForm', () => {
 
   it('création : envoie la salle normalisée', async () => {
     await open();
+    expect(text()).toContain('NOUVELLE SALLE');
+    expect(text()).toContain('Ajouter une salle');
     await fill();
-    await submit();
+    expect(text()).toContain('Étage 2');
+    expect(text()).toContain('1 / 4');
+    await save();
 
     const request = http.expectOne('/api/rooms');
     expect(request.request.method).toBe('POST');
@@ -77,25 +90,45 @@ describe('RoomForm', () => {
     expect(saved.map((r) => r.code)).toEqual(['A-204']);
   });
 
-  it('capacité hors limites : erreur, aucun appel', async () => {
+  it('erreurs affichées seulement après « Enregistrer », sans appel', async () => {
     await open();
-    await fill();
-    type('capacity', '600');
-    await submit();
+    expect(text()).not.toContain('Champ obligatoire');
+    type('f-cap', '600');
+    await save();
+    expect(text()).toContain('Champ obligatoire');
     expect(text()).toContain('Capacité entre 1 et 500');
   });
 
-  it('409 : « Ce code existe déjà » sous le code', async () => {
+  it('les boutons de capacité restent entre 1 et 500', async () => {
+    await open();
+    type('f-cap', '495');
+    click('Ajouter 10 places');
+    await fixture.whenStable();
+    expect(input('f-cap').value).toBe('500');
+    type('f-cap', '5');
+    click('Retirer 10 places');
+    await fixture.whenStable();
+    expect(input('f-cap').value).toBe('1');
+  });
+
+  it('code déjà pris dans le catalogue : erreur avant tout appel', async () => {
+    await open(null, [room()]);
+    await fill();
+    await save();
+    expect(text()).toContain('Ce code existe déjà');
+  });
+
+  it('409 : « Ce code existe déjà » sous le code, effacé à la saisie', async () => {
     await open();
     await fill();
-    await submit();
+    await save();
     http
       .expectOne('/api/rooms')
       .flush({ detail: 'Ce code existe déjà' }, { status: 409, statusText: 'Conflit' });
     await fixture.whenStable();
     expect(text()).toContain('Ce code existe déjà');
 
-    type('code', 'A-205');
+    type('f-code', 'A-205');
     await fixture.whenStable();
     expect(text()).not.toContain('Ce code existe déjà');
   });
@@ -103,33 +136,28 @@ describe('RoomForm', () => {
   it('400 : messages du serveur sous chaque champ', async () => {
     await open();
     await fill();
-    await submit();
-    http
-      .expectOne('/api/rooms')
-      .flush(
-        {
-          detail: 'Certains champs sont invalides',
-          errors: { name: 'Le nom fait au plus 100 caractères' },
-        },
-        { status: 400, statusText: 'Requête invalide' },
-      );
+    await save();
+    http.expectOne('/api/rooms').flush(
+      {
+        detail: 'Certains champs sont invalides',
+        errors: { name: 'Le nom fait au plus 100 caractères' },
+      },
+      { status: 400, statusText: 'Requête invalide' },
+    );
     await fixture.whenStable();
     expect(text()).toContain('Le nom fait au plus 100 caractères');
   });
 
   it('modification : champs préremplis, PUT sur la salle', async () => {
-    await open(room());
-    expect(element().querySelector<HTMLInputElement>('[formcontrolname=code]')!.value).toBe(
-      'A-204',
-    );
+    await open(room(), [room()]);
+    expect(text()).toContain('MODIFIER · A-204');
+    expect(input('f-code').value).toBe('A-204');
     expect(
-      Array.from(element().querySelectorAll<HTMLInputElement>('input[type=checkbox]')).map(
-        (box) => box.checked,
-      ),
-    ).toEqual([true, false, true, false]);
+      Array.from(element().querySelectorAll('.ck')).map((box) => box.getAttribute('aria-checked')),
+    ).toEqual(['true', 'false', 'true', 'false']);
 
-    type('capacity', '32');
-    await submit();
+    type('f-cap', '32');
+    await save();
     const request = http.expectOne('/api/rooms/4');
     expect(request.request.method).toBe('PUT');
     expect(request.request.body.capacity).toBe(32);

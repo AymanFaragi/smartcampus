@@ -1,76 +1,114 @@
-import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, DestroyRef, ElementRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { catchError, map, of, startWith, switchMap } from 'rxjs';
+import { EMPTY, Observable, catchError, expand, map, of, reduce, startWith, switchMap } from 'rxjs';
 
 import {
-  AdminSearch,
   BUILDINGS,
+  EQUIPMENT_LABELS,
   ROOM_TYPES,
   Room,
-  RoomPage,
   RoomType,
   Rooms,
-  location,
+  problemLabel,
 } from '../../core/rooms';
+import { EquipmentIcon } from '../rooms/equipment-icon';
+import { ADMIN_TYPES } from './admin-types';
 import { RoomForm } from './room-form';
 
-export const ADMIN_PAGE_SIZE = 20;
-const TOAST_MS = 4000;
+export const ADMIN_PAGE_SIZE = 100;
+const TOAST_MS = 3500;
 
-type State = { kind: 'loading' } | { kind: 'ready'; page: RoomPage } | { kind: 'error' };
+type State = { kind: 'loading' } | { kind: 'ready'; rooms: Room[] } | { kind: 'error' };
+type Status = 'actives' | 'desactivees' | 'toutes';
+type Menu = 'building' | 'type' | null;
 
 /** Panneau ouvert : création (room = null) ou modification. */
 interface Panel {
   room: Room | null;
 }
 
+/** « BÂT. A · ÉTAGE 2 » (« RDC » au rez-de-chaussée). */
+export function adminLocation(room: Room): string {
+  const building = room.building === 'AMPHI' ? 'AMPHIS' : `BÂT. ${room.building}`;
+  return `${building} · ${room.floor ? 'ÉTAGE ' + room.floor : 'RDC'}`;
+}
+
 /** Catalogue complet pour l'administration : création, modification, désactivation et réactivation. */
 @Component({
   selector: 'app-admin-rooms',
-  imports: [RouterLink, RoomForm],
+  imports: [NgTemplateOutlet, RouterLink, EquipmentIcon, RoomForm],
   templateUrl: './admin-rooms.html',
   styleUrl: './admin-rooms.css',
+  host: {
+    '(document:click)': 'closeOnOutsideClick($event)',
+    '(document:keydown.escape)': 'menu.set(null)',
+  },
 })
 export class AdminRooms {
   private readonly api = inject(Rooms);
+  private readonly host = inject(ElementRef<HTMLElement>);
   private readonly destroyRef = inject(DestroyRef);
   private toastTimer: ReturnType<typeof setTimeout> | undefined;
 
-  protected readonly search = signal<AdminSearch>({
-    q: '',
-    building: null,
-    type: null,
-    active: null,
-  });
-  protected readonly pageIndex = signal(0);
   private readonly reloads = signal(0);
   protected readonly state = signal<State>({ kind: 'loading' });
+
+  protected readonly q = signal('');
+  protected readonly building = signal<string | null>(null);
+  protected readonly type = signal<RoomType | null>(null);
+  protected readonly status = signal<Status>('toutes');
+  protected readonly menu = signal<Menu>(null);
 
   protected readonly panel = signal<Panel | null>(null);
   protected readonly confirming = signal<Room | null>(null);
   protected readonly busyId = signal<number | null>(null);
   protected readonly toast = signal<string | null>(null);
 
+  protected readonly types = ADMIN_TYPES;
+  protected readonly typeKeys = Object.keys(ADMIN_TYPES) as RoomType[];
   protected readonly buildings = BUILDINGS;
-  protected readonly types = Object.entries(ROOM_TYPES) as [RoomType, string][];
-  protected readonly typeLabels = ROOM_TYPES;
-  protected readonly location = location;
+  protected readonly location = adminLocation;
+  protected readonly problemLabel = problemLabel;
+  protected readonly statusOptions: [Status, string][] = [
+    ['actives', 'Actives'],
+    ['desactivees', 'Désactivées'],
+    ['toutes', 'Toutes'],
+  ];
 
-  protected readonly result = computed(() => {
+  protected readonly all = computed(() => {
     const state = this.state();
-    return state.kind === 'ready' ? state.page : null;
+    return state.kind === 'ready' ? state.rooms : [];
   });
-  protected readonly pages = computed(() => Math.max(this.result()?.totalPages ?? 1, 1));
+  protected readonly rows = computed(() => {
+    const q = this.q().trim().toLowerCase();
+    return this.all().filter(
+      (room) =>
+        (!q || `${room.code} ${room.name}`.toLowerCase().includes(q)) &&
+        (!this.building() || room.building === this.building()) &&
+        (!this.type() || room.type === this.type()) &&
+        (this.status() === 'toutes' || room.active === (this.status() === 'actives')),
+    );
+  });
+  protected readonly inactive = computed(() => this.all().filter((room) => !room.active).length);
+  protected readonly withProblems = computed(
+    () => this.all().filter((room) => room.openIncidents > 0).length,
+  );
+  protected readonly buildingLabel = computed(() => {
+    const building = this.building();
+    if (!building) {
+      return 'Tous';
+    }
+    return building === 'AMPHI' ? 'Amphis' : `Bât. ${building}`;
+  });
 
   constructor() {
-    toObservable(
-      computed(() => ({ search: this.search(), page: this.pageIndex(), reload: this.reloads() })),
-    )
+    toObservable(this.reloads)
       .pipe(
-        switchMap(({ search, page }) =>
-          this.api.listAll(search, page, ADMIN_PAGE_SIZE).pipe(
-            map((result): State => ({ kind: 'ready', page: result })),
+        switchMap(() =>
+          this.loadAll().pipe(
+            map((rooms): State => ({ kind: 'ready', rooms })),
             catchError(() => of<State>({ kind: 'error' })),
             startWith<State>({ kind: 'loading' }),
           ),
@@ -81,25 +119,30 @@ export class AdminRooms {
     this.destroyRef.onDestroy(() => clearTimeout(this.toastTimer));
   }
 
-  protected find(event: Event, q: string): void {
-    event.preventDefault();
-    this.update({ q });
+  protected countBuilding(building: string | null): number {
+    return this.all().filter((room) => !building || room.building === building).length;
   }
 
-  protected filterBuilding(value: string): void {
-    this.update({ building: value || null });
+  protected countType(type: RoomType | null): number {
+    return this.all().filter((room) => !type || room.type === type).length;
   }
 
-  protected filterType(value: string): void {
-    this.update({ type: (value || null) as RoomType | null });
+  protected equipmentAria(room: Room): string {
+    return room.equipment.map((item) => EQUIPMENT_LABELS[item]).join(', ');
   }
 
-  protected filterStatus(value: string): void {
-    this.update({ active: value === '' ? null : value === 'active' });
+  protected toggleMenu(menu: Exclude<Menu, null>): void {
+    this.menu.update((open) => (open === menu ? null : menu));
   }
 
-  protected goTo(index: number): void {
-    this.pageIndex.set(index);
+  protected pickBuilding(building: string | null): void {
+    this.building.set(building);
+    this.menu.set(null);
+  }
+
+  protected pickType(type: RoomType | null): void {
+    this.type.set(type);
+    this.menu.set(null);
   }
 
   protected retry(): void {
@@ -120,17 +163,8 @@ export class AdminRooms {
 
   protected saved(room: Room, created: boolean): void {
     this.panel.set(null);
-    this.show(created ? `Salle ${room.code} créée` : `Salle ${room.code} modifiée`);
+    this.show(created ? `Salle créée · ${room.code}` : `Salle mise à jour · ${room.code}`);
     this.retry();
-  }
-
-  /** Désactiver demande une confirmation (les réservations à venir sont annulées) ; réactiver non. */
-  protected toggleStatus(room: Room): void {
-    if (room.active) {
-      this.confirming.set(room);
-    } else {
-      this.setActive(room, true);
-    }
   }
 
   protected confirmDeactivation(): void {
@@ -141,12 +175,28 @@ export class AdminRooms {
     }
   }
 
+  protected reactivate(room: Room): void {
+    this.setActive(room, true);
+  }
+
+  protected closeOnOutsideClick(event: MouseEvent): void {
+    const target = event.target as Node | null;
+    const filters = this.host.nativeElement.querySelector('.filters');
+    if (!target || !filters?.contains(target)) {
+      this.menu.set(null);
+    }
+  }
+
   private setActive(room: Room, active: boolean): void {
     this.busyId.set(room.id);
     this.api.setActive(room.id, active).subscribe({
       next: () => {
         this.busyId.set(null);
-        this.show(active ? `Salle ${room.code} réactivée` : `Salle ${room.code} désactivée`);
+        this.show(
+          active
+            ? `Salle réactivée · ${room.code}`
+            : 'Salle désactivée — les réservations concernées sont annulées.',
+        );
         this.retry();
       },
       error: () => {
@@ -156,9 +206,17 @@ export class AdminRooms {
     });
   }
 
-  private update(change: Partial<AdminSearch>): void {
-    this.pageIndex.set(0);
-    this.search.update((search) => ({ ...search, ...change }));
+  /** Toutes les pages du catalogue, désactivées comprises. */
+  private loadAll(): Observable<Room[]> {
+    const search = { q: '', building: null, type: null, active: null };
+    return this.api.listAll(search, 0, ADMIN_PAGE_SIZE).pipe(
+      expand((page) =>
+        page.page + 1 < page.totalPages
+          ? this.api.listAll(search, page.page + 1, ADMIN_PAGE_SIZE)
+          : EMPTY,
+      ),
+      reduce((rooms: Room[], page) => rooms.concat(page.items), []),
+    );
   }
 
   private show(message: string): void {
