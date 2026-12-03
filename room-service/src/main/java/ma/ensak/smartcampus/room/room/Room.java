@@ -108,4 +108,8 @@ public class Room {
     public int getOpenIncidents() {
         return openIncidents;
     }
+
+    public void deactivate() {
+        this.active = false;
+    }
 }
