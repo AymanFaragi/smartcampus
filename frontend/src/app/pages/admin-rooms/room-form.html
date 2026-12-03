@@ -1,0 +1,136 @@
+<div class="scrim" aria-hidden="true" (click)="closed.emit()"></div>
+<aside class="panel" role="dialog" aria-modal="true" aria-labelledby="rf-title">
+  <div class="flex items-start justify-between gap-4">
+    <div>
+      <p class="kicker mb-3">{{ room() ? room()!.code : 'Nouvelle salle' }}</p>
+      <h2 class="text-[32px] leading-none font-light tracking-[-0.03em]" id="rf-title">
+        {{ room() ? 'Modifier la salle' : 'Créer une salle' }}
+      </h2>
+    </div>
+    <button class="icon-btn" type="button" aria-label="Fermer" (click)="closed.emit()">
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="M6 6l12 12M18 6L6 18" />
+      </svg>
+    </button>
+  </div>
+
+  <form class="mt-8 flex flex-col gap-4" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="grid grid-cols-2 gap-4">
+      <label class="fld" [class.bad]="error('code')">
+        <span>Code</span>
+        <input
+          formControlName="code"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="A-204"
+          [attr.aria-invalid]="!!error('code')"
+          (input)="edited('code')"
+        />
+        @if (error('code'); as message) {
+          <em>{{ message }}</em>
+        }
+      </label>
+      <label class="fld" [class.bad]="error('building')">
+        <span>Bâtiment</span>
+        <input
+          formControlName="building"
+          placeholder="A"
+          [attr.aria-invalid]="!!error('building')"
+          (input)="edited('building')"
+        />
+        @if (error('building'); as message) {
+          <em>{{ message }}</em>
+        }
+      </label>
+    </div>
+
+    <label class="fld" [class.bad]="error('name')">
+      <span>Nom</span>
+      <input
+        formControlName="name"
+        placeholder="Labo informatique"
+        [attr.aria-invalid]="!!error('name')"
+        (input)="edited('name')"
+      />
+      @if (error('name'); as message) {
+        <em>{{ message }}</em>
+      }
+    </label>
+
+    <div class="grid grid-cols-2 gap-4">
+      <label class="fld" [class.bad]="error('floor')">
+        <span>Étage</span>
+        <input
+          type="number"
+          formControlName="floor"
+          min="0"
+          max="20"
+          [attr.aria-invalid]="!!error('floor')"
+          (input)="edited('floor')"
+        />
+        @if (error('floor'); as message) {
+          <em>{{ message }}</em>
+        }
+      </label>
+      <label class="fld" [class.bad]="error('capacity')">
+        <span>Capacité</span>
+        <input
+          type="number"
+          formControlName="capacity"
+          min="1"
+          max="500"
+          [attr.aria-invalid]="!!error('capacity')"
+          (input)="edited('capacity')"
+        />
+        @if (error('capacity'); as message) {
+          <em>{{ message }}</em>
+        }
+      </label>
+    </div>
+
+    <label class="fld" [class.bad]="error('type')">
+      <span>Type</span>
+      <select formControlName="type" (change)="edited('type')">
+        @for (type of types; track type[0]) {
+          <option [value]="type[0]">{{ type[1] }}</option>
+        }
+      </select>
+    </label>
+
+    <fieldset class="flex flex-col gap-2">
+      <legend class="mono-label mb-2">Équipements</legend>
+      <div class="grid grid-cols-2 gap-2">
+        @for (item of allEquipment; track item) {
+          <label class="chk">
+            <input
+              type="checkbox"
+              [checked]="equipment().includes(item)"
+              (change)="toggleEquipment(item)"
+            />
+            {{ equipmentLabels[item] }}
+          </label>
+        }
+      </div>
+    </fieldset>
+
+    @if (failure(); as message) {
+      <p class="text-sm text-hl-text" role="alert">{{ message }}</p>
+    }
+
+    <div class="mt-4 flex items-center justify-between gap-6">
+      <button class="txt" type="button" (click)="closed.emit()">Annuler</button>
+      <button class="cta cta-sm" type="submit" [disabled]="saving()">
+        {{ room() ? 'Enregistrer' : 'Créer la salle' }}
+      </button>
+    </div>
+  </form>
+</aside>

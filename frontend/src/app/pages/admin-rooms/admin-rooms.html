@@ -1,0 +1,142 @@
+<div class="mb-8 flex flex-wrap items-end justify-between gap-x-12 gap-y-4 max-lg:mb-6">
+  <div>
+    <p class="kicker mb-4">Administration · Salles</p>
+    <h1 class="page-title"><span class="text-dim">Catalogue</span> des salles.</h1>
+  </div>
+  <button class="cta" type="button" (click)="create()">Nouvelle salle</button>
+</div>
+
+<div class="filters">
+  <form class="search" role="search" (submit)="find($event, q.value)">
+    <input
+      #q
+      type="search"
+      placeholder="Code ou nom"
+      aria-label="Rechercher une salle par code ou nom"
+      [value]="search().q"
+    />
+    <button class="txt" type="submit">Rechercher</button>
+  </form>
+  <label>
+    <span class="mono-label">Bâtiment</span>
+    <select #b (change)="filterBuilding(b.value)">
+      <option value="">Tous</option>
+      @for (building of buildings; track building.value) {
+        <option [value]="building.value">{{ building.label }}</option>
+      }
+    </select>
+  </label>
+  <label>
+    <span class="mono-label">Type</span>
+    <select #t (change)="filterType(t.value)">
+      <option value="">Tous</option>
+      @for (type of types; track type[0]) {
+        <option [value]="type[0]">{{ type[1] }}</option>
+      }
+    </select>
+  </label>
+  <label>
+    <span class="mono-label">Statut</span>
+    <select #s (change)="filterStatus(s.value)">
+      <option value="">Tous</option>
+      <option value="active">Actives</option>
+      <option value="inactive">Désactivées</option>
+    </select>
+  </label>
+</div>
+
+@switch (state().kind) {
+  @case ('loading') {
+    <p class="mono-label py-12 text-center" aria-busy="true">Chargement…</p>
+  }
+  @case ('error') {
+    <div class="empty">
+      <p>Impossible de charger le catalogue pour le moment.</p>
+      <button class="txt" type="button" (click)="retry()">Réessayer</button>
+    </div>
+  }
+  @case ('ready') {
+    <p class="mono-label mb-3 text-right" aria-live="polite">
+      <b class="font-medium text-ink">{{ result()!.total }}</b>
+      {{ result()!.total === 1 ? 'SALLE' : 'SALLES' }}
+    </p>
+    @if (result()!.items.length === 0) {
+      <div class="empty"><p>Aucune salle ne correspond à ces critères.</p></div>
+    } @else {
+      <ul class="rows">
+        @for (room of result()!.items; track room.id) {
+          <li class="row" [class.off]="!room.active">
+            <a class="code" [routerLink]="['/salles', room.id]">{{ room.code }}</a>
+            <span class="min-w-0">
+              <b class="block truncate font-medium">{{ room.name }}</b>
+              <span class="mono-label">
+                {{ location(room) }} · {{ room.capacity }} PLACES ·
+                {{ typeLabels[room.type].toUpperCase() }}
+              </span>
+            </span>
+            <span class="badge" [class.on]="room.active">
+              {{ room.active ? 'ACTIVE' : 'DÉSACTIVÉE' }}
+            </span>
+            <span class="flex items-center justify-end gap-4">
+              <button class="txt" type="button" (click)="edit(room)">Modifier</button>
+              <button
+                class="txt"
+                type="button"
+                [disabled]="busyId() === room.id"
+                (click)="toggleStatus(room)"
+              >
+                {{ room.active ? 'Désactiver' : 'Réactiver' }}
+              </button>
+            </span>
+          </li>
+        }
+      </ul>
+      @if (pages() > 1) {
+        <nav class="mt-8 flex items-center justify-center gap-6" aria-label="Pagination">
+          <button
+            class="txt"
+            type="button"
+            [disabled]="pageIndex() === 0"
+            (click)="goTo(pageIndex() - 1)"
+          >
+            Précédent
+          </button>
+          <span class="mono-label">PAGE {{ pageIndex() + 1 }} / {{ pages() }}</span>
+          <button
+            class="txt"
+            type="button"
+            [disabled]="pageIndex() + 1 >= pages()"
+            (click)="goTo(pageIndex() + 1)"
+          >
+            Suivant
+          </button>
+        </nav>
+      }
+    }
+  }
+}
+
+@if (panel(); as panel) {
+  <app-room-form [room]="panel.room" (saved)="saved($event, !panel.room)" (closed)="closePanel()" />
+}
+
+@if (confirming(); as room) {
+  <div class="scrim" aria-hidden="true" (click)="confirming.set(null)"></div>
+  <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dx-title">
+    <h2 class="text-[28px] leading-tight font-light tracking-[-0.02em]" id="dx-title">
+      Désactiver la salle {{ room.code }} ?
+    </h2>
+    <p class="mt-3 text-[15px] text-muted">
+      Elle n'apparaîtra plus dans la recherche et ses réservations à venir seront annulées. Vous
+      pourrez la réactiver plus tard.
+    </p>
+    <div class="mt-8 flex items-center justify-end gap-6">
+      <button class="txt" type="button" (click)="confirming.set(null)">Annuler</button>
+      <button class="cta cta-sm" type="button" (click)="confirmDeactivation()">Désactiver</button>
+    </div>
+  </div>
+}
+
+@if (toast(); as message) {
+  <p class="toast" role="status">{{ message }}</p>
+}

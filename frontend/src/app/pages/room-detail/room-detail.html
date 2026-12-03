@@ -27,6 +27,11 @@
   @case ('ready') {
     @if (room(); as room) {
       <header class="mb-10 max-lg:mb-8">
+        @if (!room.active) {
+          <p class="mb-6 text-sm text-hl-text" role="status">
+            Salle désactivée — invisible pour les utilisateurs.
+          </p>
+        }
         <p class="kicker mb-4">{{ room.code }}</p>
         <h1 class="page-title">{{ room.name }}</h1>
         <p class="meta mt-5">

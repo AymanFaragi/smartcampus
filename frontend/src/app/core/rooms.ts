@@ -44,6 +44,25 @@ export const NO_SEARCH: RoomSearch = {
   withoutProblems: false,
 };
 
+/** Champs d'une salle saisis par l'administration. */
+export interface RoomInput {
+  code: string;
+  name: string;
+  building: string;
+  floor: number;
+  capacity: number;
+  type: RoomType;
+  equipment: Equipment[];
+}
+
+/** Recherche de l'administration : salles actives et désactivées. */
+export interface AdminSearch {
+  q: string;
+  building: string | null;
+  type: RoomType | null;
+  active: boolean | null;
+}
+
 export const BUILDINGS: readonly { value: string; label: string }[] = [
   { value: 'A', label: 'Bâtiment A' },
   { value: 'B', label: 'Bâtiment B' },
@@ -109,5 +128,34 @@ export class Rooms {
 
   get(id: number): Observable<Room> {
     return this.http.get<Room>(`/api/rooms/${id}`);
+  }
+
+  listAll(search: AdminSearch, page = 0, size = 20): Observable<RoomPage> {
+    let params = new HttpParams().set('includeInactive', true).set('page', page).set('size', size);
+    if (search.q.trim()) {
+      params = params.set('q', search.q.trim());
+    }
+    if (search.building) {
+      params = params.set('building', search.building);
+    }
+    if (search.type) {
+      params = params.set('type', search.type);
+    }
+    if (search.active !== null) {
+      params = params.set('active', search.active);
+    }
+    return this.http.get<RoomPage>('/api/rooms', { params });
+  }
+
+  create(room: RoomInput): Observable<Room> {
+    return this.http.post<Room>('/api/rooms', room);
+  }
+
+  update(id: number, room: RoomInput): Observable<Room> {
+    return this.http.put<Room>(`/api/rooms/${id}`, room);
+  }
+
+  setActive(id: number, active: boolean): Observable<Room> {
+    return this.http.patch<Room>(`/api/rooms/${id}/status`, { active });
   }
 }

@@ -67,10 +67,12 @@ export const routes: Routes = [
         canActivate: [roleGuard('ADMIN')],
         children: [
           { path: '', pathMatch: 'full', redirectTo: 'salles' },
-          page('salles', 'Administration', {
-            kicker: 'Administration · Salles',
-            title: 'Gérer les salles',
-          }),
+          {
+            path: 'salles',
+            title: 'Administration · Salles · SmartCampus',
+            loadComponent: () =>
+              import('./pages/admin-rooms/admin-rooms').then((m) => m.AdminRooms),
+          },
           page('signalements', 'Administration', {
             kicker: 'Administration · Signalements',
             title: 'Traiter les signalements',
