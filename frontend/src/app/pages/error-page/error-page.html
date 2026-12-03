@@ -1,0 +1,72 @@
+<section
+  class="grid min-h-[520px] grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] items-center gap-x-16 gap-y-12 max-lg:min-h-0 max-lg:grid-cols-1 max-lg:gap-10"
+  aria-labelledby="err-title"
+>
+  <div class="flex flex-col items-start gap-6">
+    <p class="kicker m-0">{{ notFound() ? 'Erreur 404' : 'Accès refusé · 403' }}</p>
+    <span
+      class="font-display text-[180px] leading-[0.85] font-extralight tracking-[-0.06em] [font-stretch:112%] max-lg:text-[112px]"
+      aria-hidden="true"
+    >
+      40<span class="text-dim">{{ notFound() ? '4' : '3' }}</span>
+    </span>
+    <h1
+      class="max-w-[12em] text-[44px] leading-[1.05] font-light tracking-[-0.03em] [font-stretch:108%] max-lg:text-[32px]"
+      id="err-title"
+    >
+      {{ notFound() ? "Cette page n'existe pas." : "Cette page est réservée à l'administration." }}
+    </h1>
+    <p class="max-w-[30em] text-[17px] leading-normal text-muted">
+      @if (notFound()) {
+        Le lien est peut-être ancien, ou la page a été déplacée. Ce créneau est vide.
+      } @else {
+        Votre compte ne donne pas accès à cette partie. Si vous pensez que c'est une erreur,
+        contactez l'administration.
+      }
+    </p>
+    <span
+      class="inline-flex max-w-full items-center gap-2.5 rounded-full bg-inset px-3.5 py-2 font-mono text-xs font-medium tracking-[0.04em] text-muted"
+    >
+      <span>{{ notFound() ? 'ADRESSE' : 'PAGE' }}</span>
+      <b class="truncate font-medium text-ink">{{ path }}</b>
+    </span>
+    <div class="flex flex-wrap items-center gap-x-8 gap-y-4 pt-2">
+      @if (notFound()) {
+        <a class="cta" routerLink="/tableau-de-bord">Retour au tableau de bord</a>
+        <a class="txt" routerLink="/salles">Voir les salles</a>
+      } @else {
+        <button class="cta" type="button" (click)="location.back()">Retour</button>
+      }
+    </div>
+  </div>
+
+  <div class="flex flex-col gap-3.5 max-lg:order-first max-lg:gap-2" aria-hidden="true">
+    @for (row of grid(); track $index) {
+      <div class="flex gap-3.5 max-lg:gap-2">
+        @for (cell of row; track $index) {
+          <span
+            [class]="'sl ' + cell.kind"
+            [style.flex]="cell.flex"
+            [style.animation-delay]="cell.delay"
+          >
+            @if (cell.kind === 'lockd') {
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="5" y="11" width="14" height="10" rx="2" />
+                <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+              </svg>
+            }
+          </span>
+        }
+      </div>
+    }
+  </div>
+</section>

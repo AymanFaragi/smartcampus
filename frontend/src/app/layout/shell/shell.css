@@ -1,0 +1,137 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--page-bg);
+}
+
+footer .wrap {
+  border-top: 1px solid var(--line);
+}
+
+/* Liens de navigation : un point cramoisi sous la page active */
+.nl {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font: 500 14px var(--font-sans);
+  color: var(--muted);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.nl:hover,
+.nl:focus-visible,
+.nl.open,
+.nl.active {
+  color: var(--ink);
+}
+.nl.active::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: var(--accent-text);
+}
+
+/* Initiales : une petite fente cramoisie avant le texte (reprise du logo) */
+.initials,
+.initials-tile {
+  position: relative;
+  flex: none;
+  font: 500 15px/1 var(--font-display);
+  font-stretch: 110%;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+}
+.initials {
+  padding-left: 14px;
+}
+.initials::after,
+.initials-tile::after {
+  content: '';
+  position: absolute;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.initials::after {
+  left: 0;
+  top: 50%;
+  width: 8px;
+  height: 4px;
+  margin-top: -2px;
+}
+.initials-tile {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding-bottom: 5px;
+  border-radius: 10px;
+  background: var(--line);
+  font-size: 13px;
+}
+.initials-tile::after {
+  left: 50%;
+  bottom: 6px;
+  width: 12px;
+  height: 3px;
+  margin-left: -6px;
+}
+
+/* Menus déroulants en verre */
+.dd {
+  position: absolute;
+  z-index: 60;
+  min-width: 288px;
+  padding: 8px;
+  border-radius: 24px;
+  background-color: var(--glass-solid);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(28px);
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.35);
+  animation: ddin 0.16s ease-out;
+}
+.dd-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 16px;
+  text-align: left;
+  text-decoration: none;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.dd-item:hover,
+.dd-item:focus-visible {
+  background: var(--hover);
+}
+
+.sheet {
+  backdrop-filter: blur(28px);
+}
+
+@keyframes ddin {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@media (max-width: 899px) {
+  .dd {
+    display: none;
+  }
+}

@@ -1,0 +1,183 @@
+<a class="skip" href="#contenu">Aller au contenu</a>
+
+<div class="sticky top-0 z-40 h-0">
+  <div class="wrap">
+    <header class="flex justify-center pt-4 max-lg:pt-3">
+      <div
+        class="landing-pill flex h-[60px] max-w-[1000px] flex-1 items-center gap-3.5 rounded-full pr-[7px] pl-[18px] max-lg:h-14"
+        [class.stuck]="scrolled()"
+      >
+        <app-brand />
+        <span
+          class="h-[22px] w-px flex-none bg-line-strong max-lg:hidden"
+          aria-hidden="true"
+        ></span>
+        <span class="mono-label whitespace-nowrap max-lg:hidden">ENSA Khouribga</span>
+        <div class="ml-auto flex items-center gap-1.5">
+          <a
+            class="inline-flex min-h-11 items-center px-4 text-sm font-medium whitespace-nowrap text-muted no-underline transition-colors hover:text-ink focus-visible:text-ink max-lg:hidden"
+            href="#comment-ca-marche"
+            >Comment ça marche</a
+          >
+          <app-theme-toggle />
+          <span class="mx-1 h-[22px] w-px flex-none bg-line-strong" aria-hidden="true"></span>
+          <a class="cta cta-sm" routerLink="/connexion">Se connecter</a>
+        </div>
+      </div>
+    </header>
+  </div>
+</div>
+
+<div class="scene relative overflow-hidden pt-[84px] max-lg:pt-[76px]">
+  <div class="wrap">
+    <div
+      class="relative flex min-h-[720px] items-center pt-8 pb-20 max-lg:block max-lg:min-h-0 max-lg:pt-0 max-lg:pb-14"
+    >
+      <app-planner class="hero-grid" />
+
+      <div class="relative z-[1] max-w-[540px]">
+        <h1
+          class="text-[clamp(48px,6.6vw,92px)] leading-[0.94] font-light tracking-[-0.035em] [font-stretch:108%] max-lg:text-[clamp(44px,12vw,72px)]"
+        >
+          <span class="text-h1-dim">Trouvez une salle,</span><br /><span
+            class="font-normal text-accent-text"
+            >réservez-la</span
+          >
+          en deux minutes.
+        </h1>
+        <p class="mt-6 max-w-[26em] text-lg text-muted max-lg:text-[17px]">
+          Trouvez une salle libre à l'ENSA Khouribga, réservez-la et signalez un problème.
+        </p>
+        <div class="mt-9"><a class="cta" routerLink="/connexion">Se connecter</a></div>
+      </div>
+
+      <span
+        class="chip absolute right-[9%] bottom-12 z-[2] inline-flex items-center gap-2.5 rounded-full border border-glass-border bg-glass px-4 py-2.5 font-mono text-xs font-medium tracking-[0.06em] text-muted uppercase max-lg:relative max-lg:right-auto max-lg:bottom-auto max-lg:mt-7"
+        aria-hidden="true"
+      >
+        <svg
+          class="text-accent-text"
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        >
+          <rect x="3.5" y="5" width="17" height="15.5" rx="3" />
+          <path d="M3.5 10h17M8 3v4M16 3v4" />
+        </svg>
+        <b class="font-medium text-ink">A-204</b> 10:00–12:00
+      </span>
+    </div>
+  </div>
+</div>
+
+<main id="contenu">
+  <section
+    class="scroll-mt-24 py-28 max-lg:py-20"
+    id="comment-ca-marche"
+    aria-labelledby="how-title"
+  >
+    <div class="wrap">
+      <p class="kicker">Comment ça marche</p>
+      <h2
+        class="max-w-[15em] text-[clamp(40px,5.6vw,76px)] leading-[0.98] font-light tracking-[-0.03em] [font-stretch:110%]"
+        id="how-title"
+      >
+        <span class="text-dim">De la recherche</span> à la salle.
+      </h2>
+
+      <ol class="mt-[72px] border-t border-line max-lg:mt-12">
+        @for (step of steps; track step.code) {
+          <li class="st relative border-b border-line" [class.open]="open() === step.code">
+            <button
+              class="st-row grid w-full cursor-pointer grid-cols-[64px_minmax(0,1fr)_auto_32px] items-center gap-6 py-[26px] text-left text-dim max-lg:grid-cols-[34px_minmax(0,1fr)_20px] max-lg:gap-x-3 max-lg:gap-y-1.5 max-lg:py-5"
+              type="button"
+              [attr.aria-expanded]="open() === step.code"
+              (click)="toggle(step.code)"
+            >
+              <span class="st-n font-mono text-[13px] font-medium tracking-[0.06em]">{{
+                step.code
+              }}</span>
+              <span class="st-name font-display">{{ step.name }}</span>
+              <span
+                class="st-meta font-mono text-[13px] tracking-[0.04em] whitespace-nowrap max-lg:col-start-2 max-lg:row-start-2 max-lg:text-xs max-lg:whitespace-normal"
+              >
+                {{ step.meta[0]
+                }}<span
+                  class="mx-2.5 mb-[3px] inline-block size-[3px] rounded-full bg-current align-middle"
+                ></span
+                >{{ step.meta[1] }}
+              </span>
+              <span
+                class="st-plus relative size-[18px] justify-self-end max-lg:col-start-3 max-lg:row-start-1"
+                aria-hidden="true"
+              ></span>
+            </button>
+            <div class="st-body">
+              <div class="overflow-hidden">
+                <div
+                  class="grid grid-cols-2 gap-x-16 gap-y-5 pb-9 pl-[88px] max-lg:grid-cols-1 max-lg:pl-[46px]"
+                >
+                  <p class="max-w-[26em] text-lg text-muted max-lg:text-base">{{ step.goal }}</p>
+                  <ul class="mt-1 flex flex-wrap gap-x-7 gap-y-2.5">
+                    @for (tag of step.tags; track tag) {
+                      <li class="tag inline-flex items-center gap-2.5 text-ink">{{ tag }}</li>
+                    }
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <span
+              class="st-range pointer-events-none absolute right-0 -bottom-px left-0 h-px"
+              aria-hidden="true"
+            >
+              <i [style.left.%]="step.range" style="width: 33.4%"></i>
+            </span>
+          </li>
+        }
+      </ol>
+      <div
+        class="mt-2.5 flex justify-between font-mono text-[11px] tracking-[0.06em] text-dim max-lg:text-[10px]"
+        aria-hidden="true"
+      >
+        <span>CONNEXION</span><span>SALLE LIBRE</span><span>RÉSERVÉE</span><span>RÉPARÉE</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="pt-6 pb-30" aria-labelledby="final-title">
+    <div class="wrap">
+      <div
+        class="grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] items-end gap-x-16 gap-y-8 border-t border-line pt-16 max-lg:grid-cols-1 max-lg:pt-12"
+      >
+        <h2
+          class="text-[clamp(64px,10vw,150px)] leading-[0.88] font-light tracking-[-0.05em] [font-stretch:115%] max-lg:text-[clamp(56px,17vw,104px)]"
+          id="final-title"
+        >
+          Votre salle vous <em class="text-accent-text not-italic">attend.</em>
+        </h2>
+        <div class="flex flex-col items-start gap-6">
+          <p class="text-lg text-muted">Un compte &#64;usms.ac.ma suffit.</p>
+          <a class="cta" routerLink="/connexion">Se connecter</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div
+    class="wrap flex flex-wrap items-center justify-between gap-x-6 gap-y-3 pt-6 pb-10 text-[13px] text-dim max-lg:flex-col max-lg:items-start"
+  >
+    <span>© {{ year }} SmartCampus · ENSA Khouribga</span>
+    <nav class="flex gap-2" aria-label="Liens utiles">
+      <a class="p-3 text-muted no-underline transition-colors hover:text-ink" href="#">Aide</a>
+      <a class="p-3 text-muted no-underline transition-colors hover:text-ink" href="#"
+        >Confidentialité</a
+      >
+    </nav>
+  </div>
+</footer>
