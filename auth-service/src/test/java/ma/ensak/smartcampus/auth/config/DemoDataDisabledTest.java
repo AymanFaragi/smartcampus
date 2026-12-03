@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import ma.ensak.smartcampus.auth.user.Role;
+import ma.ensak.smartcampus.auth.user.User;
 import ma.ensak.smartcampus.auth.user.UserRepository;
 
 @SpringBootTest(properties = {
@@ -30,5 +31,11 @@ class DemoDataDisabledTest {
                     assertThat(admin.getRole()).isEqualTo(Role.ADMIN);
                     assertThat(admin.getPasswordHash()).startsWith("$2").isNotEqualTo("Premier2026");
                 });
+    }
+
+    @Test
+    void premierAdministrateurActif() {
+        User admin = users.findByEmailIgnoreCase("premier.admin@usms.ac.ma").orElseThrow();
+        assertThat(admin.isActive()).isTrue();
     }
 }
