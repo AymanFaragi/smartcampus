@@ -11,8 +11,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.test.web.servlet.MockMvc;
 
+import ma.ensak.smartcampus.common.events.EventPublisher;
 import ma.ensak.smartcampus.incident.incident.Incident;
 import ma.ensak.smartcampus.incident.incident.IncidentCategory;
 import ma.ensak.smartcampus.incident.incident.IncidentPriority;
@@ -28,6 +30,9 @@ class IncidentServiceApplicationTest {
 
     @Autowired
     private IncidentRepository incidents;
+
+    @Autowired
+    private EventPublisher eventPublisher;
 
     @Test
     void schemaFlywayConformeAuxEntites_signalementOuvertPrioriteNormale() {
@@ -45,7 +50,25 @@ class IncidentServiceApplicationTest {
     }
 
     @Test
+    void descriptionTropCourte_refuseeParLaBase() {
+        org.junit.jupiter.api.Assertions.assertThrows(DataIntegrityViolationException.class, () ->
+                incidents.saveAndFlush(new Incident(12L, "A-101", 7L, "etudiant@usms.ac.ma",
+                        IncidentCategory.AUTRE, "court", LocalDateTime.now())));
+    }
+
+    @Test
+    void publicationDEvenementsDisponible() {
+        assertThat(eventPublisher).isNotNull();
+    }
+
+    @Test
     void apiProtegee_sansJeton_401() throws Exception {
         mvc.perform(get("/api/incidents/me")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void santeSansJeton_200() throws Exception {
+        mvc.perform(get("/actuator/health/liveness")).andExpect(status().isOk());
+        mvc.perform(get("/actuator/health/readiness")).andExpect(status().isOk());
     }
 }

@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.test.web.servlet.MockMvc;
 
 import ma.ensak.smartcampus.room.room.Equipment;
@@ -40,7 +41,20 @@ class RoomServiceApplicationTest {
     }
 
     @Test
+    void capaciteHorsLimites_refuseeParLaBase() {
+        org.junit.jupiter.api.Assertions.assertThrows(DataIntegrityViolationException.class, () ->
+                rooms.saveAndFlush(new Room("Z-999", "Trop grande", "Z", 0, 501, RoomType.AMPHI,
+                        EnumSet.noneOf(Equipment.class))));
+    }
+
+    @Test
     void apiProtegee_sansJeton_401() throws Exception {
         mvc.perform(get("/api/rooms")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void santeSansJeton_200() throws Exception {
+        mvc.perform(get("/actuator/health/liveness")).andExpect(status().isOk());
+        mvc.perform(get("/actuator/health/readiness")).andExpect(status().isOk());
     }
 }
