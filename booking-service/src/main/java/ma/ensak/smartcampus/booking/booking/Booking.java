@@ -78,6 +78,22 @@ public class Booking {
         this.createdAt = createdAt;
     }
 
+    /** Vrai si le créneau [start, end[ chevauche cette réservation le même jour. */
+    public boolean overlaps(LocalTime otherStart, LocalTime otherEnd) {
+        return start.isBefore(otherEnd) && otherStart.isBefore(end);
+    }
+
+    public void cancel(CancellationReason reason, LocalDateTime at) {
+        this.status = BookingStatus.CANCELLED;
+        this.cancellationReason = reason;
+        this.cancelledAt = at;
+    }
+
+    /** Vrai si la réservation est confirmée et n'a pas encore commencé. */
+    public boolean isUpcoming(LocalDateTime now) {
+        return status == BookingStatus.CONFIRMED && date.atTime(start).isAfter(now);
+    }
+
     public Long getId() {
         return id;
     }
