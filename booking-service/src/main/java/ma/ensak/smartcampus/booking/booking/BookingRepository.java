@@ -12,6 +12,18 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
 
     List<Booking> findByUserIdOrderByDateDescStartDesc(Long userId);
 
+    List<Booking> findAllByOrderByDateDescStartDesc();
+
+    // Les réservations annulées par l'utilisateur lui-même disparaissent de sa liste.
+    @Query("""
+            select b from Booking b
+            where b.userId = :userId
+              and not (b.status = ma.ensak.smartcampus.booking.booking.BookingStatus.CANCELLED
+                       and b.cancellationReason = ma.ensak.smartcampus.booking.booking.CancellationReason.USER)
+            order by b.date desc, b.start desc
+            """)
+    List<Booking> findVisibleToUser(@Param("userId") Long userId);
+
     List<Booking> findByRoomIdAndDateAndStatus(Long roomId, LocalDate date, BookingStatus status);
 
     /** Réservations confirmées de l'utilisateur qui commencent après {@code today}/{@code time}. */

@@ -9,12 +9,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.nio.charset.StandardCharsets;
-import java.time.Clock;
-import java.time.Duration;
-import java.time.Instant;
+import static ma.ensak.smartcampus.booking.booking.TestSupport.student;
+import static ma.ensak.smartcampus.booking.booking.TestSupport.teacher;
+
 import java.time.LocalDateTime;
-import java.time.ZoneId;
 import java.util.Optional;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
@@ -22,49 +20,25 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
-import javax.crypto.spec.SecretKeySpec;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Primary;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
-import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
-import org.springframework.security.oauth2.jwt.JwsHeader;
-import org.springframework.security.oauth2.jwt.JwtClaimsSet;
-import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
-import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import com.nimbusds.jose.jwk.source.ImmutableSecret;
-
 import ma.ensak.smartcampus.booking.room.RoomClient;
 import ma.ensak.smartcampus.booking.room.RoomInfo;
-import ma.ensak.smartcampus.common.security.CurrentUser;
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@Import(TestSupport.FixedClock.class)
 class BookingControllerTest {
 
-    private static final String SECRET = "cle-de-test-uniquement-pour-les-tests-booking-service";
-    private static final ZoneId ZONE = ZoneId.of("Africa/Casablanca");
     private static final long ROOM = 101L;
-
-    @TestConfiguration
-    static class FixedClock {
-
-        // Lundi 7 décembre 2026, 9 h
-        @Bean
-        @Primary
-        Clock fixedClock() {
-            return Clock.fixed(LocalDateTime.of(2026, 12, 7, 9, 0).atZone(ZONE).toInstant(), ZONE);
-        }
-    }
 
     @Autowired
     private MockMvc mvc;
@@ -101,7 +75,7 @@ class BookingControllerTest {
 
         book(teacher(22), ROOM, "2026-12-08", "11:30", "13:00", 5)
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.detail").value("Ce créneau est déjà réservé pour cette salle"));
+                .andExpect(jsonPath("$.detail").value("Créneau indisponible"));
     }
 
     @Test
@@ -201,29 +175,5 @@ class BookingControllerTest {
                 .header("Authorization", "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(body));
-    }
-
-    private static String student(long id) {
-        return token(id, "ETUDIANT");
-    }
-
-    private static String teacher(long id) {
-        return token(id, "ENSEIGNANT");
-    }
-
-    private static String token(long userId, String role) {
-        var key = new SecretKeySpec(SECRET.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
-        var encoder = new NimbusJwtEncoder(new ImmutableSecret<>(key));
-        Instant now = Instant.now();
-        JwtClaimsSet claims = JwtClaimsSet.builder()
-                .issuer("smartcampus")
-                .subject(String.valueOf(userId))
-                .claim(CurrentUser.EMAIL_CLAIM, "user" + userId + "@usms.ac.ma")
-                .claim(CurrentUser.ROLE_CLAIM, role)
-                .issuedAt(now)
-                .expiresAt(now.plus(Duration.ofMinutes(30)))
-                .build();
-        return encoder.encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), claims))
-                .getTokenValue();
     }
 }
