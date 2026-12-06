@@ -2,9 +2,11 @@ package ma.ensak.smartcampus.booking.booking;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -57,10 +59,36 @@ public class BookingService {
                     .stream()
                     .anyMatch(existing -> existing.overlaps(request.start(), request.end()));
             if (taken) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT, "Ce créneau est déjà réservé pour cette salle");
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Créneau indisponible");
             }
             return bookings.save(new Booking(room.id(), room.code(), user.id(), user.email(), request.date(),
                     request.start(), request.end(), request.attendees(), request.purpose().trim(), now));
         });
+    }
+
+    public List<Booking> myBookings(CurrentUser user) {
+        return bookings.findVisibleToUser(user.id());
+    }
+
+    public List<Booking> allBookings() {
+        return bookings.findAllByOrderByDateDescStartDesc();
+    }
+
+    @Transactional
+    public Booking cancel(CurrentUser user, Long bookingId) {
+        // 404 aussi pour la réservation d'un autre, pour ne pas révéler qu'elle existe.
+        Booking booking = bookings.findById(bookingId)
+                .filter(b -> b.getUserId().equals(user.id()) || user.isAdmin())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Réservation introuvable"));
+        if (booking.getStatus() == BookingStatus.CANCELLED) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Réservation déjà annulée");
+        }
+        LocalDateTime now = LocalDateTime.now(clock);
+        if (!booking.isUpcoming(now)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "La réservation a déjà commencé");
+        }
+        boolean own = booking.getUserId().equals(user.id());
+        booking.cancel(own ? CancellationReason.USER : CancellationReason.ADMIN, now);
+        return booking;
     }
 }
