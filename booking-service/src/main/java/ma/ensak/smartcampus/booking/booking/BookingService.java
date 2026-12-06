@@ -1,6 +1,7 @@
 package ma.ensak.smartcampus.booking.booking;
 
 import java.time.Clock;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -72,6 +73,10 @@ public class BookingService {
 
     public List<Booking> allBookings() {
         return bookings.findAllByOrderByDateDescStartDesc();
+    }
+
+    public List<Booking> occupancy(LocalDate date) {
+        return bookings.findByDateAndStatusOrderByRoomIdAscStartAsc(date, BookingStatus.CONFIRMED);
     }
 
     @Transactional
