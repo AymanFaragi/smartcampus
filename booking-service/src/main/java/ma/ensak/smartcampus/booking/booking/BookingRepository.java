@@ -26,6 +26,8 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
 
     List<Booking> findByRoomIdAndDateAndStatus(Long roomId, LocalDate date, BookingStatus status);
 
+    List<Booking> findByDateAndStatusOrderByRoomIdAscStartAsc(LocalDate date, BookingStatus status);
+
     /** Réservations confirmées de l'utilisateur qui commencent après {@code today}/{@code time}. */
     @Query("""
             select count(b) from Booking b
