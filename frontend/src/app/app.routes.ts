@@ -45,10 +45,11 @@ export const routes: Routes = [
       }),
       page('salles/:id', 'Salle', { kicker: 'Salle', title: "Détail d'une salle" }),
       page('reserver', 'Réserver', { kicker: 'Réservation', title: 'Réserver une salle' }),
-      page('mes-reservations', 'Mes réservations', {
-        kicker: 'Réservations',
-        title: 'Mes réservations',
-      }),
+      {
+        path: 'mes-reservations',
+        title: 'Mes réservations · SmartCampus',
+        loadComponent: () => import('./pages/my-bookings/my-bookings').then((m) => m.MyBookings),
+      },
       page('signalements/nouveau', 'Signaler un problème', {
         kicker: 'Signalement',
         title: 'Signaler un problème',
