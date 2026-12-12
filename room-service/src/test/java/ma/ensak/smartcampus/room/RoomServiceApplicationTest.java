@@ -13,10 +13,10 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.test.web.servlet.MockMvc;
 
-import ma.ensak.smartcampus.room.room.Equipment;
-import ma.ensak.smartcampus.room.room.Room;
-import ma.ensak.smartcampus.room.room.RoomRepository;
-import ma.ensak.smartcampus.room.room.RoomType;
+import ma.ensak.smartcampus.room.entity.Equipment;
+import ma.ensak.smartcampus.room.entity.Room;
+import ma.ensak.smartcampus.room.repository.RoomRepository;
+import ma.ensak.smartcampus.room.entity.RoomType;
 
 @SpringBootTest
 @AutoConfigureMockMvc

@@ -1,4 +1,4 @@
-package ma.ensak.smartcampus.room.room;
+package ma.ensak.smartcampus.room.controller;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -17,6 +17,11 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor;
 import org.springframework.test.web.servlet.MockMvc;
+
+import ma.ensak.smartcampus.room.entity.Equipment;
+import ma.ensak.smartcampus.room.entity.Room;
+import ma.ensak.smartcampus.room.entity.RoomType;
+import ma.ensak.smartcampus.room.repository.RoomRepository;
 
 @SpringBootTest
 @AutoConfigureMockMvc

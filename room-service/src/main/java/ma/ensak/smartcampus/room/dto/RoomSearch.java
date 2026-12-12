@@ -1,4 +1,4 @@
-package ma.ensak.smartcampus.room.room;
+package ma.ensak.smartcampus.room.dto;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -9,19 +9,19 @@ import org.springframework.data.jpa.domain.Specification;
 
 import jakarta.persistence.criteria.Predicate;
 
-/**
- * Critères de recherche (tous facultatifs) : texte dans le code ou le nom, bâtiment, type, capacité
- * minimale, équipements (la salle doit tous les avoir) et salles sans problème signalé.
- */
+import ma.ensak.smartcampus.room.entity.Equipment;
+import ma.ensak.smartcampus.room.entity.Room;
+import ma.ensak.smartcampus.room.entity.RoomType;
+
 public record RoomSearch(String q, String building, RoomType type, Integer minCapacity, Set<Equipment> equipment,
                          Boolean withoutProblems) {
 
-    /** Les salles actives qui répondent à tous les critères renseignés. */
+    private static final char ESCAPE = '\\';
+
     public Specification<Room> toSpecification() {
         return toSpecification(true);
     }
 
-    /** {@code active} vaut {@code null} pour les salles actives et désactivées (administration). */
     public Specification<Room> toSpecification(Boolean active) {
         return (room, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
@@ -29,10 +29,10 @@ public record RoomSearch(String q, String building, RoomType type, Integer minCa
                 predicates.add(cb.equal(room.get("active"), active));
             }
             if (q != null && !q.isBlank()) {
-                String pattern = "%" + q.trim().toLowerCase(Locale.ROOT)
-                        .replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
-                predicates.add(cb.or(cb.like(cb.lower(room.get("code")), pattern, '\\'),
-                        cb.like(cb.lower(room.get("name")), pattern, '\\')));
+                String pattern = containsPattern(q);
+                predicates.add(cb.or(
+                        cb.like(cb.lower(room.get("code")), pattern, ESCAPE),
+                        cb.like(cb.lower(room.get("name")), pattern, ESCAPE)));
             }
             if (building != null && !building.isBlank()) {
                 predicates.add(cb.equal(cb.upper(room.get("building")), building.trim().toUpperCase()));
@@ -53,5 +53,13 @@ public record RoomSearch(String q, String building, RoomType type, Integer minCa
             }
             return cb.and(predicates.toArray(Predicate[]::new));
         };
+    }
+
+    private static String containsPattern(String text) {
+        String escaped = text.trim().toLowerCase(Locale.ROOT)
+                .replace("\\", "\\\\")
+                .replace("%", "\\%")
+                .replace("_", "\\_");
+        return "%" + escaped + "%";
     }
 }

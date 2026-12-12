@@ -1,4 +1,4 @@
-package ma.ensak.smartcampus.room.web;
+package ma.ensak.smartcampus.room.exception;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -14,10 +14,6 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
-/**
- * Erreurs de saisie : un 400 dont le détail reprend le premier message, et {@code errors} donne
- * le message de chaque champ (le formulaire les affiche sous les champs concernés).
- */
 @RestControllerAdvice
 public class ValidationErrors extends ResponseEntityExceptionHandler {
 

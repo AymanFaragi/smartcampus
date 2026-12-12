@@ -1,4 +1,4 @@
-package ma.ensak.smartcampus.room.room;
+package ma.ensak.smartcampus.room.dto;
 
 import jakarta.validation.constraints.NotNull;
 

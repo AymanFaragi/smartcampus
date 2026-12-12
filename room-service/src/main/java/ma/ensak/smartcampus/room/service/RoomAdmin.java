@@ -1,4 +1,4 @@
-package ma.ensak.smartcampus.room.room;
+package ma.ensak.smartcampus.room.service;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -7,8 +7,11 @@ import org.springframework.web.server.ResponseStatusException;
 
 import ma.ensak.smartcampus.common.events.EventPublisher;
 import ma.ensak.smartcampus.common.events.Events;
+import ma.ensak.smartcampus.room.controller.RoomController;
+import ma.ensak.smartcampus.room.dto.RoomRequest;
+import ma.ensak.smartcampus.room.entity.Room;
+import ma.ensak.smartcampus.room.repository.RoomRepository;
 
-/** Gestion du catalogue : les salles ne sont jamais supprimées, seulement désactivées. */
 @Service
 public class RoomAdmin {
 
@@ -46,10 +49,6 @@ public class RoomAdmin {
         return room;
     }
 
-    /**
-     * Désactiver une salle la retire de la recherche et prévient le service des réservations,
-     * qui annule les réservations à venir (l'événement part après la validation de la transaction).
-     */
     @Transactional
     public Room setActive(Long id, boolean active) {
         Room room = find(id);

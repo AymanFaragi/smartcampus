@@ -1,4 +1,4 @@
-package ma.ensak.smartcampus.room.room;
+package ma.ensak.smartcampus.room.entity;
 
 import java.util.EnumSet;
 import java.util.Set;
@@ -133,7 +133,6 @@ public class Room {
         this.openIncidents++;
     }
 
-    /** Ne descend jamais sous zéro (un événement de clôture peut arriver sans son ouverture). */
     public void incidentClosed() {
         this.openIncidents = Math.max(0, this.openIncidents - 1);
     }

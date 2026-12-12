@@ -1,4 +1,4 @@
-package ma.ensak.smartcampus.room.room;
+package ma.ensak.smartcampus.room.controller;
 
 import java.net.URI;
 
@@ -21,12 +21,20 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 import ma.ensak.smartcampus.common.security.CurrentUser;
+import ma.ensak.smartcampus.room.dto.RoomPage;
+import ma.ensak.smartcampus.room.dto.RoomRequest;
+import ma.ensak.smartcampus.room.dto.RoomSearch;
+import ma.ensak.smartcampus.room.dto.RoomStatusRequest;
+import ma.ensak.smartcampus.room.dto.RoomView;
+import ma.ensak.smartcampus.room.entity.Room;
+import ma.ensak.smartcampus.room.repository.RoomRepository;
+import ma.ensak.smartcampus.room.service.RoomAdmin;
 
 @RestController
 @RequestMapping("/api/rooms")
 public class RoomController {
 
-    static final String NOT_FOUND = "Salle introuvable";
+    public static final String NOT_FOUND = "Salle introuvable";
     static final int MAX_PAGE_SIZE = 100;
     private static final String ADMIN = "hasRole('ADMIN')";
 
@@ -38,14 +46,12 @@ public class RoomController {
         this.admin = admin;
     }
 
-    /** Les salles actives qui répondent aux critères, triées par code. */
     @GetMapping
     public RoomPage list(RoomSearch search, @RequestParam(defaultValue = "0") int page,
                          @RequestParam(defaultValue = "20") int size) {
         return RoomPage.of(rooms.findAll(search.toSpecification(), pageRequest(page, size)));
     }
 
-    /** Administration : toutes les salles, désactivées comprises, ou filtrées par statut ({@code active}). */
     @GetMapping(params = "includeInactive=true")
     @PreAuthorize(ADMIN)
     public RoomPage listAll(RoomSearch search, @RequestParam(required = false) Boolean active,
@@ -53,7 +59,6 @@ public class RoomController {
         return RoomPage.of(rooms.findAll(search.toSpecification(active), pageRequest(page, size)));
     }
 
-    /** Une salle désactivée n'est visible que par l'administration ; sinon même réponse qu'une salle inconnue. */
     @GetMapping("/{id}")
     public RoomView get(@PathVariable Long id, CurrentUser user) {
         return rooms.findById(id)

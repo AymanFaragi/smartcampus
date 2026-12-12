@@ -1,4 +1,4 @@
-package ma.ensak.smartcampus.room.room;
+package ma.ensak.smartcampus.room.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.startsWith;
@@ -34,6 +34,10 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import ma.ensak.smartcampus.common.events.EventEnvelope;
 import ma.ensak.smartcampus.common.events.Events;
+import ma.ensak.smartcampus.room.entity.Equipment;
+import ma.ensak.smartcampus.room.entity.Room;
+import ma.ensak.smartcampus.room.entity.RoomType;
+import ma.ensak.smartcampus.room.repository.RoomRepository;
 
 @SpringBootTest
 @AutoConfigureMockMvc

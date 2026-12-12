@@ -1,4 +1,4 @@
-package ma.ensak.smartcampus.room.room;
+package ma.ensak.smartcampus.room.dto;
 
 import java.util.EnumSet;
 import java.util.Locale;
@@ -11,7 +11,9 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
-/** Création ou modification d'une salle (administration). */
+import ma.ensak.smartcampus.room.entity.Equipment;
+import ma.ensak.smartcampus.room.entity.RoomType;
+
 public record RoomRequest(
         @NotBlank(message = "Le code est obligatoire")
         @Size(max = 20, message = "Le code fait au plus 20 caractères")
@@ -41,7 +43,6 @@ public record RoomRequest(
 
         Set<Equipment> equipment) {
 
-    /** Code en majuscules, sans espaces autour (« a-204 » devient « A-204 »). */
     public String normalizedCode() {
         return code.trim().toUpperCase(Locale.ROOT);
     }

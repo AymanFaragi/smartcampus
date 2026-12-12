@@ -1,10 +1,11 @@
-package ma.ensak.smartcampus.room.room;
+package ma.ensak.smartcampus.room.dto;
 
 import java.util.List;
 
 import org.springframework.data.domain.Page;
 
-/** Une page de résultats ; {@code page} commence à 0. */
+import ma.ensak.smartcampus.room.entity.Room;
+
 public record RoomPage(List<RoomView> items, long total, int page, int size, int totalPages) {
 
     public static RoomPage of(Page<Room> rooms) {

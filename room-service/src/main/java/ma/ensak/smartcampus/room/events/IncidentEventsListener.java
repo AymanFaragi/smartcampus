@@ -15,8 +15,8 @@ import ma.ensak.smartcampus.common.events.EventEnvelope;
 import ma.ensak.smartcampus.common.events.EventQueues;
 import ma.ensak.smartcampus.common.events.Events;
 import ma.ensak.smartcampus.common.events.ProcessedEventStore;
-import ma.ensak.smartcampus.room.room.Room;
-import ma.ensak.smartcampus.room.room.RoomRepository;
+import ma.ensak.smartcampus.room.entity.Room;
+import ma.ensak.smartcampus.room.repository.RoomRepository;
 
 @Component
 public class IncidentEventsListener {
@@ -55,7 +55,6 @@ public class IncidentEventsListener {
         return true;
     }
 
-    /** Tient à jour le nombre de problèmes ouverts affiché sur la salle. */
     private void count(String type, Room room) {
         switch (type) {
             case Events.INCIDENT_OPENED -> room.incidentOpened();
