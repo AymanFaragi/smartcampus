@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { Observable, map, of, switchMap } from 'rxjs';
 
 import { Account, Accounts, isLocked } from '../../core/api/accounts';
-import { Booking, Bookings } from '../../core/api/bookings';
+import { Booking, BookingsApi, endOf } from '../../core/api/bookings';
 import { Incidents } from '../../core/api/incidents';
 import { Session } from '../../core/auth/session';
 import { AdminTiles } from './admin-tiles/admin-tiles';
@@ -14,7 +14,6 @@ import {
   addDays,
   bookingMinutes,
   durationLabel,
-  endOf,
   isoDate,
   longDate,
   mondayOf,
@@ -44,7 +43,7 @@ export function firstName(email: string): string {
   host: { '(document:keydown.escape)': 'closeDialogs()' },
 })
 export class Dashboard {
-  private readonly bookingsApi = inject(Bookings);
+  private readonly bookingsApi = inject(BookingsApi);
   private readonly incidentsApi = inject(Incidents);
   private readonly accountsApi = inject(Accounts);
   private readonly session = inject(Session);

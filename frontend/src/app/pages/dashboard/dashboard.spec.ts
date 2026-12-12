@@ -18,11 +18,16 @@ function booking(overrides: Partial<Booking> = {}): Booking {
     roomId: 4,
     roomCode: 'A-204',
     roomName: 'Labo informatique',
+    userEmail: 'amina.bennani@usms.ac.ma',
     date: '2026-12-02',
     start: '10:00',
     end: '12:00',
     attendees: 25,
+    purpose: 'Révision',
     status: 'CONFIRMED',
+    cancellationReason: null,
+    createdAt: '2026-11-25T10:00:00',
+    cancelledAt: null,
     ...overrides,
   };
 }

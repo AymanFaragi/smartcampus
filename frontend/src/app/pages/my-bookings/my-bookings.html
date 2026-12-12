@@ -1,0 +1,229 @@
+<header class="mb-10 flex flex-wrap items-end justify-between gap-x-12 gap-y-4 max-lg:mb-6">
+  <div>
+    <p class="kicker mb-4">Mes réservations</p>
+    <h1 class="page-title">Vos créneaux.</h1>
+  </div>
+  <a class="cta" routerLink="/reserver">Réserver une salle</a>
+</header>
+
+<div class="tools">
+  <div class="seg" role="tablist" aria-label="Filtrer les réservations">
+    @for (t of tabs; track t.key) {
+      <button
+        type="button"
+        role="tab"
+        [class.on]="tab() === t.key"
+        [attr.aria-selected]="tab() === t.key"
+        (click)="select(t.key)"
+      >
+        <span>{{ t.label }}</span>
+        <span class="n" [attr.aria-label]="counts()[t.key] + ' réservation(s)'">{{
+          counts()[t.key]
+        }}</span>
+      </button>
+    }
+  </div>
+  @if (isStudent()) {
+    <p class="quota">
+      <span class="pips" aria-hidden="true">
+        @for (on of pips(); track $index) {
+          <i [class.on]="on"></i>
+        }
+      </span>
+      <span
+        ><b>{{ upcoming() }} / 3</b> RÉSERVATIONS À VENIR</span
+      >
+    </p>
+  }
+</div>
+
+@if (bookings() === null) {
+  <div class="border-t border-line" aria-busy="true" aria-label="Chargement des réservations">
+    @for (k of skeleton; track k) {
+      <div class="sk-row">
+        <span class="ski h-10 w-[72px]"></span>
+        <span class="ski h-3.5 w-[100px]"></span>
+        <span class="ski h-[22px] w-40"></span>
+        <span class="ski h-3.5 w-[70%]"></span>
+        <span class="ski h-3 w-[90px]"></span>
+      </div>
+    }
+  </div>
+} @else if (loadError()) {
+  <div class="empty" role="alert">
+    <p>Impossible de charger vos réservations.</p>
+    <button class="ghost" type="button" (click)="load()">Réessayer</button>
+  </div>
+} @else if (visible().length) {
+  <div class="rows-h" aria-hidden="true">
+    <span>DATE</span><span>HORAIRE</span><span>SALLE</span><span>OBJET</span><span>PERS.</span
+    ><span>STATUT</span>
+  </div>
+  <div class="rows">
+    @for (r of visible(); track r.booking.id; let i = $index) {
+      <article
+        class="row"
+        [class.today]="r.today"
+        [class.cxl]="r.tab === 'annulees'"
+        [class.open]="open() === r.booking.id"
+        [style.animation-delay.ms]="i * 50"
+      >
+        <span class="r-dt"
+          ><b>{{ r.day }}</b
+          ><span
+            ><span class="mo">{{ r.month }}</span
+            ><span>{{ r.weekday }}</span></span
+          ></span
+        >
+        <span class="r-tm"
+          ><b>{{ r.time }}</b
+          ><span>{{ r.duration }}</span></span
+        >
+        <span class="r-rm"
+          ><b>{{ r.booking.roomCode }}</b></span
+        >
+        <span class="r-ob">{{ r.booking.purpose }}</span>
+        <span class="r-pp"
+          ><b>{{ r.booking.attendees }}</b
+          >PERS.</span
+        >
+        @if (r.tab === 'annulees') {
+          <span class="st cx">ANNULÉE</span>
+        } @else {
+          <span [class]="r.statusClass">{{ r.status }}</span>
+        }
+        <span class="ac">
+          @if (r.canCancel) {
+            <button
+              class="btn-x"
+              type="button"
+              [attr.aria-label]="'Annuler la réservation du ' + r.longDate + ', ' + r.time"
+              (click)="ask(r)"
+            >
+              Annuler
+            </button>
+          }
+          @if (r.tab === 'annulees') {
+            <span
+              class="reason"
+              [class.off]="r.reasonTip"
+              [attr.data-tip]="r.reasonTip || null"
+              [attr.tabindex]="r.reasonTip ? 0 : null"
+              >{{ r.reason }}</span
+            >
+          }
+        </span>
+        <button
+          class="tg"
+          type="button"
+          [attr.aria-expanded]="open() === r.booking.id"
+          [attr.aria-label]="
+            (open() === r.booking.id ? 'Masquer' : 'Afficher') + ' le détail du ' + r.longDate
+          "
+          (click)="toggle(r.booking.id)"
+        ></button>
+        <div class="det" [attr.aria-hidden]="open() !== r.booking.id">
+          <div class="det-in">
+            <div class="det-g">
+              <div class="det-c">
+                <span class="lb">OBJET</span>
+                <p>{{ r.booking.purpose }}</p>
+              </div>
+              <div class="det-c">
+                <span class="lb">{{ r.metaLabel }}</span>
+                <span class="v">{{ r.meta }}</span>
+              </div>
+              <a
+                class="see"
+                [routerLink]="['/salles', r.booking.roomId]"
+                [attr.tabindex]="open() === r.booking.id ? null : -1"
+                >Voir la salle</a
+              >
+            </div>
+          </div>
+        </div>
+      </article>
+    }
+  </div>
+} @else {
+  <div class="empty">
+    <svg width="200" height="56" viewBox="0 0 200 56" aria-hidden="true">
+      <rect class="f" x="0" y="0" width="60" height="24" rx="6" />
+      <rect class="b" x="66" y="0" width="70" height="24" rx="6" />
+      <rect class="f" x="142" y="0" width="58" height="24" rx="6" />
+      <rect class="f" x="0" y="32" width="96" height="24" rx="6" />
+      <rect class="f" x="102" y="32" width="38" height="24" rx="6" />
+      <rect class="b" x="146" y="32" width="54" height="24" rx="6" />
+    </svg>
+    <p>{{ emptyText() }}</p>
+    @if (tab() === 'avenir') {
+      <a class="cta" routerLink="/reserver">Réserver une salle</a>
+    }
+  </div>
+}
+
+@if (asking(); as d) {
+  <div class="scrim" (click)="keep()">
+    <div
+      class="dlg"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="dlg-t"
+      aria-describedby="dlg-d"
+      (click)="$event.stopPropagation()"
+    >
+      <h2 id="dlg-t">Annuler cette réservation ?</h2>
+      <p id="dlg-d">
+        Annuler la réservation du <b>{{ d.longDate }}, {{ d.time }}</b
+        >, salle <b>{{ d.booking.roomCode }}</b> ? Le créneau sera libéré pour les autres.
+      </p>
+      <div class="facts">
+        <div>
+          <span class="lb">DATE</span
+          ><span class="v">{{ d.weekday }} {{ d.day }} {{ d.month }}</span>
+        </div>
+        <div>
+          <span class="lb">HORAIRE</span><span class="v">{{ d.time }}</span>
+        </div>
+        <div>
+          <span class="lb">SALLE</span><span class="v">{{ d.booking.roomCode }}</span>
+        </div>
+      </div>
+      @if (cancelError(); as message) {
+        <p class="f-err" role="alert">{{ message }}</p>
+      }
+      <div class="dlg-f">
+        <button
+          class="danger"
+          type="button"
+          [disabled]="!!cancelError() || cancelling()"
+          (click)="confirmCancel()"
+        >
+          Oui, annuler
+        </button>
+        <button class="ghost" type="button" [disabled]="cancelling()" (click)="keep()">
+          {{ cancelError() ? 'Fermer' : 'Garder' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (toast(); as message) {
+  <div class="toast" role="status">
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.6"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+    {{ message }}
+  </div>
+}

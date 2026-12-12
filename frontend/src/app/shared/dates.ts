@@ -1,4 +1,4 @@
-import { Booking } from '../core/api/bookings';
+import { Booking, endOf } from '../core/api/bookings';
 
 export const WEEKDAYS = ['DIM', 'LUN', 'MAR', 'MER', 'JEU', 'VEN', 'SAM'];
 export const LONG_WEEKDAYS = [
@@ -96,13 +96,6 @@ export function relativeDay(date: Date, today: Date): string {
 
 export function longDate(date: Date): string {
   return `${LONG_WEEKDAYS[date.getDay()]} ${date.getDate() === 1 ? '1er' : date.getDate()} ${MONTHS[date.getMonth()]}`;
-}
-
-export function endOf(booking: Booking): Date {
-  const date = parseDate(booking.date);
-  const hours = hoursOf(booking.end);
-  date.setHours(Math.floor(hours), Math.round((hours % 1) * 60));
-  return date;
 }
 
 export function upcoming(bookings: readonly Booking[], now: Date): Booking[] {
