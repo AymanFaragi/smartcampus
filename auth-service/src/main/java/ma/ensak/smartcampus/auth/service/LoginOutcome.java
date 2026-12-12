@@ -1,6 +1,6 @@
-package ma.ensak.smartcampus.auth.login;
+package ma.ensak.smartcampus.auth.service;
 
-import ma.ensak.smartcampus.auth.user.User;
+import ma.ensak.smartcampus.auth.entity.User;
 
 public record LoginOutcome(LoginResult result, User user) {
 

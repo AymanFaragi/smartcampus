@@ -1,4 +1,4 @@
-package ma.ensak.smartcampus.auth.token;
+package ma.ensak.smartcampus.auth.service;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -11,7 +11,7 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.stereotype.Service;
 
-import ma.ensak.smartcampus.auth.user.User;
+import ma.ensak.smartcampus.auth.entity.User;
 import ma.ensak.smartcampus.common.security.CurrentUser;
 import ma.ensak.smartcampus.common.security.JwtProperties;
 

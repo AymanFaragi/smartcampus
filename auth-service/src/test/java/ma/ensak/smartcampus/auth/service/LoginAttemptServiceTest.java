@@ -1,4 +1,4 @@
-package ma.ensak.smartcampus.auth.login;
+package ma.ensak.smartcampus.auth.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -17,11 +17,12 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import ma.ensak.smartcampus.auth.user.Role;
-import ma.ensak.smartcampus.auth.user.User;
-import ma.ensak.smartcampus.auth.user.UserRepository;
+import ma.ensak.smartcampus.auth.entity.Role;
+import ma.ensak.smartcampus.auth.entity.SecurityEvent;
+import ma.ensak.smartcampus.auth.entity.User;
+import ma.ensak.smartcampus.auth.repository.SecurityEventRepository;
+import ma.ensak.smartcampus.auth.repository.UserRepository;
 
-/** Test unitaire isolé (sans Spring ni base de données). */
 @ExtendWith(MockitoExtension.class)
 class LoginAttemptServiceTest {
 

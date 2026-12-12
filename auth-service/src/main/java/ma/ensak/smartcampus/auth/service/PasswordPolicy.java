@@ -1,4 +1,4 @@
-package ma.ensak.smartcampus.auth.user;
+package ma.ensak.smartcampus.auth.service;
 
 public final class PasswordPolicy {
 

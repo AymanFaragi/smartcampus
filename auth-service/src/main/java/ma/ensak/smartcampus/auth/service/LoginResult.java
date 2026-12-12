@@ -1,4 +1,4 @@
-package ma.ensak.smartcampus.auth.login;
+package ma.ensak.smartcampus.auth.service;
 
 public enum LoginResult {
     SUCCESS,

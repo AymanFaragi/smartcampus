@@ -1,4 +1,4 @@
-package ma.ensak.smartcampus.auth.token;
+package ma.ensak.smartcampus.auth.service;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
@@ -13,11 +13,12 @@ import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import ma.ensak.smartcampus.auth.entity.RevokedToken;
+import ma.ensak.smartcampus.auth.repository.RevokedTokenRepository;
 import ma.ensak.smartcampus.common.events.EventPublisher;
-import ma.ensak.smartcampus.common.events.Events;
 import ma.ensak.smartcampus.common.events.Events.TokenRevoked;
+import ma.ensak.smartcampus.common.events.Events;
 
-/** Déconnexion : le jeton est révoqué jusqu'à son expiration et la gateway en est prévenue. */
 @Service
 public class LogoutService {
 
@@ -36,10 +37,6 @@ public class LogoutService {
         this.clock = clock;
     }
 
-    /**
-     * Révoque le jeton s'il est encore valide. Un jeton absent, invalide, expiré ou déjà révoqué est ignoré :
-     * la déconnexion reste sans erreur.
-     */
     @Transactional
     public void logout(String token) {
         if (token == null || token.isBlank()) {
@@ -60,7 +57,6 @@ public class LogoutService {
         events.publish(Events.TOKEN_REVOKED, new TokenRevoked(tokenId, jwt.getExpiresAt()));
     }
 
-    /** Un jeton expiré est refusé de toute façon : sa révocation n'a plus besoin d'être gardée. */
     @Scheduled(fixedDelayString = "PT1H")
     @Transactional
     public void purgeExpired() {

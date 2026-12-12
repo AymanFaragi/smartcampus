@@ -1,4 +1,4 @@
-package ma.ensak.smartcampus.auth.login;
+package ma.ensak.smartcampus.auth.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -11,9 +11,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-import ma.ensak.smartcampus.auth.user.Role;
-import ma.ensak.smartcampus.auth.user.User;
-import ma.ensak.smartcampus.auth.user.UserRepository;
+import ma.ensak.smartcampus.auth.entity.Role;
+import ma.ensak.smartcampus.auth.entity.User;
+import ma.ensak.smartcampus.auth.repository.SecurityEventRepository;
+import ma.ensak.smartcampus.auth.repository.UserRepository;
 
 @SpringBootTest
 class LoginServiceTest {
@@ -32,7 +33,6 @@ class LoginServiceTest {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
-    /** Crée un compte propre à chaque test pour que les compteurs d'échecs restent indépendants. */
     private String newAccount(boolean active) {
         String email = "etudiant-" + UUID.randomUUID() + "@usms.ac.ma";
         users.save(new User(email, passwordEncoder.encode("Secret123"), Role.ETUDIANT, active));

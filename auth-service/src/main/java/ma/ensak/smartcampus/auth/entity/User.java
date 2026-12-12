@@ -1,4 +1,4 @@
-package ma.ensak.smartcampus.auth.user;
+package ma.ensak.smartcampus.auth.entity;
 
 import java.time.LocalDateTime;
 
@@ -90,12 +90,10 @@ public class User {
         failedAttempts = 0;
     }
 
-    /** Ajoute un échec de connexion et renvoie le nombre d'échecs consécutifs. */
     public int registerFailedAttempt() {
         return ++failedAttempts;
     }
 
-    /** Connexion réussie : remet le compteur d'échecs à zéro et date la connexion. */
     public void registerSuccessfulLogin(LocalDateTime at) {
         failedAttempts = 0;
         lockedUntil = null;

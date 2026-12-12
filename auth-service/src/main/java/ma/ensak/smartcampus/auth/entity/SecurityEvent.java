@@ -1,4 +1,4 @@
-package ma.ensak.smartcampus.auth.login;
+package ma.ensak.smartcampus.auth.entity;
 
 import java.time.LocalDateTime;
 
@@ -8,7 +8,6 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 
-/** Entrée du journal de sécurité : échecs de connexion répétés (date, e-mail, adresse IP). */
 @Entity
 public class SecurityEvent {
 

@@ -1,4 +1,4 @@
-package ma.ensak.smartcampus.auth.login;
+package ma.ensak.smartcampus.auth.service;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
@@ -7,9 +7,8 @@ import java.util.Locale;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import ma.ensak.smartcampus.auth.user.PasswordPolicy;
-import ma.ensak.smartcampus.auth.user.User;
-import ma.ensak.smartcampus.auth.user.UserRepository;
+import ma.ensak.smartcampus.auth.entity.User;
+import ma.ensak.smartcampus.auth.repository.UserRepository;
 
 @Service
 public class LoginService {

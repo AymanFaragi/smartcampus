@@ -1,4 +1,4 @@
-package ma.ensak.smartcampus.auth.login;
+package ma.ensak.smartcampus.auth.service;
 
 import java.time.Clock;
 import java.time.Duration;
@@ -8,10 +8,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-import ma.ensak.smartcampus.auth.user.User;
-import ma.ensak.smartcampus.auth.user.UserRepository;
+import ma.ensak.smartcampus.auth.entity.SecurityEvent;
+import ma.ensak.smartcampus.auth.entity.User;
+import ma.ensak.smartcampus.auth.repository.SecurityEventRepository;
+import ma.ensak.smartcampus.auth.repository.UserRepository;
 
-/** Gestion des tentatives de connexion : compteur d'échecs et journal de sécurité. */
 @Service
 public class LoginAttemptService {
 
@@ -29,10 +30,6 @@ public class LoginAttemptService {
         this.clock = clock;
     }
 
-    /**
-     * Enregistre un échec de connexion.
-     * @return true si le seuil est atteint et que l'événement a été journalisé
-     */
     public boolean registerFailure(User user, String ipAddress) {
         int failedAttempts = user.registerFailedAttempt();
         if (failedAttempts < MAX_ATTEMPTS) {
@@ -47,7 +44,6 @@ public class LoginAttemptService {
         return true;
     }
 
-    /** Connexion réussie : remet le compteur à zéro et date la connexion. */
     public void registerSuccess(User user) {
         user.registerSuccessfulLogin(LocalDateTime.now(clock));
         users.save(user);

@@ -1,4 +1,4 @@
-package ma.ensak.smartcampus.auth.user;
+package ma.ensak.smartcampus.auth.entity;
 
 public enum Role {
     ETUDIANT,

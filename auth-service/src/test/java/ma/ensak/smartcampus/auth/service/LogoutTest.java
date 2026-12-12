@@ -1,4 +1,4 @@
-package ma.ensak.smartcampus.auth.token;
+package ma.ensak.smartcampus.auth.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -27,9 +27,10 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import com.jayway.jsonpath.JsonPath;
 
+import ma.ensak.smartcampus.auth.repository.RevokedTokenRepository;
 import ma.ensak.smartcampus.common.events.EventEnvelope;
-import ma.ensak.smartcampus.common.events.Events;
 import ma.ensak.smartcampus.common.events.Events.TokenRevoked;
+import ma.ensak.smartcampus.common.events.Events;
 
 @SpringBootTest
 @AutoConfigureMockMvc

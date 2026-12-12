@@ -1,4 +1,4 @@
-package ma.ensak.smartcampus.auth.token;
+package ma.ensak.smartcampus.auth.controller;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -9,7 +9,8 @@ import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Liste interne des jetons révoqués non expirés, lue par la gateway à son démarrage. */
+import ma.ensak.smartcampus.auth.repository.RevokedTokenRepository;
+
 @RestController
 public class RevokedTokenController {
 

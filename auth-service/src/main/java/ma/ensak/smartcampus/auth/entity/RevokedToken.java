@@ -1,4 +1,4 @@
-package ma.ensak.smartcampus.auth.token;
+package ma.ensak.smartcampus.auth.entity;
 
 import java.time.LocalDateTime;
 

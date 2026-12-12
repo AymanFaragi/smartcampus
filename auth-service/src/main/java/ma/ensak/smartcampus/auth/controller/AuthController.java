@@ -1,4 +1,4 @@
-package ma.ensak.smartcampus.auth.login;
+package ma.ensak.smartcampus.auth.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -15,11 +15,16 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
-import ma.ensak.smartcampus.auth.token.LogoutService;
-import ma.ensak.smartcampus.auth.token.TokenService;
-import ma.ensak.smartcampus.auth.token.TokenService.IssuedToken;
-import ma.ensak.smartcampus.auth.user.UserRepository;
-import ma.ensak.smartcampus.auth.user.UserView;
+import ma.ensak.smartcampus.auth.dto.LoginRequest;
+import ma.ensak.smartcampus.auth.dto.LoginResponse;
+import ma.ensak.smartcampus.auth.dto.UserView;
+import ma.ensak.smartcampus.auth.repository.UserRepository;
+import ma.ensak.smartcampus.auth.service.LoginOutcome;
+import ma.ensak.smartcampus.auth.service.LoginResult;
+import ma.ensak.smartcampus.auth.service.LoginService;
+import ma.ensak.smartcampus.auth.service.LogoutService;
+import ma.ensak.smartcampus.auth.service.TokenService.IssuedToken;
+import ma.ensak.smartcampus.auth.service.TokenService;
 import ma.ensak.smartcampus.common.security.CurrentUser;
 
 @RestController
