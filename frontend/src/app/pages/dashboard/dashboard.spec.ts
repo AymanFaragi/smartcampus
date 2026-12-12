@@ -153,6 +153,18 @@ describe('Dashboard', () => {
     expect(text()).toContain('Aucune réservation cette semaine.');
   });
 
+  it('quota : une réservation déjà commencée ne compte plus', async () => {
+    await open();
+    await flush('/api/bookings/me', [
+      booking({ date: '2026-11-30', start: '09:00:00', end: '11:00:00' }),
+      booking({ id: 2 }),
+    ]);
+    await flush('/api/incidents/me', []);
+
+    expect(element().querySelectorAll('.dial circle.on').length).toBe(1);
+    expect(text()).toContain('Vous pouvez encore en réserver 2.');
+  });
+
   it('un bloc du calendrier ouvre le détail', async () => {
     await open();
     await flush('/api/bookings/me', [booking()]);

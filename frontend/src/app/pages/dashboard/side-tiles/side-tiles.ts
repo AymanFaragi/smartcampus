@@ -1,7 +1,7 @@
 import { Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { Booking, STUDENT_QUOTA } from '../../../core/api/bookings';
+import { Booking, STUDENT_QUOTA, startOf } from '../../../core/api/bookings';
 import { CATEGORY_LABELS, Incident } from '../../../core/api/incidents';
 import {
   SHORT_MONTHS,
@@ -55,7 +55,8 @@ export class SideTiles {
 
   protected readonly count = computed(() => {
     const state = this.upcoming();
-    return state.kind === 'ready' ? Math.min(state.value.length, STUDENT_QUOTA) : 0;
+    const list = state.kind === 'ready' ? state.value : [];
+    return Math.min(list.filter((b) => startOf(b) > this.now()).length, STUDENT_QUOTA);
   });
 
   protected readonly segments = computed(() => {
