@@ -4,7 +4,6 @@ import { Brand } from '../../layout/brand/brand';
 import { ThemeToggle } from '../../layout/theme-toggle/theme-toggle';
 import { ErrorPage } from '../error-page/error-page';
 
-/** Page introuvable : affichée hors du shell, elle a sa propre pilule de navigation. */
 @Component({
   selector: 'app-not-found',
   imports: [Brand, ErrorPage, ThemeToggle],

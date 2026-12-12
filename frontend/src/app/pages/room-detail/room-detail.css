@@ -43,7 +43,6 @@
   color: var(--hl-text);
 }
 
-/* Identité et couverture */
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
@@ -125,7 +124,6 @@
   letter-spacing: -0.05em;
 }
 
-/* Bandeau de chiffres */
 .stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -216,7 +214,6 @@
   letter-spacing: -0.03em;
 }
 
-/* Équipements : disponibles en plein, absents en pointillés et barrés */
 .eq-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -296,7 +293,6 @@
   border: 1px solid var(--dim);
 }
 
-/* Problèmes */
 .pbs {
   display: flex;
   flex-direction: column;
@@ -377,7 +373,6 @@
   color: var(--ink);
 }
 
-/* 404 et squelettes */
 .nf {
   display: flex;
   flex-direction: column;

@@ -1,18 +1,15 @@
 @import 'tailwindcss';
 
-/* Le site passe en mise en page « téléphone » sous 900 px (max-lg:). */
 @theme {
   --breakpoint-lg: 900px;
 }
 
-/* Polices : fixes, communes aux deux thèmes. */
 @theme static {
   --font-display: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
   --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
 }
 
-/* Couleurs : les utilitaires (text-ink, bg-glass…) lisent les variables du thème actif. */
 @theme inline {
   --color-bg: var(--bg);
   --color-panel: var(--panel);
@@ -36,7 +33,6 @@
   --color-h1-dim: var(--h1-dim);
 }
 
-/* Thème sombre par défaut, thème clair via [data-theme='clair']. */
 :root {
   --bg: #120b0d;
   --panel: #0d0809;
@@ -65,7 +61,6 @@
   --scene: linear-gradient(180deg, #170d10 0%, #120b0d 80%);
   --page-bg: linear-gradient(180deg, #170d10 0, #120b0d 420px);
 
-  /* Planning (illustration de l'accueil et de la connexion) */
   --g-line: rgba(255, 236, 239, 0.07);
   --g-cell: rgba(255, 236, 239, 0.015);
   --g-block: #22171a;
@@ -140,7 +135,6 @@
   }
 }
 
-/* Pièces réutilisées partout. Les utilitaires Tailwind passent devant (couche components). */
 @layer components {
   .wrap {
     max-width: 1240px;
@@ -164,7 +158,6 @@
     top: 12px;
   }
 
-  /* Petit libellé rouge précédé d'un point */
   .kicker {
     display: inline-flex;
     align-items: center;
@@ -190,7 +183,6 @@
     color: var(--dim);
   }
 
-  /* Action principale : texte large, gris puis encre au survol, avec une fente cramoisie qui glisse. */
   .cta {
     position: relative;
     display: inline-flex;
@@ -289,7 +281,6 @@
     margin: -10px 0 0 -10px;
   }
 
-  /* Verre dépoli (pilule de navigation, champs, menus) */
   .glass-pill {
     background-color: var(--glass-stuck);
     border: 1px solid var(--glass-border);
@@ -308,7 +299,6 @@
     box-shadow: inset 0 1px 0 var(--tile-shine);
   }
 
-  /* Titre de page (pages connectées) */
   .page-title {
     font: 300 64px/0.95 var(--font-display);
     font-stretch: 110%;

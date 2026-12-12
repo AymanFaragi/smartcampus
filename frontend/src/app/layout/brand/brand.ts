@@ -1,7 +1,6 @@
 import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-/** Logo : une grille de créneaux dont un seul est pris (en cramoisi). */
 @Component({
   selector: 'app-brand',
   imports: [RouterLink],

@@ -6,7 +6,6 @@ interface Room {
   problem?: boolean;
 }
 
-/** Créneaux de démonstration : la salle A-204 est libre de 10:00 à 12:00. */
 const ROOMS: Room[] = [
   {
     name: 'A-101',
@@ -73,7 +72,6 @@ function time(hour: number): string {
   return `${String(h).padStart(2, '0')}:${hour % 1 ? '30' : '00'}`;
 }
 
-/** Illustration : planning d'une journée, salles en lignes et heures en colonnes. */
 @Component({
   selector: 'app-planner',
   templateUrl: './planner.html',

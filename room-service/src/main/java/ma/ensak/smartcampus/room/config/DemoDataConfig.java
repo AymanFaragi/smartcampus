@@ -10,7 +10,6 @@ import org.springframework.boot.autoconfigure.flyway.FlywayConfigurationCustomiz
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/** Salles de démonstration, créées seulement avec SEED_DEMO_DATA=true. */
 @Configuration
 public class DemoDataConfig {
 

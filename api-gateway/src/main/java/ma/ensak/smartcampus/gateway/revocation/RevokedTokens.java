@@ -7,7 +7,6 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import org.springframework.stereotype.Component;
 
-/** Jetons révoqués à la déconnexion, gardés en mémoire jusqu'à leur expiration. */
 @Component
 public class RevokedTokens {
 

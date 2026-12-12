@@ -16,7 +16,6 @@
   color: var(--ink);
 }
 
-/* Bascule Grille / Liste */
 .seg {
   display: inline-flex;
   padding: 4px;
@@ -81,7 +80,6 @@
   grid-column: 5;
 }
 
-/* Action texte : une fente cramoisie glisse après le libellé */
 .book {
   position: relative;
   display: inline-flex;
@@ -167,7 +165,6 @@
   color: var(--dim);
 }
 
-/* Liste vide et squelettes */
 .empty {
   display: flex;
   flex-direction: column;

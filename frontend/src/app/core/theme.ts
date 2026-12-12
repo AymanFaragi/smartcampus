@@ -1,7 +1,6 @@
 import { DOCUMENT, Injectable, inject, signal } from '@angular/core';
 
 export type ThemeName = 'sombre' | 'clair';
-/** Choix de l'utilisateur ; « systeme » suit le réglage du navigateur. */
 export type ThemePreference = ThemeName | 'systeme';
 
 const STORAGE_KEY = 'smartcampus.theme';

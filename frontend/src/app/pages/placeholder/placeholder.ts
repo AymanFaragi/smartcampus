@@ -10,7 +10,6 @@ export interface PageInfo {
   lede?: string;
 }
 
-/** Page d'attente : la route existe déjà, le contenu arrive avec la story correspondante. */
 @Component({
   selector: 'app-placeholder',
   template: `
