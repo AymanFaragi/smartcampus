@@ -13,19 +13,17 @@ import {
   RoomSearch,
   RoomType,
   Rooms as RoomsApi,
-} from '../../core/rooms';
-import { RoomCard } from './room-card';
-import { MAX_CAPACITY, RoomFilters } from './room-filters';
-import { RoomRow } from './room-row';
+} from '../../core/api/rooms';
+import { RoomCard } from './room-card/room-card';
+import { MAX_CAPACITY, RoomFilters } from './room-filters/room-filters';
+import { RoomRow } from './room-row/room-row';
 
 export const PAGE_SIZE = 9;
 
-/** Le catalogue complet tient en une page : il sert aux compteurs (bâtiments, amphis). */
 export const CATALOGUE_SIZE = 100;
 
 export type View = 'grille' | 'liste';
 
-/** Paramètres d'URL de la recherche ; une valeur inconnue est ignorée. */
 export interface SearchParams {
   batiment?: string;
   type?: string;
@@ -60,7 +58,6 @@ export function paramsFromSearch(search: RoomSearch): Record<string, string | nu
 
 type State = { kind: 'loading' } | { kind: 'ready'; page: RoomPage } | { kind: 'error' };
 
-/** Catalogue des salles actives, triées par code ; la recherche, la vue et la page sont dans l'URL. */
 @Component({
   selector: 'app-rooms',
   imports: [RoomCard, RoomRow, RoomFilters],
@@ -71,7 +68,6 @@ export class Rooms {
   private readonly api = inject(RoomsApi);
   private readonly router = inject(Router);
 
-  /** Paramètre d'URL « page », compté à partir de 1. */
   readonly page = input<string>();
   readonly vue = input<string>();
   readonly batiment = input<string>();
@@ -111,7 +107,6 @@ export class Rooms {
   protected readonly pages = computed(() => Math.max(this.result()?.totalPages ?? 1, 1));
   protected readonly dots = computed(() => Array.from({ length: this.pages() }, (_, i) => i));
 
-  /** Nombre de salles actives par bâtiment (« tous » compris), pour le menu « Bâtiment ». */
   protected readonly buildingCounts = computed(() => {
     const counts: Record<string, number> = {};
     const rooms = this.catalogue()?.items ?? [];
@@ -122,7 +117,6 @@ export class Rooms {
     return counts;
   });
 
-  /** « dans 3 bâtiments et 2 amphithéâtres » */
   protected readonly campus = computed(() => {
     const rooms = this.catalogue()?.items ?? [];
     const buildings = new Set(rooms.filter((r) => r.building !== 'AMPHI').map((r) => r.building));
@@ -178,7 +172,6 @@ export class Rooms {
     });
   }
 
-  /** Nouvelle recherche : retour à la première page (la vue est conservée). */
   protected applySearch(search: RoomSearch): void {
     this.openId.set(null);
     this.router.navigate([], {

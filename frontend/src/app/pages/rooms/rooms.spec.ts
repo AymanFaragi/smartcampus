@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
-import { Room, RoomPage } from '../../core/rooms';
+import { Room, RoomPage } from '../../core/api/rooms';
 import { room } from '../../testing';
 import { CATALOGUE_SIZE, PAGE_SIZE, Rooms, paramsFromSearch, searchFromParams } from './rooms';
 
@@ -33,7 +33,6 @@ describe('Rooms', () => {
     await harness.fixture.whenStable();
   }
 
-  /** Catalogue complet, chargé une fois pour les compteurs de l'en-tête et du menu « Bâtiment ». */
   async function catalogue(items: Room[] = []): Promise<void> {
     http.expectOne(`/api/rooms?page=0&size=${CATALOGUE_SIZE}`).flush(pageOf(items));
     await harness.fixture.whenStable();

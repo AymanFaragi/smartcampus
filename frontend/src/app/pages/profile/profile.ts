@@ -2,19 +2,17 @@ import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 
-import { Accounts, Profile as ProfileData } from '../../core/accounts';
-import { ROLE_LABELS, Session } from '../../core/session';
+import { Accounts, Profile as ProfileData } from '../../core/api/accounts';
+import { ROLE_LABELS, Session } from '../../core/auth/session';
 import { Theme, ThemePreference } from '../../core/theme';
-import { Loadable, loadable } from '../dashboard/loadable';
-import { longDate } from '../dashboard/dates';
+import { Loadable, loadable } from '../../shared/loadable';
+import { longDate } from '../../shared/dates';
 
-/** « mercredi 3 décembre · 09:40 » */
 export function dateTime(date: Date): string {
   const time = `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
   return `${longDate(date)} · ${time}`;
 }
 
-/** Mon profil : identité, session en cours, préférence de thème et déconnexion. */
 @Component({
   selector: 'app-profile',
   templateUrl: './profile.html',

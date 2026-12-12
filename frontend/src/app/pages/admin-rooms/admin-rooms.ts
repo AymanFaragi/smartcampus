@@ -12,10 +12,10 @@ import {
   RoomType,
   Rooms,
   problemLabel,
-} from '../../core/rooms';
-import { EquipmentIcon } from '../rooms/equipment-icon';
+} from '../../core/api/rooms';
+import { EquipmentIcon } from '../rooms/equipment-icon/equipment-icon';
 import { ADMIN_TYPES } from './admin-types';
-import { RoomForm } from './room-form';
+import { RoomForm } from './room-form/room-form';
 
 export const ADMIN_PAGE_SIZE = 100;
 const TOAST_MS = 3500;
@@ -24,18 +24,15 @@ type State = { kind: 'loading' } | { kind: 'ready'; rooms: Room[] } | { kind: 'e
 type Status = 'actives' | 'desactivees' | 'toutes';
 type Menu = 'building' | 'type' | null;
 
-/** Panneau ouvert : création (room = null) ou modification. */
 interface Panel {
   room: Room | null;
 }
 
-/** « BÂT. A · ÉTAGE 2 » (« RDC » au rez-de-chaussée). */
 export function adminLocation(room: Room): string {
   const building = room.building === 'AMPHI' ? 'AMPHIS' : `BÂT. ${room.building}`;
   return `${building} · ${room.floor ? 'ÉTAGE ' + room.floor : 'RDC'}`;
 }
 
-/** Catalogue complet pour l'administration : création, modification, désactivation et réactivation. */
 @Component({
   selector: 'app-admin-rooms',
   imports: [NgTemplateOutlet, RouterLink, EquipmentIcon, RoomForm],
@@ -206,7 +203,6 @@ export class AdminRooms {
     });
   }
 
-  /** Toutes les pages du catalogue, désactivées comprises. */
   private loadAll(): Observable<Room[]> {
     const search = { q: '', building: null, type: null, active: null };
     return this.api.listAll(search, 0, ADMIN_PAGE_SIZE).pipe(

@@ -1,5 +1,5 @@
-import { Room } from './core/rooms';
-import { Role } from './core/session';
+import { Room } from './core/api/rooms';
+import { Role } from './core/auth/session';
 
 function base64Url(value: object): string {
   const bytes = new TextEncoder().encode(JSON.stringify(value));
@@ -9,7 +9,6 @@ function base64Url(value: object): string {
     .replace(/=+$/, '');
 }
 
-/** Jeton de test (signature factice : le front ne la vérifie pas). */
 export function fakeToken(
   role: Role = 'ETUDIANT',
   expiresInSeconds = 3600,
@@ -23,7 +22,6 @@ export function fakeToken(
   ].join('.');
 }
 
-/** Salle de test (A-204), à compléter selon le cas. */
 export function room(overrides: Partial<Room> = {}): Room {
   return {
     id: 4,

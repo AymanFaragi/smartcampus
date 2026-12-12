@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 
-import { authGuard, guestGuard, roleGuard } from './core/guards';
+import { authGuard, guestGuard, roleGuard } from './core/auth/guards';
 import { PageInfo } from './pages/placeholder/placeholder';
 
 const placeholder = () => import('./pages/placeholder/placeholder').then((m) => m.Placeholder);

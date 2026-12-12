@@ -13,15 +13,14 @@ import {
   buildingLabel,
   capacityPercent,
   location,
-} from '../../core/rooms';
-import { EquipmentIcon } from '../rooms/equipment-icon';
-import { RoomIllustration } from '../rooms/room-illustration';
-import { RoomBooking } from './room-booking';
+} from '../../core/api/rooms';
+import { EquipmentIcon } from '../rooms/equipment-icon/equipment-icon';
+import { RoomIllustration } from '../rooms/room-illustration/room-illustration';
+import { RoomBooking } from './room-booking/room-booking';
 
 type State =
   { kind: 'loading' } | { kind: 'ready'; room: Room } | { kind: 'not-found' } | { kind: 'error' };
 
-/** Détail d'une salle ; une salle inconnue ou désactivée (hors administration) donne la page 404. */
 @Component({
   selector: 'app-room-detail',
   imports: [RouterLink, EquipmentIcon, RoomIllustration, RoomBooking],
@@ -31,7 +30,6 @@ type State =
 export class RoomDetail {
   private readonly api = inject(Rooms);
 
-  /** Paramètre de route « :id ». */
   readonly id = input.required<string>();
 
   private readonly reloads = signal(0);

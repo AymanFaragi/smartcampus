@@ -3,11 +3,11 @@ import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { Observable, map, of, switchMap } from 'rxjs';
 
-import { Account, Accounts, isLocked } from '../../core/accounts';
-import { Booking, Bookings } from '../../core/bookings';
-import { Incidents } from '../../core/incidents';
-import { Session } from '../../core/session';
-import { AdminTiles } from './admin-tiles';
+import { Account, Accounts, isLocked } from '../../core/api/accounts';
+import { Booking, Bookings } from '../../core/api/bookings';
+import { Incidents } from '../../core/api/incidents';
+import { Session } from '../../core/auth/session';
+import { AdminTiles } from './admin-tiles/admin-tiles';
 import {
   SHORT_MONTHS,
   WEEKDAYS,
@@ -22,22 +22,20 @@ import {
   relativeDay,
   timeRange,
   upcoming,
-} from './dates';
-import { Loadable, loadable } from './loadable';
-import { QuickSearch } from './quick-search';
-import { SideTiles } from './side-tiles';
-import { WeekCalendar } from './week-calendar';
+} from '../../shared/dates';
+import { Loadable, loadable } from '../../shared/loadable';
+import { QuickSearch } from './quick-search/quick-search';
+import { SideTiles } from './side-tiles/side-tiles';
+import { WeekCalendar } from './week-calendar/week-calendar';
 
 const MINUTE = 60_000;
 const TOAST_MS = 4000;
 
-/** « amina.bennani@… » → « Amina » */
 export function firstName(email: string): string {
   const first = email.split('@')[0].split(/[._-]/)[0] ?? '';
   return first ? first[0].toUpperCase() + first.slice(1).toLowerCase() : '';
 }
 
-/** Première page après la connexion : semaine, prochaine réservation, signalements, raccourcis. */
 @Component({
   selector: 'app-dashboard',
   imports: [RouterLink, AdminTiles, QuickSearch, SideTiles, WeekCalendar],
@@ -67,7 +65,6 @@ export class Dashboard {
   protected readonly myIncidents = toSignal(loadable(this.incidentsApi.mine()), {
     initialValue: { kind: 'loading' },
   });
-  /** Les blocs « À traiter » ne sont chargés que pour l'administrateur. */
   protected readonly openIncidents = toSignal(
     this.forAdmin(() => loadable(this.incidentsApi.withStatus('OUVERT'))),
     { initialValue: { kind: 'loading' } },
@@ -97,7 +94,6 @@ export class Dashboard {
       : state;
   });
 
-  /** « Lundi 1er décembre · 09:40 » */
   protected readonly today = computed(() => {
     const now = this.now();
     const label = longDate(now);
@@ -105,7 +101,6 @@ export class Dashboard {
     return `${label[0].toUpperCase()}${label.slice(1)} · ${time}`;
   });
 
-  /** Réservations encore à venir cette semaine (lundi → samedi). */
   protected readonly thisWeek = computed(() => {
     const state = this.upcoming();
     if (state.kind !== 'ready') {

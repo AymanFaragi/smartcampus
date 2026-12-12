@@ -3,14 +3,13 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
-import { Account } from '../../core/accounts';
-import { Booking } from '../../core/bookings';
-import { Incident } from '../../core/incidents';
-import { Role } from '../../core/session';
+import { Account } from '../../core/api/accounts';
+import { Booking } from '../../core/api/bookings';
+import { Incident } from '../../core/api/incidents';
+import { Role } from '../../core/auth/session';
 import { fakeToken } from '../../testing';
 import { Dashboard, firstName } from './dashboard';
 
-/** Lundi 30 novembre 2026, 09:40. */
 const NOW = new Date(2026, 10, 30, 9, 40);
 
 function booking(overrides: Partial<Booking> = {}): Booking {

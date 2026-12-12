@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
-import { Room, RoomPage } from '../../core/rooms';
+import { Room, RoomPage } from '../../core/api/rooms';
 import { room } from '../../testing';
 import { ADMIN_PAGE_SIZE, AdminRooms } from './admin-rooms';
 
