@@ -2,8 +2,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { Booking, BookingsApi, endOf, startOf } from '../../core/bookings';
-import { Session } from '../../core/session';
+import { Booking, BookingsApi, STUDENT_QUOTA, endOf, startOf } from '../../core/api/bookings';
+import { Session } from '../../core/auth/session';
 
 type Tab = 'avenir' | 'passees' | 'annulees';
 
@@ -20,8 +20,6 @@ const LONG_DATE = new Intl.DateTimeFormat('fr-FR', {
   day: 'numeric',
   month: 'long',
 });
-
-export const STUDENT_MAX_UPCOMING = 3;
 
 const REASONS = {
   USER: { label: 'PAR VOUS', tip: '' },
@@ -175,7 +173,7 @@ export class MyBookings {
     () => this.rows().filter((row) => row.tab === 'avenir' && row.canCancel).length,
   );
   protected readonly pips = computed(() =>
-    Array.from({ length: STUDENT_MAX_UPCOMING }, (_, i) => i < this.upcoming()),
+    Array.from({ length: STUDENT_QUOTA }, (_, i) => i < this.upcoming()),
   );
 
   protected readonly emptyText = computed(

@@ -1,0 +1,168 @@
+<section class="tile" aria-labelledby="next-title">
+  <div class="t-head">
+    <span class="t-label" id="next-title">Prochaine réservation</span
+    ><a class="t-link" routerLink="/mes-reservations">Toutes</a>
+  </div>
+  @switch (upcoming().kind) {
+    @case ('loading') {
+      <p class="none" aria-busy="true">…</p>
+    }
+    @case ('error') {
+      <p class="na">Réservations indisponibles pour le moment.</p>
+    }
+    @default {
+      @if (next(); as n) {
+        <div class="nx">
+          <div class="dbadge" aria-hidden="true">
+            <span class="m">{{ n.month }}</span><span class="d">{{ n.day }}</span
+            ><span class="w">{{ n.wd }}</span>
+          </div>
+          <div class="min-w-0">
+            <p class="when">{{ n.when }}</p>
+            <h3>{{ n.booking.roomName ?? n.booking.roomCode }}</h3>
+            <p class="m1">{{ n.booking.roomCode }} · {{ n.time }}</p>
+          </div>
+        </div>
+        <div class="chips">
+          <span class="chip"
+            ><svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="9" cy="8" r="3.5" />
+              <path
+                d="M2.5 20c.9-3.4 3.4-5.2 6.5-5.2s5.6 1.8 6.5 5.2M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.9c1.5.7 2.6 2.4 3 5.1"
+              /></svg
+            >{{ n.people }}</span
+          >
+          <span class="chip"
+            ><svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" /></svg
+            >{{ n.duration }}</span
+          >
+        </div>
+        <div class="acts">
+          <a class="txt-btn" [routerLink]="['/salles', n.booking.roomId]">Voir la salle</a>
+          <button class="txt-btn danger" type="button" (click)="cancel.emit(n.booking)">
+            Annuler
+          </button>
+        </div>
+      } @else {
+        <p class="none">Rien de prévu.</p>
+        <div class="acts"><a class="txt-btn" routerLink="/reserver">Réserver une salle</a></div>
+      }
+    }
+  }
+</section>
+
+@if (student()) {
+  <section class="tile" aria-labelledby="quota-title">
+    <div class="t-head"><span class="t-label" id="quota-title">Quota étudiant</span></div>
+    @if (upcoming().kind === 'error') {
+      <p class="na">Quota indisponible pour le moment.</p>
+    } @else {
+      <div class="quota">
+        <div
+          class="dial"
+          role="img"
+          [attr.aria-label]="count() + ' réservations à venir sur ' + quota + ' autorisées'"
+        >
+          <svg width="104" height="104" viewBox="0 0 104 104" aria-hidden="true">
+            @for (s of segments(); track $index) {
+              <circle
+                [class.on]="s.on"
+                cx="52"
+                cy="52"
+                r="42"
+                [attr.stroke-dasharray]="s.dash"
+                [attr.stroke-dashoffset]="s.offset"
+              />
+            }
+          </svg>
+          <span class="c"
+            >{{ count() }}<small>/{{ quota }}</small></span
+          >
+        </div>
+        <p class="q-txt">
+          <b>{{ count() }} réservation{{ count() > 1 ? 's' : '' }} à venir</b>
+          <span>{{
+            count() >= quota
+              ? 'Limite atteinte : annulez-en une pour réserver.'
+              : 'Vous pouvez encore en réserver ' + (quota - count()) + '.'
+          }}</span>
+        </p>
+      </div>
+    }
+  </section>
+}
+
+<section class="tile" aria-labelledby="inc-title">
+  <div class="t-head">
+    <span class="t-label" id="inc-title">Mes signalements</span
+    ><a class="t-link" routerLink="/signalements">Tous</a>
+  </div>
+  @if (incidents().kind === 'error') {
+    <p class="na">Signalements indisponibles pour le moment.</p>
+  } @else {
+    <div class="stats">
+      <div class="stat">
+        <span class="ico open"
+          ><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+            <circle cx="5" cy="5" r="4" fill="currentColor" /></svg
+        ></span>
+        <span class="n">{{ stats().open }}</span><span class="l">OUVERTS</span>
+      </div>
+      <div class="stat">
+        <span class="ico"
+          ><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+            <circle cx="6" cy="6" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6" />
+            <path d="M6 1.4A4.6 4.6 0 0 1 6 10.6z" fill="currentColor" /></svg
+        ></span>
+        <span class="n">{{ stats().progress }}</span><span class="l">EN COURS</span>
+      </div>
+      <div class="stat">
+        <span class="ico"
+          ><svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M5 12.5l4.5 4.5L19 7.5" /></svg
+        ></span>
+        <span class="n">{{ stats().done }}</span><span class="l">RÉSOLUS</span>
+      </div>
+    </div>
+    @if (latest(); as l) {
+      <p class="latest">
+        <span
+          ><span class="no">{{ l.number }}</span
+          >{{ l.label }}</span
+        ><span class="ago">{{ l.ago }}</span>
+      </p>
+    }
+  }
+</section>

@@ -9,7 +9,6 @@ footer .wrap {
   border-top: 1px solid var(--line);
 }
 
-/* Liens de navigation : un point cramoisi sous la page active */
 .nl {
   position: relative;
   display: inline-flex;
@@ -43,7 +42,6 @@ footer .wrap {
   background: var(--accent-text);
 }
 
-/* Initiales : une petite fente cramoisie avant le texte (reprise du logo) */
 .initials,
 .initials-tile {
   position: relative;
@@ -88,7 +86,6 @@ footer .wrap {
   margin-left: -6px;
 }
 
-/* Menus déroulants en verre */
 .dd {
   position: absolute;
   z-index: 60;

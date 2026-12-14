@@ -60,7 +60,6 @@ public class GatewaySecurityConfig {
         return decoder;
     }
 
-    /** Connexion et déconnexion : un jeton envoyé (expiré, révoqué...) est ignoré au lieu de provoquer un 401. */
     private static ServerAuthenticationConverter ignoringAuthEndpoints() {
         ServerBearerTokenAuthenticationConverter bearer = new ServerBearerTokenAuthenticationConverter();
         ServerWebExchangeMatcher authEndpoints =

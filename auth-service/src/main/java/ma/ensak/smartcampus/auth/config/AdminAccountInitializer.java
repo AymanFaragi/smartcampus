@@ -10,10 +10,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
-import ma.ensak.smartcampus.auth.user.PasswordPolicy;
-import ma.ensak.smartcampus.auth.user.Role;
-import ma.ensak.smartcampus.auth.user.User;
-import ma.ensak.smartcampus.auth.user.UserRepository;
+import ma.ensak.smartcampus.auth.service.PasswordPolicy;
+import ma.ensak.smartcampus.auth.entity.Role;
+import ma.ensak.smartcampus.auth.entity.User;
+import ma.ensak.smartcampus.auth.repository.UserRepository;
 
 @Component
 public class AdminAccountInitializer implements InitializingBean {

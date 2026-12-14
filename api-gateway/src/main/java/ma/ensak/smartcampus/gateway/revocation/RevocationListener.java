@@ -18,10 +18,6 @@ import org.springframework.stereotype.Component;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-/**
- * Reçoit les révocations publiées par auth-service. Chaque instance de la gateway a sa propre file
- * temporaire : toutes les instances reçoivent chaque révocation.
- */
 @Component
 public class RevocationListener {
 
@@ -65,7 +61,6 @@ public class RevocationListener {
             return BindingBuilder.bind(revocationQueue).to(smartcampusEventsExchange).with(TOKEN_REVOKED);
         }
 
-        /** Le type du message est déduit du paramètre du listener : la gateway ne dépend pas de common. */
         @Bean
         MessageConverter jsonMessageConverter(ObjectMapper mapper) {
             Jackson2JsonMessageConverter converter = new Jackson2JsonMessageConverter(mapper);

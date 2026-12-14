@@ -4,7 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
-import { Session } from '../../core/session';
+import { Session } from '../../core/auth/session';
 import { Brand } from '../../layout/brand/brand';
 import { Planner } from '../../layout/planner/planner';
 import { ThemeToggle } from '../../layout/theme-toggle/theme-toggle';
@@ -17,7 +17,6 @@ type ServerError =
 
 const DEFAULT_PAGE = '/tableau-de-bord';
 
-/** N'accepte qu'un chemin interne comme page de retour (pas d'URL externe). */
 export function safeReturnUrl(value: string | null): string {
   return value && value.startsWith('/') && !value.startsWith('//') && !value.startsWith('/\\')
     ? value
@@ -47,7 +46,6 @@ export class Login {
   protected readonly serverError = signal<ServerError | null>(null);
 
   constructor() {
-    // Une nouvelle saisie efface l'erreur renvoyée par le serveur (et réactive le bouton).
     this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.serverError.set(null));
   }
 
@@ -70,7 +68,6 @@ export class Login {
     });
   }
 
-  /** Erreur affichée sous l'e-mail : saisie invalide, ou domaine refusé par le serveur. */
   protected emailError(): string | null {
     const server = this.serverError();
     return this.fieldError('email') ?? (server?.kind === 'email' ? server.message : null);

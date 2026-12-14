@@ -3,8 +3,8 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
-import { Booking } from '../../core/bookings';
-import { Role } from '../../core/session';
+import { Booking } from '../../core/api/bookings';
+import { Role } from '../../core/auth/session';
 import { fakeToken } from '../../testing';
 import { MyBookings, durationLabel, toRow } from './my-bookings';
 

@@ -9,6 +9,5 @@ import { Theme } from './core/theme';
   template: '<router-outlet />',
 })
 export class App {
-  // Applique le thème enregistré dès le démarrage.
   private readonly theme = inject(Theme);
 }

@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 
-import { authGuard, guestGuard, roleGuard } from './core/guards';
+import { authGuard, guestGuard, roleGuard } from './core/auth/guards';
 import { PageInfo } from './pages/placeholder/placeholder';
 
 const placeholder = () => import('./pages/placeholder/placeholder').then((m) => m.Placeholder);
@@ -33,17 +33,21 @@ export const routes: Routes = [
     canActivate: [authGuard],
     loadComponent: () => import('./layout/shell/shell').then((m) => m.Shell),
     children: [
-      page('tableau-de-bord', 'Tableau de bord', {
-        kicker: 'Tableau de bord',
-        dim: 'Bonjour,',
-        title: 'bienvenue.',
-      }),
-      page('salles', 'Salles', {
-        kicker: 'Salles',
-        title: 'Trouver une salle',
-        lede: 'Filtrez par capacité, équipement et créneau libre.',
-      }),
-      page('salles/:id', 'Salle', { kicker: 'Salle', title: "Détail d'une salle" }),
+      {
+        path: 'tableau-de-bord',
+        title: 'Tableau de bord · SmartCampus',
+        loadComponent: () => import('./pages/dashboard/dashboard').then((m) => m.Dashboard),
+      },
+      {
+        path: 'salles',
+        title: 'Salles · SmartCampus',
+        loadComponent: () => import('./pages/rooms/rooms').then((m) => m.Rooms),
+      },
+      {
+        path: 'salles/:id',
+        title: 'Salle · SmartCampus',
+        loadComponent: () => import('./pages/room-detail/room-detail').then((m) => m.RoomDetail),
+      },
       page('reserver', 'Réserver', { kicker: 'Réservation', title: 'Réserver une salle' }),
       {
         path: 'mes-reservations',
@@ -58,16 +62,22 @@ export const routes: Routes = [
         kicker: 'Signalements',
         title: 'Mes signalements',
       }),
-      page('profil', 'Mon profil', { kicker: 'Profil', title: 'Mon profil' }),
+      {
+        path: 'profil',
+        title: 'Mon profil · SmartCampus',
+        loadComponent: () => import('./pages/profile/profile').then((m) => m.Profile),
+      },
       {
         path: 'admin',
         canActivate: [roleGuard('ADMIN')],
         children: [
           { path: '', pathMatch: 'full', redirectTo: 'salles' },
-          page('salles', 'Administration', {
-            kicker: 'Administration · Salles',
-            title: 'Gérer les salles',
-          }),
+          {
+            path: 'salles',
+            title: 'Administration · Salles · SmartCampus',
+            loadComponent: () =>
+              import('./pages/admin-rooms/admin-rooms').then((m) => m.AdminRooms),
+          },
           page('signalements', 'Administration', {
             kicker: 'Administration · Signalements',
             title: 'Traiter les signalements',

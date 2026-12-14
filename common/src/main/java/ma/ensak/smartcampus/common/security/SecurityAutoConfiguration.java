@@ -83,7 +83,6 @@ public class SecurityAutoConfiguration {
         return http.build();
     }
 
-    /** Sur un chemin public, un jeton envoyé (expiré, révoqué...) est ignoré au lieu de provoquer un 401. */
     private static BearerTokenResolver ignoringPublicPaths(String[] publicPaths) {
         DefaultBearerTokenResolver resolver = new DefaultBearerTokenResolver();
         List<RequestMatcher> matchers = Arrays.stream(publicPaths)

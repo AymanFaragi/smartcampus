@@ -13,7 +13,6 @@ import org.springframework.web.reactive.function.client.WebClient;
 import ma.ensak.smartcampus.gateway.revocation.RevocationListener.Revocation;
 import reactor.util.retry.Retry;
 
-/** Au démarrage, reprend auprès d'auth-service les révocations encore valides (la mémoire repart à vide). */
 @Component
 public class RevocationSync {
 

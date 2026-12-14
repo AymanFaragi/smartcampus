@@ -2,7 +2,6 @@
   display: block;
 }
 
-/* Planning du panneau gauche, fondu sur les bords */
 .visual-grid {
   position: absolute;
   z-index: 0;
@@ -16,7 +15,6 @@
   mask-composite: intersect;
 }
 
-/* Champ en pilule de verre, comme la navigation */
 .pillf {
   display: flex;
   align-items: center;
@@ -88,7 +86,6 @@
   background: var(--hl);
 }
 
-/* Envoi : la police d'affichage, grise jusqu'au survol, fente cramoisie au survol */
 .submit {
   position: relative;
   display: flex;

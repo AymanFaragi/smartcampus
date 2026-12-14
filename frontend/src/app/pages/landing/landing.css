@@ -3,7 +3,6 @@
   position: relative;
 }
 
-/* Pilule transparente tant que la page n'a pas défilé */
 .landing-pill {
   background-color: var(--glass);
   border: 1px solid var(--glass-border);
@@ -24,7 +23,6 @@
   background: var(--scene);
 }
 
-/* Planning du héros : déborde jusqu'au bord de l'écran, fondu sur les côtés */
 .hero-grid {
   position: absolute;
   top: 50%;
@@ -50,7 +48,6 @@
   box-shadow: var(--shadow);
 }
 
-/* « Comment ça marche » : lignes dépliables */
 .st-row:hover :is(.st-name, .st-n, .st-plus),
 .st-row:focus-visible :is(.st-name, .st-n, .st-plus) {
   color: var(--ink);

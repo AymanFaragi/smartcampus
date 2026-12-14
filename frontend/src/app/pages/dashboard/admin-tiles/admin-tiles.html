@@ -1,0 +1,103 @@
+<section class="row" aria-label="À traiter">
+  <div class="tile">
+    <div class="t-head">
+      <span class="t-label">Signalements ouverts</span
+      ><a class="t-link" routerLink="/admin/signalements">Traiter</a>
+    </div>
+    @if (incidents().kind === 'error') {
+      <p class="na">Signalements indisponibles pour le moment.</p>
+    } @else {
+      <div class="kpi">
+        <div>
+          <span class="n">{{ total() }}</span><span class="sub"
+            >dont {{ today() }} signalé{{ today() > 1 ? 's' : '' }} aujourd'hui</span
+          >
+        </div>
+        <div class="cols" role="img" [attr.aria-label]="weekAria()">
+          @for (c of week(); track $index) {
+            <span class="col tipped" tabindex="0" [attr.data-tip]="c.tip"
+              ><span class="bar" [class.zero]="!c.count" [style.height.px]="c.height"></span
+              ><span class="d">{{ c.letter }}</span></span
+            >
+          }
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="tile">
+    <div class="t-head">
+      <span class="t-label">Par priorité</span
+      ><a class="t-link" routerLink="/admin/signalements">Voir tout</a>
+    </div>
+    @if (incidents().kind === 'error') {
+      <p class="na">Signalements indisponibles pour le moment.</p>
+    } @else {
+      <ul class="prio">
+        @for (l of levels(); track l.priority) {
+          <li>
+            <span class="lv"
+              ><svg [class]="'lvl ' + l.priority" viewBox="0 0 24 24" aria-hidden="true">
+                @switch (l.priority) {
+                  @case ('HAUTE') {
+                    <path d="M6 12l6-6 6 6M6 18.5l6-6 6 6" />
+                  }
+                  @case ('NORMALE') {
+                    <path d="M5 9.5h14M5 14.5h14" />
+                  }
+                  @default {
+                    <path d="M6 9l6 6 6-6" />
+                  }
+                }</svg
+              >{{ l.label }}</span
+            >
+            <span class="track"><span class="fill" [style.width.%]="l.width"></span></span>
+            <b>{{ l.count }}</b>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+
+  <div class="tile">
+    <div class="t-head">
+      <span class="t-label">Comptes verrouillés</span
+      ><a class="t-link" routerLink="/admin/securite">Journal</a>
+    </div>
+    @switch (locked().kind) {
+      @case ('error') {
+        <p class="na">Comptes indisponibles pour le moment.</p>
+      }
+      @case ('ready') {
+        @for (a of accounts(); track a.id) {
+          <div class="lock">
+            <span class="who">
+              <span class="ico"
+                ><svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="5" y="10.5" width="14" height="10" rx="2.5" />
+                  <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" /></svg
+              ></span>
+              <span class="min-w-0"
+                ><span class="em">{{ a.email }}</span
+                ><span class="until">{{ until(a) }}</span></span
+              >
+            </span>
+            <button class="txt-btn" type="button" (click)="unlock.emit(a)">Déverrouiller</button>
+          </div>
+        } @empty {
+          <p class="none">Aucun compte verrouillé.</p>
+        }
+      }
+    }
+  </div>
+</section>
