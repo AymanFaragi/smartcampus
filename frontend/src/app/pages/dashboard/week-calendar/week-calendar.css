@@ -94,6 +94,9 @@ h2 {
 .dh {
   height: 64px;
 }
+.sp {
+  display: block;
+}
 .hours,
 .day {
   position: relative;
