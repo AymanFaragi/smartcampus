@@ -81,10 +81,12 @@ export const routes: Routes = [
             loadComponent: () =>
               import('./pages/admin-rooms/admin-rooms').then((m) => m.AdminRooms),
           },
-          page('signalements', 'Administration', {
-            kicker: 'Administration · Signalements',
-            title: 'Traiter les signalements',
-          }),
+          {
+            path: 'signalements',
+            title: 'Administration · Signalements · SmartCampus',
+            loadComponent: () =>
+              import('./pages/admin-incidents/admin-incidents').then((m) => m.AdminIncidents),
+          },
           page('comptes', 'Administration', {
             kicker: 'Administration · Comptes',
             title: 'Comptes',
