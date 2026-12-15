@@ -101,6 +101,7 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/incident_db
       DB_USER: incident_user
       DB_PASSWORD: ${SERVICES_DB_PASSWORD}
+      ROOM_SERVICE_URL: http://room-service:8080
 
   api-gateway:
     build:

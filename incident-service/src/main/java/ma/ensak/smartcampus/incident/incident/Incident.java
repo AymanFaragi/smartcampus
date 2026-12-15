@@ -115,4 +115,21 @@ public class Incident {
     public LocalDateTime getResolvedAt() {
         return resolvedAt;
     }
+
+    public void prioritize(IncidentPriority priority) {
+        this.priority = priority;
+    }
+
+    public void comment(String comment) {
+        this.adminComment = comment;
+    }
+
+    public void startHandling() {
+        this.status = IncidentStatus.EN_COURS;
+    }
+
+    public void close(IncidentStatus outcome, LocalDateTime at) {
+        this.status = outcome;
+        this.resolvedAt = at;
+    }
 }
