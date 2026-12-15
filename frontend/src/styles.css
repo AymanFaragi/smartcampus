@@ -317,8 +317,8 @@
     letter-spacing: -0.04em;
   }
 
-  /* États vides, chargement, fenêtre de confirmation et message (pages de réservation) */
-  :where(app-my-bookings) {
+  /* États vides, chargement, fenêtre de confirmation et message (réservations, signalements) */
+  :where(app-my-bookings, app-report-incident, app-my-incidents, app-admin-incidents) {
     .empty {
       display: flex;
       flex-direction: column;
@@ -536,7 +536,9 @@
       transform: translateY(12px) scale(0.98);
     }
   }
-  [data-theme='clair'] app-my-bookings .scrim {
+  [data-theme='clair']
+    :is(app-my-bookings, app-report-incident, app-my-incidents, app-admin-incidents)
+    .scrim {
     background: rgba(39, 39, 39, 0.28);
   }
 
@@ -547,7 +549,7 @@
     .page-title {
       font-size: 44px;
     }
-    :where(app-my-bookings) .dlg {
+    :where(app-my-bookings, app-report-incident, app-my-incidents, app-admin-incidents) .dlg {
       padding: 24px 20px;
     }
   }

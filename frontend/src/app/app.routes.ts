@@ -54,10 +54,12 @@ export const routes: Routes = [
         title: 'Mes réservations · SmartCampus',
         loadComponent: () => import('./pages/my-bookings/my-bookings').then((m) => m.MyBookings),
       },
-      page('signalements/nouveau', 'Signaler un problème', {
-        kicker: 'Signalement',
-        title: 'Signaler un problème',
-      }),
+      {
+        path: 'signalements/nouveau',
+        title: 'Signaler un problème · SmartCampus',
+        loadComponent: () =>
+          import('./pages/report-incident/report-incident').then((m) => m.ReportIncident),
+      },
       page('signalements', 'Mes signalements', {
         kicker: 'Signalements',
         title: 'Mes signalements',
