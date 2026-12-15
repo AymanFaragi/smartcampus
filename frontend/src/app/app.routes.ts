@@ -60,10 +60,11 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/report-incident/report-incident').then((m) => m.ReportIncident),
       },
-      page('signalements', 'Mes signalements', {
-        kicker: 'Signalements',
-        title: 'Mes signalements',
-      }),
+      {
+        path: 'signalements',
+        title: 'Mes signalements · SmartCampus',
+        loadComponent: () => import('./pages/my-incidents/my-incidents').then((m) => m.MyIncidents),
+      },
       {
         path: 'profil',
         title: 'Mon profil · SmartCampus',

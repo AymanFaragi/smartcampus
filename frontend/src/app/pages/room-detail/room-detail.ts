@@ -1,8 +1,10 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, input, signal } from '@angular/core';
-import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { catchError, map, of, startWith, switchMap } from 'rxjs';
+import { catchError, distinctUntilChanged, map, of, startWith, switchMap } from 'rxjs';
+
+import { CATEGORY_LABELS, Incident, Incidents, STATUS_LABELS } from '../../core/api/incidents';
 
 import {
   EQUIPMENT,
@@ -14,6 +16,8 @@ import {
   capacityPercent,
   location,
 } from '../../core/api/rooms';
+import { SHORT_MONTHS } from '../../shared/dates';
+import { Loadable, loadable, valueOf } from '../../shared/loadable';
 import { EquipmentIcon } from '../rooms/equipment-icon/equipment-icon';
 import { RoomIllustration } from '../rooms/room-illustration/room-illustration';
 import { RoomBooking } from './room-booking/room-booking';
@@ -29,6 +33,7 @@ type State =
 })
 export class RoomDetail {
   private readonly api = inject(Rooms);
+  private readonly incidentsApi = inject(Incidents);
 
   readonly id = input.required<string>();
 
@@ -36,6 +41,8 @@ export class RoomDetail {
   protected readonly state = signal<State>({ kind: 'loading' });
 
   protected readonly types = ROOM_TYPES;
+  protected readonly categories = CATEGORY_LABELS;
+  protected readonly statuses = STATUS_LABELS;
   protected readonly location = location;
   protected readonly buildingLabel = buildingLabel;
 
@@ -55,6 +62,23 @@ export class RoomDetail {
       delay: 100 + i * 50,
     })),
   );
+
+  /** Signalements en cours de la salle, demandés seulement s'il y en a. */
+  protected readonly incidents = toSignal(
+    toObservable(this.state).pipe(
+      map((state) =>
+        state.kind === 'ready' && state.room.openIncidents > 0 ? state.room.id : null,
+      ),
+      distinctUntilChanged(),
+      switchMap((id) =>
+        id === null
+          ? of<Loadable<Incident[]>>({ kind: 'ready', value: [] })
+          : loadable(this.incidentsApi.forRoom(id)),
+      ),
+    ),
+    { initialValue: { kind: 'loading' } as Loadable<Incident[]> },
+  );
+  protected readonly incidentList = computed(() => valueOf(this.incidents(), []));
 
   constructor() {
     toObservable(computed(() => ({ id: this.id(), reload: this.reloads() })))
@@ -83,6 +107,11 @@ export class RoomDetail {
 
   protected floor(room: Room): string {
     return room.floor === 0 ? 'Rez-de-chaussée' : `Étage ${room.floor}`;
+  }
+
+  protected reportedOn(incident: Incident): string {
+    const date = new Date(incident.createdAt);
+    return `${date.getDate()} ${SHORT_MONTHS[date.getMonth()]}`;
   }
 
   protected retry(): void {

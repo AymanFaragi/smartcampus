@@ -1,0 +1,91 @@
+<header class="mb-10 flex flex-wrap items-end justify-between gap-x-12 gap-y-4 max-lg:mb-6">
+  <div>
+    <p class="kicker mb-4">Signalements</p>
+    <h1 class="page-title">Vos signalements.</h1>
+  </div>
+  <a class="cta" routerLink="/signalements/nouveau">Signaler un problème</a>
+</header>
+
+<div class="tools">
+  <div class="seg" role="tablist" aria-label="Filtrer les signalements">
+    @for (t of tabs; track t.key) {
+      <button
+        type="button"
+        role="tab"
+        [class.on]="tab() === t.key"
+        [attr.aria-selected]="tab() === t.key"
+        (click)="tab.set(t.key)"
+      >
+        <span>{{ t.label }}</span>
+        <span class="n" [attr.aria-label]="counts()[t.key] + ' signalement(s)'">{{
+          counts()[t.key]
+        }}</span>
+      </button>
+    }
+  </div>
+</div>
+
+@switch (state().kind) {
+  @case ('loading') {
+    <div class="border-t border-line" aria-busy="true" aria-label="Chargement des signalements">
+      @for (k of [1, 2, 3]; track k) {
+        <div class="sk-row">
+          <span class="ski h-10 w-[72px]"></span>
+          <span class="ski h-3.5 w-[100px]"></span>
+          <span class="ski h-[22px] w-40"></span>
+          <span class="ski h-3.5 w-[70%]"></span>
+          <span class="ski h-3 w-[90px]"></span>
+        </div>
+      }
+    </div>
+  }
+  @case ('error') {
+    <div class="empty" role="alert">
+      <p>Impossible de charger vos signalements.</p>
+      <button class="ghost" type="button" (click)="retry()">Réessayer</button>
+    </div>
+  }
+  @default {
+    @if (visible().length) {
+      <div class="rows-h" aria-hidden="true">
+        <span>N°</span><span>SALLE</span><span>PROBLÈME</span><span>SIGNALÉ</span
+        ><span>STATUT</span>
+      </div>
+      <div class="rows">
+        @for (i of visible(); track i.id; let n = $index) {
+          <article
+            class="row"
+            [class.closed]="tab() === 'clos'"
+            [style.animation-delay.ms]="n * 50"
+          >
+            <span class="r-no">{{ number(i) }}</span>
+            <a class="r-rm" [routerLink]="['/salles', i.roomId]">{{ i.roomCode }}</a>
+            <span class="r-pb"
+              ><b>{{ categories[i.category] }}</b
+              ><span class="ds">{{ i.description }}</span>
+              @if (i.adminComment) {
+                <span class="reply"
+                  ><span class="lb">RÉPONSE DE L'ADMINISTRATION</span>{{ i.adminComment }}</span
+                >
+              }
+            </span>
+            <span class="r-dt"
+              ><b>{{ dayMonth(i.createdAt) }}</b>
+              @if (i.resolvedAt) {
+                <span>CLOS LE {{ dayMonth(i.resolvedAt) }}</span>
+              }
+            </span>
+            <span class="st" [class]="'st ' + i.status">{{ statuses[i.status] }}</span>
+          </article>
+        }
+      </div>
+    } @else {
+      <div class="empty">
+        <p>{{ emptyText() }}</p>
+        @if (tab() === 'actifs') {
+          <a class="cta" routerLink="/signalements/nouveau">Signaler un problème</a>
+        }
+      </div>
+    }
+  }
+}

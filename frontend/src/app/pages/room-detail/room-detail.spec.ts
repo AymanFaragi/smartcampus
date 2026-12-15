@@ -37,6 +37,19 @@ describe('RoomDetail', () => {
     await open('/salles/4');
     http.expectOne('/api/rooms/4').flush(room({ openIncidents: 1 }));
     await harness.fixture.whenStable();
+    http.expectOne('/api/incidents/rooms/4').flush([
+      {
+        id: 3,
+        roomId: 4,
+        roomCode: 'A-204',
+        category: 'EQUIPEMENT',
+        description: 'Le projecteur ne s’allume plus',
+        priority: 'NORMALE',
+        status: 'EN_COURS',
+        createdAt: '2026-12-07T09:00:00',
+      },
+    ]);
+    await harness.fixture.whenStable();
 
     expect(element().querySelector('h1')?.textContent).toContain('Labo informatique');
     expect(text()).toContain('SALLES/A-204');
@@ -45,10 +58,25 @@ describe('RoomDetail', () => {
     expect(text()).toContain('BÂT. A · ÉT. 2');
     expect(text()).toContain('2/4 DISPONIBLES');
     expect(element().querySelectorAll('.eqc.no').length).toBe(2);
-    expect(text()).toContain('1 signalement pour cette salle.');
+    expect(text()).toContain('Équipement');
+    expect(text()).toContain('Le projecteur ne s’allume plus');
+    expect(text()).toContain('EN COURS');
+    expect(text()).toContain('7 DÉC');
     const links = Array.from(element().querySelectorAll('a')).map((a) => a.getAttribute('href'));
     expect(links.some((href) => href?.startsWith('/reserver?salle=4&date='))).toBe(true);
     expect(links).toContain('/signalements/nouveau?salle=4');
+  });
+
+  it('signalements indisponibles : affiche seulement leur nombre', async () => {
+    await open('/salles/4');
+    http.expectOne('/api/rooms/4').flush(room({ openIncidents: 2 }));
+    await harness.fixture.whenStable();
+    http
+      .expectOne('/api/incidents/rooms/4')
+      .flush(null, { status: 503, statusText: 'Service Unavailable' });
+    await harness.fixture.whenStable();
+
+    expect(text()).toContain('2 signalements pour cette salle.');
   });
 
   it('salle désactivée : bandeau et réservation impossible', async () => {

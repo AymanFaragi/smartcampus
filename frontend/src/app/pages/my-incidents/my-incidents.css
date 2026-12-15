@@ -1,0 +1,243 @@
+:host {
+  display: block;
+}
+.cta {
+  font-size: 26px;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 32px;
+  margin-bottom: 24px;
+}
+.seg {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--inset);
+  border: 1px solid var(--tile-border);
+}
+.seg button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--dim);
+  font: 500 12px var(--font-mono);
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    background-color 0.2s;
+}
+.seg button:hover,
+.seg button:focus-visible {
+  color: var(--ink);
+}
+.seg .n {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--inset);
+  font: 500 10px/1 var(--font-mono);
+  letter-spacing: 0;
+  color: var(--dim);
+}
+.seg button.on {
+  background: var(--tile);
+  color: var(--ink);
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.2),
+    inset 0 0 0 1px var(--tile-border);
+}
+.seg button.on .n {
+  background: var(--accent);
+  color: #fff;
+}
+
+.rows-h,
+.row {
+  display: grid;
+  grid-template-columns: 80px 110px minmax(0, 1fr) 120px 110px;
+  column-gap: 16px;
+}
+.rows-h {
+  padding: 0 0 10px 8px;
+  font: 500 10px var(--font-mono);
+  letter-spacing: 0.12em;
+  color: var(--dim);
+}
+.rows {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--line);
+}
+.row {
+  align-items: start;
+  padding: 20px 0 20px 8px;
+  border-bottom: 1px solid var(--line);
+  animation: rowIn 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes rowIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.r-no {
+  font: 500 13px var(--font-mono);
+  letter-spacing: 0.04em;
+  color: var(--dim);
+  padding-top: 4px;
+}
+.r-rm {
+  font: 300 24px/1 var(--font-display);
+  font-stretch: 110%;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.r-rm:hover,
+.r-rm:focus-visible {
+  color: var(--accent-text);
+}
+.r-pb {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.r-pb b {
+  font: 500 15px var(--font-sans);
+}
+.ds {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.reply {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--inset);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.reply .lb {
+  font: 500 10px var(--font-mono);
+  letter-spacing: 0.12em;
+  color: var(--dim);
+}
+.r-dt {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font: 500 10px var(--font-mono);
+  letter-spacing: 0.1em;
+  color: var(--dim);
+}
+.r-dt b {
+  font: 500 13px var(--font-mono);
+  color: var(--ink);
+}
+.st {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 3px;
+  font: 500 10px var(--font-mono);
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+  color: var(--hl-text);
+}
+.st::before {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--hl);
+}
+.st.EN_COURS {
+  color: var(--ink);
+}
+.st.EN_COURS::before {
+  background: var(--ink);
+}
+.st.RESOLU,
+.st.REJETE {
+  color: var(--dim);
+}
+.st.RESOLU::before {
+  background: none;
+  border: 1.5px solid var(--dim);
+  width: 5px;
+  height: 5px;
+}
+.st.REJETE::before {
+  width: 8px;
+  height: 1.5px;
+  border-radius: 1px;
+  background: var(--dim);
+}
+.row.closed .r-rm {
+  color: var(--muted);
+}
+
+@media (max-width: 899px) {
+  .seg {
+    display: flex;
+    width: 100%;
+  }
+  .seg button {
+    flex: 1;
+    justify-content: center;
+  }
+  .rows-h {
+    display: none;
+  }
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'rm st' 'pb pb' 'no dt';
+    row-gap: 8px;
+    padding: 16px 4px;
+  }
+  .r-no {
+    grid-area: no;
+  }
+  .r-rm {
+    grid-area: rm;
+  }
+  .r-pb {
+    grid-area: pb;
+  }
+  .r-dt {
+    grid-area: dt;
+    justify-self: end;
+    align-items: flex-end;
+  }
+  .st {
+    grid-area: st;
+  }
+  .sk-row {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+  .sk-row > :nth-child(n + 3) {
+    display: none;
+  }
+}
