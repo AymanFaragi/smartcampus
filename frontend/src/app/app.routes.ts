@@ -54,14 +54,17 @@ export const routes: Routes = [
         title: 'Mes réservations · SmartCampus',
         loadComponent: () => import('./pages/my-bookings/my-bookings').then((m) => m.MyBookings),
       },
-      page('signalements/nouveau', 'Signaler un problème', {
-        kicker: 'Signalement',
-        title: 'Signaler un problème',
-      }),
-      page('signalements', 'Mes signalements', {
-        kicker: 'Signalements',
-        title: 'Mes signalements',
-      }),
+      {
+        path: 'signalements/nouveau',
+        title: 'Signaler un problème · SmartCampus',
+        loadComponent: () =>
+          import('./pages/report-incident/report-incident').then((m) => m.ReportIncident),
+      },
+      {
+        path: 'signalements',
+        title: 'Mes signalements · SmartCampus',
+        loadComponent: () => import('./pages/my-incidents/my-incidents').then((m) => m.MyIncidents),
+      },
       {
         path: 'profil',
         title: 'Mon profil · SmartCampus',
@@ -78,10 +81,12 @@ export const routes: Routes = [
             loadComponent: () =>
               import('./pages/admin-rooms/admin-rooms').then((m) => m.AdminRooms),
           },
-          page('signalements', 'Administration', {
-            kicker: 'Administration · Signalements',
-            title: 'Traiter les signalements',
-          }),
+          {
+            path: 'signalements',
+            title: 'Administration · Signalements · SmartCampus',
+            loadComponent: () =>
+              import('./pages/admin-incidents/admin-incidents').then((m) => m.AdminIncidents),
+          },
           page('comptes', 'Administration', {
             kicker: 'Administration · Comptes',
             title: 'Comptes',

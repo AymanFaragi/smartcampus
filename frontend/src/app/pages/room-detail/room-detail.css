@@ -335,6 +335,26 @@
   border-radius: 50%;
   background: currentColor;
 }
+.badge.wip {
+  color: var(--muted);
+}
+.rt {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+.when {
+  font: 500 10px var(--font-mono);
+  letter-spacing: 0.1em;
+  color: var(--dim);
+}
+.pb .ds {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
 .pb-none {
   display: flex;
   align-items: center;

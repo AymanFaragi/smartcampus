@@ -192,7 +192,37 @@
                   : 'RIEN À SIGNALER'
               }}</span>
             </div>
-            @if (room.openIncidents > 0) {
+            @if (room.openIncidents > 0 && incidentList().length) {
+              <div class="pbs">
+                @for (incident of incidentList(); track incident.id; let i = $index) {
+                  <div class="pb open" [style.animation-delay.ms]="i * 50">
+                    <span class="ic" aria-hidden="true"
+                      ><svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                      >
+                        <path d="M12 7.5v6M12 17v.01" />
+                        <circle cx="12" cy="12" r="9.5" /></svg
+                    ></span>
+                    <span class="min-w-0"
+                      ><span class="tt">{{ categories[incident.category] }}</span
+                      ><span class="ds">{{ incident.description }}</span></span
+                    >
+                    <span class="rt"
+                      ><span class="badge" [class.wip]="incident.status === 'EN_COURS'">{{
+                        statuses[incident.status]
+                      }}</span
+                      ><span class="when">{{ reportedOn(incident) }}</span></span
+                    >
+                  </div>
+                }
+              </div>
+            } @else if (room.openIncidents > 0) {
               <div class="pbs">
                 <div class="pb open">
                   <span class="ic" aria-hidden="true"
