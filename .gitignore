@@ -3,3 +3,13 @@ target/
 *.iml
 .vscode/
 .env
+
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+tfplan*
+*.tfplan
+*.tfvars
+*.tfvars.json
+crash.log
