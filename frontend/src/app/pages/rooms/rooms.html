@@ -1,0 +1,156 @@
+<div class="head">
+  <div>
+    <p class="kicker mb-4">Salles</p>
+    <h1 class="page-title"><span class="text-dim">Trouvez la</span> bonne salle.</h1>
+    @if (catalogue(); as catalogue) {
+      <p class="lede">
+        <b>{{ catalogue.total }} salles actives</b> sur le campus, dans {{ campus().buildings }} et
+        {{ campus().amphis }}.
+      </p>
+    }
+  </div>
+  <div class="seg" role="group" aria-label="Affichage">
+    <button
+      type="button"
+      [class.on]="view() === 'grille'"
+      [attr.aria-pressed]="view() === 'grille'"
+      (click)="setView('grille')"
+    >
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        aria-hidden="true"
+      >
+        <rect x="3.5" y="3.5" width="7" height="7" rx="2" />
+        <rect x="13.5" y="3.5" width="7" height="7" rx="2" />
+        <rect x="3.5" y="13.5" width="7" height="7" rx="2" />
+        <rect x="13.5" y="13.5" width="7" height="7" rx="2" />
+      </svg>
+      Grille
+    </button>
+    <button
+      type="button"
+      [class.on]="view() === 'liste'"
+      [attr.aria-pressed]="view() === 'liste'"
+      (click)="setView('liste')"
+    >
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="M4 6h16M4 12h16M4 18h16" />
+      </svg>
+      Liste
+    </button>
+  </div>
+</div>
+
+<app-room-filters
+  [value]="search()"
+  [counts]="buildingCounts()"
+  [resultCount]="state().kind === 'loading' ? null : (result()?.total ?? 0)"
+  (search)="applySearch($event)"
+/>
+
+@switch (state().kind) {
+  @case ('loading') {
+    <div class="grid" aria-busy="true" aria-label="Chargement des salles">
+      @for (k of skeletons; track k) {
+        <div class="sk">
+          <span class="flex items-center gap-3">
+            <i class="size-12 rounded-[14px]"></i>
+            <span class="flex flex-1 flex-col gap-2"
+              ><i class="h-3 w-2/5"></i><i class="h-2.5 w-3/5"></i
+            ></span>
+          </span>
+          <i class="h-6 w-[70%]"></i>
+          <i class="h-1.5 w-full"></i>
+          <span class="flex gap-2">
+            <i class="size-9 rounded-xl"></i><i class="size-9 rounded-xl"></i
+            ><i class="size-9 rounded-xl"></i>
+          </span>
+        </div>
+      }
+    </div>
+  }
+  @case ('error') {
+    <div class="empty">
+      <p>Impossible de charger les salles pour le moment.</p>
+      <button class="book" type="button" (click)="retry()">Réessayer</button>
+    </div>
+  }
+  @case ('ready') {
+    @if (result()!.items.length === 0) {
+      <div class="empty">
+        <span class="ico" aria-hidden="true">
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          >
+            <circle cx="11" cy="11" r="6.5" />
+            <path d="M16 16l4.5 4.5M8.5 11h5" />
+          </svg>
+        </span>
+        <p>Aucune salle ne correspond à ces critères.</p>
+        <button class="book" type="button" (click)="clearSearch()">Effacer les filtres</button>
+      </div>
+    } @else if (view() === 'grille') {
+      <div class="grid">
+        @for (room of result()!.items; track room.id) {
+          <app-room-card [room]="room" />
+        }
+      </div>
+    } @else {
+      <div class="rows-h" aria-hidden="true">
+        <span></span><span>SALLE</span><span>ÉQUIP.</span><span>PLACES</span>
+      </div>
+      <div class="rows">
+        @for (room of result()!.items; track room.id; let i = $index) {
+          <app-room-row
+            [room]="room"
+            [index]="index(i)"
+            [open]="openId() === room.id"
+            (openChange)="setOpen(room.id, $event)"
+            [style.animation-delay.ms]="i * 40"
+          />
+        }
+      </div>
+    }
+
+    @if (pages() > 1) {
+      <nav class="pager" aria-label="Pagination">
+        <button type="button" [disabled]="pageIndex() === 0" (click)="goTo(pageIndex() - 1)">
+          Précédent
+        </button>
+        <span class="dots" aria-hidden="true">
+          @for (dot of dots(); track dot) {
+            <i [class.on]="dot === pageIndex()"></i>
+          }
+        </span>
+        <span class="pg">PAGE {{ pageIndex() + 1 }} / {{ pages() }}</span>
+        <button
+          type="button"
+          [disabled]="pageIndex() + 1 >= pages()"
+          (click)="goTo(pageIndex() + 1)"
+        >
+          Suivant
+        </button>
+      </nav>
+    }
+  }
+}

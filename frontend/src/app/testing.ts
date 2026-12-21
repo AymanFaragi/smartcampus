@@ -1,4 +1,5 @@
-import { Role } from './core/session';
+import { Room } from './core/api/rooms';
+import { Role } from './core/auth/session';
 
 function base64Url(value: object): string {
   const bytes = new TextEncoder().encode(JSON.stringify(value));
@@ -8,7 +9,6 @@ function base64Url(value: object): string {
     .replace(/=+$/, '');
 }
 
-/** Jeton de test (signature factice : le front ne la vérifie pas). */
 export function fakeToken(
   role: Role = 'ETUDIANT',
   expiresInSeconds = 3600,
@@ -20,4 +20,20 @@ export function fakeToken(
     base64Url({ sub: '7', email, role, exp, jti: 'x' }),
     'signature',
   ].join('.');
+}
+
+export function room(overrides: Partial<Room> = {}): Room {
+  return {
+    id: 4,
+    code: 'A-204',
+    name: 'Labo informatique',
+    building: 'A',
+    floor: 2,
+    capacity: 30,
+    type: 'LABO',
+    equipment: ['PROJECTEUR', 'ORDINATEURS'],
+    active: true,
+    openIncidents: 0,
+    ...overrides,
+  };
 }

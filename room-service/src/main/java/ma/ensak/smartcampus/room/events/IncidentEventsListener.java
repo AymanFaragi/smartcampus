@@ -15,6 +15,8 @@ import ma.ensak.smartcampus.common.events.EventEnvelope;
 import ma.ensak.smartcampus.common.events.EventQueues;
 import ma.ensak.smartcampus.common.events.Events;
 import ma.ensak.smartcampus.common.events.ProcessedEventStore;
+import ma.ensak.smartcampus.room.entity.Room;
+import ma.ensak.smartcampus.room.repository.RoomRepository;
 
 @Component
 public class IncidentEventsListener {
@@ -24,9 +26,11 @@ public class IncidentEventsListener {
     private static final Logger log = LoggerFactory.getLogger(IncidentEventsListener.class);
 
     private final ProcessedEventStore processedEvents;
+    private final RoomRepository rooms;
 
-    public IncidentEventsListener(ProcessedEventStore processedEvents) {
+    public IncidentEventsListener(ProcessedEventStore processedEvents, RoomRepository rooms) {
         this.processedEvents = processedEvents;
+        this.rooms = rooms;
     }
 
     @RabbitListener(queues = QUEUE)
@@ -40,8 +44,27 @@ public class IncidentEventsListener {
             log.info("Événement déjà traité, ignoré : {}", event.eventId());
             return false;
         }
-        log.info("Événement reçu : {} salle {}", event.type(), event.data().get("roomId"));
+        Object roomId = event.data().get("roomId");
+        if (!(roomId instanceof Number id)) {
+            log.warn("Événement sans salle, ignoré : {}", event.eventId());
+            return true;
+        }
+        rooms.findById(id.longValue()).ifPresentOrElse(
+                room -> count(event.type(), room),
+                () -> log.warn("Salle {} inconnue, événement {} ignoré", roomId, event.eventId()));
         return true;
+    }
+
+    private void count(String type, Room room) {
+        switch (type) {
+            case Events.INCIDENT_OPENED -> room.incidentOpened();
+            case Events.INCIDENT_CLOSED -> room.incidentClosed();
+            default -> {
+                log.info("Événement {} sans effet sur la salle {}", type, room.getCode());
+                return;
+            }
+        }
+        rooms.save(room);
     }
 
     @Configuration(proxyBeanMethods = false)

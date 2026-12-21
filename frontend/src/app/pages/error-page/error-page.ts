@@ -9,7 +9,6 @@ const ROWS = [
   [3, 3, 2],
 ];
 
-/** Pages 404 et 403 : un grand code et une grille de créneaux dont l'un est vide (404) ou verrouillé (403). */
 @Component({
   selector: 'app-error-page',
   imports: [RouterLink],

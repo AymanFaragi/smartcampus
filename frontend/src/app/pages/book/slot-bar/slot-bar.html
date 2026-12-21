@@ -1,0 +1,255 @@
+<form class="bar" aria-label="Créneau recherché" (submit)="submit($event)">
+  <div class="fx w-date">
+    <button
+      class="fb"
+      type="button"
+      [class.open]="menu() === 'date'"
+      [class.bad]="badDay()"
+      aria-haspopup="dialog"
+      [attr.aria-expanded]="menu() === 'date'"
+      (click)="toggle('date')"
+    >
+      <span class="lb">Date</span
+      ><span class="vl"
+        ><span class="v">{{ dayLabel() }}</span
+        ><ng-container *ngTemplateOutlet="chevron"
+      /></span>
+    </button>
+    @if (menu() === 'date') {
+      <div class="qm cal" role="dialog" aria-label="Choisir une date">
+        <div class="qm-h">
+          <b>{{ monthLabel() }}</b><span>30 JOURS</span>
+        </div>
+        <div class="cal-g">
+          @for (w of weekdays; track $index) {
+            <span class="cal-w" aria-hidden="true">{{ w }}</span>
+          }
+          @for (c of calendar(); track c.aria) {
+            <button
+              class="cd"
+              type="button"
+              [class.off]="c.off"
+              [class.sun]="c.sunday"
+              [class.today]="c.today"
+              [class.sel]="c.selected"
+              [disabled]="c.off"
+              [attr.aria-label]="c.aria"
+              [attr.aria-pressed]="c.selected"
+              (click)="pickDay(c.date)"
+            >
+              {{ c.n }}
+            </button>
+          }
+        </div>
+        <div class="qm-f">
+          <span><i></i>AUJOURD'HUI</span><span>DIMANCHES FERMÉS</span><span>{{ lastLabel() }}</span>
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="fx">
+    <button
+      class="fb"
+      type="button"
+      [class.open]="menu() === 'from'"
+      [class.bad]="badDay()"
+      aria-haspopup="listbox"
+      [attr.aria-expanded]="menu() === 'from'"
+      (click)="toggle('from')"
+    >
+      <span class="lb">De</span
+      ><span class="vl"
+        ><span class="v">{{ slotTime(start()) }}</span
+        ><ng-container *ngTemplateOutlet="chevron"
+      /></span>
+    </button>
+    @if (menu() === 'from') {
+      <div class="qm hrs" role="listbox" aria-label="Heure de début">
+        <div class="qm-h"><b>DÉBUT</b><span>08:00 → 19:30</span></div>
+        <div class="hr-g">
+          @for (h of starts(); track h.slot) {
+            <button
+              class="hc"
+              type="button"
+              role="option"
+              [class.half]="h.half"
+              [class.off]="h.off"
+              [class.sel]="h.slot === start()"
+              [attr.aria-selected]="h.slot === start()"
+              [disabled]="h.off"
+              (click)="pickStart(h.slot)"
+            >
+              {{ h.label }}
+            </button>
+          }
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="fx c2">
+    <button
+      class="fb"
+      type="button"
+      [class.open]="menu() === 'to'"
+      [class.bad]="badDuration()"
+      aria-haspopup="listbox"
+      [attr.aria-expanded]="menu() === 'to'"
+      (click)="toggle('to')"
+    >
+      <span class="lb">À</span
+      ><span class="vl"
+        ><span class="v">{{ slotTime(end()) }}</span
+        ><ng-container *ngTemplateOutlet="chevron"
+      /></span>
+    </button>
+    @if (menu() === 'to') {
+      <div class="qm ends" role="listbox" aria-label="Heure de fin">
+        <div class="qm-h"><b>FIN</b><span>30 MIN À 4 H</span></div>
+        @for (o of ends(); track o.slot) {
+          <button
+            class="eo"
+            type="button"
+            role="option"
+            [class.sel]="o.slot === end()"
+            [attr.aria-selected]="o.slot === end()"
+            (click)="pickEnd(o.slot)"
+          >
+            <span class="t">{{ o.label }}</span><span class="db" aria-hidden="true"
+              ><i [style.width.%]="o.percent"></i></span
+            ><span class="d">{{ o.duration }}</span
+            ><ng-container *ngTemplateOutlet="check" />
+          </button>
+        }
+      </div>
+    }
+  </div>
+
+  <div class="fx w-ppl">
+    <div class="stepper" role="group" aria-label="Nombre de personnes">
+      <span class="lb">Personnes</span>
+      <span class="ctl"
+        ><button
+          type="button"
+          aria-label="Une personne de moins"
+          [disabled]="people() <= 1"
+          (click)="changePeople(-1)"
+        >
+          −</button
+        ><b aria-live="polite">{{ people() }}</b
+        ><button
+          type="button"
+          aria-label="Une personne de plus"
+          [disabled]="people() >= maxPeople"
+          (click)="changePeople(1)"
+        >
+          +
+        </button></span
+      >
+    </div>
+  </div>
+
+  <div class="fx">
+    <button
+      class="fb"
+      type="button"
+      [class.open]="menu() === 'type'"
+      aria-haspopup="listbox"
+      [attr.aria-expanded]="menu() === 'type'"
+      (click)="toggle('type')"
+    >
+      <span class="lb">Type</span
+      ><span class="vl"
+        ><span class="v">{{ typeLabel() }}</span
+        ><ng-container *ngTemplateOutlet="chevron"
+      /></span>
+    </button>
+    @if (menu() === 'type') {
+      <div class="qm list" role="listbox" aria-label="Type de salle">
+        @for (o of typeOptions(); track o.label) {
+          <button
+            class="opt"
+            type="button"
+            role="option"
+            [class.sel]="o.value === type()"
+            [attr.aria-selected]="o.value === type()"
+            (click)="pickType(o.value)"
+          >
+            <span>{{ o.label }}</span><span class="cnt">{{ o.count }}</span
+            ><ng-container *ngTemplateOutlet="check" />
+          </button>
+        }
+      </div>
+    }
+  </div>
+
+  <div class="fx c2">
+    <button
+      class="fb"
+      type="button"
+      [class.open]="menu() === 'building'"
+      aria-haspopup="listbox"
+      [attr.aria-expanded]="menu() === 'building'"
+      (click)="toggle('building')"
+    >
+      <span class="lb">Bâtiment</span
+      ><span class="vl"
+        ><span class="v">{{ buildingLabel() }}</span
+        ><ng-container *ngTemplateOutlet="chevron"
+      /></span>
+    </button>
+    @if (menu() === 'building') {
+      <div class="qm list r" role="listbox" aria-label="Bâtiment">
+        @for (o of buildingOptions(); track o.label) {
+          <button
+            class="opt"
+            type="button"
+            role="option"
+            [class.sel]="o.value === building()"
+            [attr.aria-selected]="o.value === building()"
+            (click)="pickBuilding(o.value)"
+          >
+            <span>{{ o.label }}</span><span class="cnt">{{ o.count }}</span
+            ><ng-container *ngTemplateOutlet="check" />
+          </button>
+        }
+      </div>
+    }
+  </div>
+
+  <button class="go" type="submit">Voir les salles libres</button>
+</form>
+
+<ng-template #chevron>
+  <svg
+    width="12"
+    height="12"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2.4"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M6 9l6 6 6-6" />
+  </svg>
+</ng-template>
+
+<ng-template #check>
+  <svg
+    class="ck"
+    width="16"
+    height="16"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2.6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M5 12.5l4.5 4.5L19 7.5" />
+  </svg>
+</ng-template>

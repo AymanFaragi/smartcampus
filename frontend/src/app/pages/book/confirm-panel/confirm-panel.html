@@ -1,0 +1,233 @@
+<aside class="panel" aria-labelledby="p-title" aria-live="polite">
+  @let r = room();
+  @if (!r) {
+    <div class="p-empty">
+      <span class="p-lb">CONFIRMATION</span>
+      <div class="g" aria-hidden="true">
+        <i></i><i class="q"></i><i class="q"></i><i></i><i></i><i></i>
+      </div>
+      @if (missing()) {
+        <p id="p-title">{{ missing() }} n'est pas libre sur ce créneau.</p>
+        <span>Choisissez une autre salle dans la liste.</span>
+      } @else {
+        <p id="p-title">Choisissez une salle dans la liste.</p>
+        <span>Le créneau et le nombre de personnes sont déjà remplis.</span>
+      }
+    </div>
+  } @else {
+    @switch (result()) {
+      @case ('ok') {
+        <div class="res">
+          <span class="res-ic ok" aria-hidden="true"
+            ><svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M5 12.5l4.5 4.5L19 7.5" /></svg
+          ></span>
+          <h2 id="p-title">Réservation confirmée</h2>
+          <p>Elle apparaît dans vos réservations et sur votre tableau de bord.</p>
+        </div>
+        <div class="p-id">
+          <span class="code">{{ r.code }}</span><span class="nm"
+            >{{ r.name }} · {{ booked()?.attendees }} personnes</span
+          >
+        </div>
+        <div class="facts">
+          <div>
+            <span class="lb">DATE</span><span class="v">{{ dayLabel() }}</span>
+          </div>
+          <div>
+            <span class="lb">CRÉNEAU</span><span class="v">{{ timeLabel() }}</span>
+          </div>
+          <div>
+            <span class="lb">OBJET</span><span class="v">{{ booked()?.purpose }}</span>
+          </div>
+        </div>
+        <div class="p-foot">
+          <a class="cta" routerLink="/mes-reservations">Voir mes réservations</a>
+          <button class="txt" type="button" (click)="restart.emit()">Nouvelle réservation</button>
+        </div>
+      }
+      @case ('taken') {
+        <div class="res">
+          <span class="res-ic ko" aria-hidden="true"
+            ><svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+            >
+              <circle cx="12" cy="12" r="8.5" />
+              <path d="M12 7.5V12l3 2" /></svg
+          ></span>
+          <h2 id="p-title">Salle déjà réservée sur ce créneau.</h2>
+          <p>
+            Quelqu'un a réservé {{ r.code }} juste avant vous. Les autres salles sont toujours
+            libres.
+          </p>
+        </div>
+        <div class="p-foot">
+          <button class="cta" type="button" (click)="others.emit()">
+            Voir les autres salles libres
+          </button>
+        </div>
+      }
+      @case ('limit') {
+        <div class="res">
+          <span class="res-ic ko" aria-hidden="true"
+            ><svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+            >
+              <rect x="4" y="5" width="16" height="15" rx="3" />
+              <path d="M4 10h16M9 3v4M15 3v4" /></svg
+          ></span>
+          <h2 id="p-title">Limite atteinte</h2>
+          <p>
+            Vous avez déjà {{ pips.length }} réservations à venir. Annulez-en une pour réserver.
+          </p>
+          <div class="quota">
+            <span class="pips" aria-hidden="true">
+              @for (p of pips; track $index) {
+                <i></i>
+              }
+            </span>
+            <span>{{ pips.length }} SUR {{ pips.length }} RÉSERVATIONS À VENIR</span>
+          </div>
+        </div>
+        <div class="p-foot">
+          <a class="cta" routerLink="/mes-reservations">Mes réservations</a>
+          <button class="txt" type="button" (click)="cancel.emit()">Retour</button>
+        </div>
+      }
+      @case ('gone') {
+        <div class="res">
+          <span class="res-ic ko" aria-hidden="true"
+            ><svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+            >
+              <circle cx="12" cy="12" r="8.5" />
+              <path d="M6 6l12 12" /></svg
+          ></span>
+          <h2 id="p-title">Cette salle n'est plus disponible.</h2>
+          <p>{{ r.code }} vient d'être retirée de la réservation par l'administration.</p>
+        </div>
+        <div class="p-foot">
+          <button class="cta" type="button" (click)="others.emit()">
+            Voir les autres salles libres
+          </button>
+        </div>
+      }
+      @default {
+        <div class="p-id">
+          <span class="p-lb">CONFIRMATION</span>
+          <span class="code" id="p-title">{{ r.code }}</span>
+          <span class="nm">{{ r.name }} · {{ where() }}</span>
+        </div>
+        <div class="facts">
+          <div>
+            <span class="lb">DATE</span><span class="v">{{ dayLabel() }}</span>
+          </div>
+          <div>
+            <span class="lb">CRÉNEAU</span><span class="v">{{ timeLabel() }}</span>
+          </div>
+          <div>
+            <span class="lb">CAPACITÉ</span><span class="v">{{ r.capacity }} PL.</span>
+          </div>
+        </div>
+        <div class="field">
+          <span class="f-l" [class.full]="atMax()" id="f-ppl"
+            ><span>PERSONNES</span><span class="mx">MAX. {{ r.capacity }}</span></span
+          >
+          <div
+            class="num"
+            [class.sh1]="bump() % 2 === 1"
+            [class.sh2]="bump() > 0 && bump() % 2 === 0"
+            role="group"
+            aria-labelledby="f-ppl"
+          >
+            <b aria-live="polite">{{ attendees() }}</b><span class="ctl"
+              ><button
+                type="button"
+                aria-label="Une personne de moins"
+                [disabled]="attendees() <= 1"
+                (click)="less()"
+              >
+                −</button
+              ><button
+                type="button"
+                aria-label="Une personne de plus"
+                [class.at-max]="atMax()"
+                [attr.aria-disabled]="atMax()"
+                (click)="more()"
+              >
+                +
+              </button></span
+            >
+          </div>
+          @if (bump() > 0) {
+            <p class="f-err" role="status">Maximum {{ r.capacity }} personnes pour cette salle</p>
+          }
+        </div>
+        <div class="field">
+          <label class="f-l" [class.bad]="tried() && noPurpose()" for="f-obj"
+            ><span>OBJET</span><span>{{ purpose().length }}/{{ purposeMax }}</span></label
+          >
+          <textarea
+            class="area"
+            id="f-obj"
+            [attr.maxlength]="purposeMax"
+            placeholder="Révision en groupe — Réseaux"
+            [value]="purpose()"
+            (input)="write($event)"
+          ></textarea>
+          @if (tried() && noPurpose()) {
+            <p class="f-err" role="alert">Indiquez l'objet de la réservation</p>
+          }
+        </div>
+        @if (r.openIncidents) {
+          <p class="note">
+            <span class="ic" aria-hidden="true">!</span
+            ><span
+              ><b
+                >{{ r.openIncidents }} problème{{ r.openIncidents > 1 ? 's' : '' }} signalé{{
+                  r.openIncidents > 1 ? 's' : ''
+                }}</b
+              >Un signalement est en cours de traitement dans cette salle.</span
+            >
+          </p>
+        }
+        @if (error()) {
+          <p class="f-err" role="alert">{{ error() }}</p>
+        }
+        <div class="p-foot">
+          <button class="cta" type="button" [disabled]="sending()" (click)="send()">
+            {{ sending() ? 'Réservation…' : 'Confirmer la réservation' }}
+          </button>
+          <button class="txt" type="button" (click)="cancel.emit()">Annuler</button>
+        </div>
+      }
+    }
+  }
+</aside>

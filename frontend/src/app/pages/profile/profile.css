@@ -1,0 +1,130 @@
+:host {
+  display: block;
+  max-width: 760px;
+}
+.head {
+  margin-bottom: 32px;
+}
+.id {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-width: 0;
+}
+.avatar {
+  flex: none;
+  position: relative;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  padding-bottom: 6px;
+  background: var(--inset);
+  border: 1px solid var(--tile-border);
+  font: 400 22px/1 var(--font-display);
+  font-stretch: 110%;
+  letter-spacing: 0.02em;
+}
+.avatar::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  width: 14px;
+  height: 4px;
+  margin-left: -7px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+h1 {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: 300 48px/1 var(--font-display);
+  font-stretch: 110%;
+  letter-spacing: -0.04em;
+}
+.rows {
+  margin: 0;
+}
+.row {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  min-height: 64px;
+  border-bottom: 1px solid var(--line);
+}
+dt {
+  font: 500 11px var(--font-mono);
+  letter-spacing: 0.12em;
+  color: var(--dim);
+}
+dd {
+  margin: 0;
+  font: 500 15px var(--font-sans);
+}
+.seg {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--inset);
+  border: 1px solid var(--tile-border);
+}
+.seg button {
+  min-height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--dim);
+  font: 500 13px var(--font-sans);
+  cursor: pointer;
+}
+.seg button:hover,
+.seg button:focus-visible,
+.seg button.on {
+  color: var(--ink);
+}
+.seg button.on {
+  background: var(--tile);
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.2),
+    inset 0 0 0 1px var(--tile-border);
+}
+.foot {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 24px;
+}
+.out {
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 999px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(22px);
+  color: var(--ink);
+  font: 500 15px var(--font-sans);
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+.out:hover,
+.out:focus-visible {
+  border-color: var(--line-strong);
+}
+@media (max-width: 899px) {
+  h1 {
+    font-size: 28px;
+  }
+  .avatar {
+    width: 52px;
+    height: 52px;
+  }
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    padding: 14px 0;
+  }
+}

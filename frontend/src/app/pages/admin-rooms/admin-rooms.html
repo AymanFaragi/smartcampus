@@ -1,0 +1,291 @@
+<header class="head">
+  <div>
+    <p class="kicker mb-4">Administration · Salles</p>
+    <h1 class="page-title">Catalogue des salles.</h1>
+  </div>
+  <button class="cta" type="button" (click)="create()">Nouvelle salle</button>
+</header>
+
+<nav class="atabs" aria-label="Administration">
+  <a class="on" routerLink="/admin/salles" aria-current="page">SALLES</a>
+  <a routerLink="/admin/signalements">SIGNALEMENTS</a>
+  <a routerLink="/admin/comptes">COMPTES</a>
+  <a routerLink="/admin/securite">JOURNAL DE SÉCURITÉ</a>
+</nav>
+
+<div class="filters" role="search">
+  <label class="search">
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      aria-hidden="true"
+    >
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="M20 20l-4.2-4.2" />
+    </svg>
+    <input
+      #search
+      type="search"
+      aria-label="Rechercher une salle"
+      placeholder="Code ou nom, ex. A-204"
+      [value]="q()"
+      (input)="q.set(search.value)"
+    />
+  </label>
+  <div class="fx">
+    <button
+      class="fb"
+      type="button"
+      [class.open]="menu() === 'building'"
+      aria-haspopup="listbox"
+      [attr.aria-expanded]="menu() === 'building'"
+      (click)="toggleMenu('building')"
+    >
+      <span class="lb">BÂTIMENT</span>{{ buildingLabel()
+      }}<ng-container *ngTemplateOutlet="chevron" />
+    </button>
+    @if (menu() === 'building') {
+      <div class="dd" role="listbox" aria-label="Bâtiment">
+        <button
+          class="opt"
+          type="button"
+          role="option"
+          [class.sel]="!building()"
+          [attr.aria-selected]="!building()"
+          (click)="pickBuilding(null)"
+        >
+          <span>Tous</span><span class="cnt">{{ countBuilding(null) }}</span>
+        </button>
+        @for (b of buildings; track b.value) {
+          <button
+            class="opt"
+            type="button"
+            role="option"
+            [class.sel]="building() === b.value"
+            [attr.aria-selected]="building() === b.value"
+            (click)="pickBuilding(b.value)"
+          >
+            <span>{{ b.label }}</span><span class="cnt">{{ countBuilding(b.value) }}</span>
+          </button>
+        }
+      </div>
+    }
+  </div>
+  <div class="fx">
+    <button
+      class="fb"
+      type="button"
+      [class.open]="menu() === 'type'"
+      aria-haspopup="listbox"
+      [attr.aria-expanded]="menu() === 'type'"
+      (click)="toggleMenu('type')"
+    >
+      <span class="lb">TYPE</span>{{ type() ? types[type()!] : 'Tous'
+      }}<ng-container *ngTemplateOutlet="chevron" />
+    </button>
+    @if (menu() === 'type') {
+      <div class="dd" role="listbox" aria-label="Type">
+        <button
+          class="opt"
+          type="button"
+          role="option"
+          [class.sel]="!type()"
+          [attr.aria-selected]="!type()"
+          (click)="pickType(null)"
+        >
+          <span>Tous</span><span class="cnt">{{ countType(null) }}</span>
+        </button>
+        @for (t of typeKeys; track t) {
+          <button
+            class="opt"
+            type="button"
+            role="option"
+            [class.sel]="type() === t"
+            [attr.aria-selected]="type() === t"
+            (click)="pickType(t)"
+          >
+            <span>{{ types[t] }}</span><span class="cnt">{{ countType(t) }}</span>
+          </button>
+        }
+      </div>
+    }
+  </div>
+  <div class="seg" role="radiogroup" aria-label="Statut">
+    @for (o of statusOptions; track o[0]) {
+      <button
+        type="button"
+        role="radio"
+        [class.on]="status() === o[0]"
+        [attr.aria-checked]="status() === o[0]"
+        (click)="status.set(o[0])"
+      >
+        {{ o[1] }}
+      </button>
+    }
+  </div>
+</div>
+
+<p class="count">
+  <span
+    ><b>{{ rows().length }}</b> SALLES AFFICHÉES</span
+  >
+  <span
+    >{{ all().length - inactive() }} ACTIVES · {{ inactive() }} DÉSACTIVÉE{{
+      inactive() > 1 ? 'S' : ''
+    }}</span
+  >
+  <span>{{ withProblems() }} AVEC PROBLÈME</span>
+</p>
+
+<div class="rows-h" aria-hidden="true">
+  <span>CODE</span><span>NOM</span><span>PLACES</span><span>TYPE</span><span>ÉQUIP.</span
+  ><span>STATUT</span><span></span>
+</div>
+<div class="rows">
+  @switch (state().kind) {
+    @case ('loading') {
+      <p class="empty" aria-busy="true">Chargement du catalogue…</p>
+    }
+    @case ('error') {
+      <p class="empty">
+        Impossible de charger le catalogue.
+        <button class="act" type="button" (click)="retry()">Réessayer</button>
+      </p>
+    }
+    @case ('ready') {
+      @for (room of rows(); track room.id; let i = $index) {
+        <article class="row" [class.off]="!room.active" [style.animation-delay.ms]="i * 40">
+          <span class="r-code">{{ room.code }}</span>
+          <span class="r-nm"
+            ><b>{{ room.name }}</b
+            ><span
+              >{{ location(room) }}
+              @if (room.openIncidents > 0) {
+                <span class="pb">{{ problemLabel(room.openIncidents) }}</span>
+              }
+            </span></span
+          >
+          <span class="r-cap"
+            ><b>{{ room.capacity }}</b
+            >PL.</span
+          >
+          <span class="r-type">{{ types[room.type] }}</span>
+          <span class="eqs" [attr.aria-label]="equipmentAria(room)">
+            @for (item of room.equipment; track item) {
+              <app-equipment-icon [kind]="item" />
+            }
+          </span>
+          <span class="st" [class.off]="!room.active">{{
+            room.active ? 'ACTIVE' : 'DÉSACTIVÉE'
+          }}</span>
+          <span class="acts">
+            <button
+              class="act"
+              type="button"
+              [attr.aria-label]="'Modifier ' + room.code"
+              (click)="edit(room)"
+            >
+              Modifier
+            </button>
+            @if (room.active) {
+              <button
+                class="act danger"
+                type="button"
+                [disabled]="busyId() === room.id"
+                [attr.aria-label]="'Désactiver ' + room.code"
+                (click)="confirming.set(room)"
+              >
+                Désactiver
+              </button>
+            } @else {
+              <button
+                class="act"
+                type="button"
+                [disabled]="busyId() === room.id"
+                [attr.aria-label]="'Réactiver ' + room.code"
+                (click)="reactivate(room)"
+              >
+                Réactiver
+              </button>
+            }
+          </span>
+        </article>
+      } @empty {
+        <p class="empty">Aucune salle ne correspond à ces filtres.</p>
+      }
+    }
+  }
+</div>
+
+@if (panel(); as panel) {
+  <app-room-form
+    [room]="panel.room"
+    [taken]="all()"
+    (saved)="saved($event, !panel.room)"
+    (closed)="closePanel()"
+  />
+}
+
+@if (confirming(); as room) {
+  <div class="scrim" aria-hidden="true" (click)="confirming.set(null)"></div>
+  <div class="mid">
+    <div
+      class="dlg"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="dlg-t"
+      aria-describedby="dlg-d"
+    >
+      <h2 id="dlg-t">Désactiver {{ room.code }} ?</h2>
+      <p id="dlg-d">
+        Elle disparaîtra des recherches et
+        <b>toutes ses réservations à venir seront annulées</b>. Les étudiants concernés seront
+        prévenus.
+      </p>
+      <div class="dlg-f">
+        <button class="danger" type="button" (click)="confirmDeactivation()">Désactiver</button>
+        <button class="ghost" type="button" (click)="confirming.set(null)">Annuler</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (toast(); as message) {
+  <div class="toast" role="status">
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.6"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+    {{ message }}
+  </div>
+}
+
+<ng-template #chevron>
+  <svg
+    width="12"
+    height="12"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2.4"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M6 9l6 6 6-6" />
+  </svg>
+</ng-template>

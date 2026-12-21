@@ -1,0 +1,283 @@
+<nav class="crumb" aria-label="Fil d'Ariane">
+  <a routerLink="/salles"
+    ><svg
+      width="12"
+      height="12"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.4"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M15 6l-6 6 6 6" /></svg
+    >SALLES</a
+  >
+  <span aria-hidden="true">/</span>
+  <span class="cur" aria-current="page">{{
+    state().kind === 'not-found' ? 'INTROUVABLE' : (room()?.code ?? '…')
+  }}</span>
+</nav>
+
+@switch (state().kind) {
+  @case ('loading') {
+    <div aria-busy="true" aria-label="Chargement de la salle">
+      <div class="hero">
+        <div class="ident">
+          <span class="ski h-3 w-20"></span><span class="ski h-14 w-[70%]"></span
+          ><span class="ski h-8 w-[60%]"></span>
+        </div>
+        <div class="sk min-h-[280px] rounded-[28px]"></div>
+      </div>
+      <div class="stats">
+        <div class="sk h-[120px]"></div>
+        <div class="sk h-[120px]"></div>
+        <div class="sk h-[120px]"></div>
+      </div>
+      <div class="main">
+        <div class="sk h-[260px]"></div>
+        <div class="sk h-[420px]"></div>
+      </div>
+    </div>
+  }
+  @case ('not-found') {
+    <div class="nf">
+      <span class="n">404</span>
+      <p>Cette salle n'existe pas ou n'est plus disponible.</p>
+      <a routerLink="/salles">Retour aux salles</a>
+    </div>
+  }
+  @case ('error') {
+    <div class="nf">
+      <p>Impossible de charger cette salle pour le moment.</p>
+      <a href="" (click)="$event.preventDefault(); retry()">Réessayer</a>
+    </div>
+  }
+  @case ('ready') {
+    @if (room(); as room) {
+      @if (!room.active) {
+        <p class="off-banner" role="status">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="9" />
+            <path d="M5.6 5.6l12.8 12.8" />
+          </svg>
+          Salle désactivée — invisible pour les utilisateurs.
+        </p>
+      }
+
+      <section class="hero" aria-labelledby="room-title">
+        <div class="ident">
+          <p class="kicker">{{ room.code }}</p>
+          <h1 id="room-title">{{ room.name }}</h1>
+          <div class="tags">
+            <span class="tag"
+              ><svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 21V8l8-5 8 5v13M9 21v-6h6v6" /></svg
+              >{{ buildingLabel(room.building) }}</span
+            >
+            <span class="tag"
+              ><svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <path d="M4 20h5v-5h5v-5h6" /></svg
+              >{{ floor(room) }}</span
+            >
+            <span class="tag"
+              ><svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <circle cx="9" cy="8" r="3.5" />
+                <path d="M2.5 20c.9-3.4 3.4-5.2 6.5-5.2s5.6 1.8 6.5 5.2" /></svg
+              >{{ room.capacity }} places</span
+            >
+            <span class="tag">{{ types[room.type] }}</span>
+          </div>
+        </div>
+        <div class="cover" aria-hidden="true">
+          <app-room-illustration class="ill" [type]="room.type" />
+          <div class="id">
+            <span class="loc">{{ location(room) }}</span><span class="code">{{ room.code }}</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="stats" aria-label="En bref">
+        <div class="stat">
+          <span class="lb">CAPACITÉ</span>
+          <span class="big">{{ room.capacity }}<small>places assises</small></span>
+          <span class="track" aria-hidden="true"><i [style.width.%]="capacity()"></i></span>
+        </div>
+        <div class="stat">
+          <span class="lb">ÉQUIPEMENTS</span>
+          <span class="big">{{ room.equipment.length }}<small>sur 4</small></span>
+          <span class="pips" aria-hidden="true">
+            @for (on of pips(); track $index) {
+              <i [class.on]="on"></i>
+            }
+          </span>
+        </div>
+        <div class="stat">
+          <span class="lb">PROBLÈMES SIGNALÉS</span>
+          <span class="big" [class.hot]="room.openIncidents > 0"
+            >{{ room.openIncidents
+            }}<small>{{
+              room.openIncidents === 0 ? 'aucun' : room.openIncidents === 1 ? 'ouvert' : 'ouverts'
+            }}</small></span
+          >
+          <span class="pips" aria-hidden="true"><i [class.on]="room.openIncidents > 0"></i></span>
+        </div>
+      </section>
+
+      <div class="main">
+        <div class="col">
+          <section class="tile" aria-labelledby="eq-title">
+            <div class="t-head">
+              <h2 id="eq-title">Équipements</h2>
+              <span class="lb">{{ room.equipment.length }}/4 DISPONIBLES</span>
+            </div>
+            <div class="eq-grid">
+              @for (e of equipment(); track e.kind) {
+                <div class="eqc" [class.no]="!e.has" [style.animation-delay.ms]="e.delay">
+                  <span class="ic" aria-hidden="true"
+                    ><app-equipment-icon [kind]="e.kind" [size]="20"
+                  /></span>
+                  <span
+                    ><span class="nm">{{ e.name }}</span
+                    ><span class="st">{{ e.has ? 'DISPONIBLE' : 'ABSENT' }}</span></span
+                  >
+                </div>
+              }
+            </div>
+          </section>
+
+          <section class="tile" aria-labelledby="pb-title">
+            <div class="t-head">
+              <h2 id="pb-title">Problèmes signalés</h2>
+              <span class="lb">{{
+                room.openIncidents > 0
+                  ? room.openIncidents + ' EN COURS DE TRAITEMENT'
+                  : 'RIEN À SIGNALER'
+              }}</span>
+            </div>
+            @if (room.openIncidents > 0 && incidentList().length) {
+              <div class="pbs">
+                @for (incident of incidentList(); track incident.id; let i = $index) {
+                  <div class="pb open" [style.animation-delay.ms]="i * 50">
+                    <span class="ic" aria-hidden="true"
+                      ><svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                      >
+                        <path d="M12 7.5v6M12 17v.01" />
+                        <circle cx="12" cy="12" r="9.5" /></svg
+                    ></span>
+                    <span class="min-w-0"
+                      ><span class="tt">{{ categories[incident.category] }}</span
+                      ><span class="ds">{{ incident.description }}</span></span
+                    >
+                    <span class="rt"
+                      ><span class="badge" [class.wip]="incident.status === 'EN_COURS'">{{
+                        statuses[incident.status]
+                      }}</span
+                      ><span class="when">{{ reportedOn(incident) }}</span></span
+                    >
+                  </div>
+                }
+              </div>
+            } @else if (room.openIncidents > 0) {
+              <div class="pbs">
+                <div class="pb open">
+                  <span class="ic" aria-hidden="true"
+                    ><svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                    >
+                      <path d="M12 7.5v6M12 17v.01" />
+                      <circle cx="12" cy="12" r="9.5" /></svg
+                  ></span>
+                  <span class="min-w-0"
+                    ><span class="tt">{{
+                      room.openIncidents === 1 ? 'Problème signalé' : 'Problèmes signalés'
+                    }}</span
+                    ><span class="ds"
+                      >{{ room.openIncidents }} signalement{{
+                        room.openIncidents > 1 ? 's' : ''
+                      }}
+                      pour cette salle.</span
+                    ></span
+                  >
+                  <span class="rt"><span class="badge">OUVERT</span></span>
+                </div>
+              </div>
+            } @else {
+              <p class="pb-none">
+                <span class="ic" aria-hidden="true"
+                  ><svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M5 12.5l4.5 4.5L19 7.5" /></svg
+                ></span>
+                Aucun problème signalé.
+              </p>
+            }
+            <a class="report" routerLink="/signalements/nouveau" [queryParams]="{ salle: room.id }"
+              >Signaler un problème</a
+            >
+          </section>
+        </div>
+
+        <app-room-booking [room]="room" aria-labelledby="bk-title" />
+      </div>
+    }
+  }
+}

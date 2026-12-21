@@ -1,0 +1,125 @@
+<div class="cal-head">
+  <div>
+    <h2 id="cal-title">{{ title() }}</h2>
+    <p class="range">
+      <span>{{ range() }}</span><span class="sep" aria-hidden="true"></span>
+      <span
+        ><b>{{ count() }}</b> {{ count() > 1 ? 'RÉSERVATIONS' : 'RÉSERVATION' }}</span
+      ><span class="sep" aria-hidden="true"></span>
+      <span
+        ><b>{{ booked() }}</b> RÉSERVÉES</span
+      >
+    </p>
+  </div>
+  <div class="cal-nav">
+    <a class="cal-book" routerLink="/reserver">Réserver une salle</a>
+    <span class="cal-div" aria-hidden="true"></span>
+    <button class="today-btn" type="button" [disabled]="week() === 0" (click)="week.set(0)">
+      Aujourd'hui
+    </button>
+    <button
+      class="icon-btn"
+      type="button"
+      aria-label="Semaine précédente"
+      [disabled]="week() === 0"
+      (click)="step(-1)"
+    >
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M15 6l-6 6 6 6" />
+      </svg>
+    </button>
+    <button
+      class="icon-btn"
+      type="button"
+      aria-label="Semaine suivante"
+      [disabled]="week() === last"
+      (click)="step(1)"
+    >
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M9 6l6 6-6 6" />
+      </svg>
+    </button>
+  </div>
+</div>
+
+<div class="week">
+  <div class="hcol" aria-hidden="true">
+    <span class="sp"></span>
+    <div class="hours">
+      @for (h of hours; track h.offset) {
+        <span [class.minor]="h.minor" [style.top]="'calc(' + h.offset + ' * var(--hr))'">{{
+          h.label
+        }}</span>
+      }
+    </div>
+  </div>
+  @for (d of days(); track d.iso) {
+    <div class="dcol" [class.is-today]="d.today">
+      <div class="dh">
+        <span class="wd">{{ d.wd }}</span><span class="dn">{{ d.n }}</span>
+      </div>
+      <div class="day">
+        @if (d.today) {
+          <span
+            class="past"
+            aria-hidden="true"
+            [style.height]="'calc(' + nowOffset() + ' * var(--hr))'"
+          ></span>
+        }
+        @for (b of d.blocks; track b.booking.id) {
+          <button
+            type="button"
+            [class]="'blk tipped ' + b.size"
+            [style.top]="'calc(' + b.top + ' * var(--hr) + 2px)'"
+            [style.height]="'calc(' + b.length + ' * var(--hr) - 4px)'"
+            [attr.data-tip]="b.tip"
+            [attr.aria-label]="b.tip"
+            (click)="opened.emit(b.booking)"
+          >
+            <span class="bt">{{ b.time }}</span>
+            <span class="bc">{{ b.booking.roomCode }}</span>
+            @if (b.size === 'tall' && b.booking.roomName) {
+              <span class="bn">{{ b.booking.roomName }}</span>
+            }
+            <span class="bp">{{ b.people }}</span>
+            <span class="bs">{{ b.start }}</span>
+          </button>
+        }
+        @if (d.today) {
+          <span
+            class="now"
+            aria-hidden="true"
+            [style.top]="'calc(' + nowOffset() + ' * var(--hr))'"
+          ></span>
+        }
+      </div>
+    </div>
+  }
+  @if (count() === 0) {
+    <div class="cal-empty"><p>Aucune réservation cette semaine.</p></div>
+  }
+</div>
+<div class="legend" aria-hidden="true">
+  <span><i class="lg-b"></i>MES RÉSERVATIONS</span>
+  <span><i class="lg-p"></i>PASSÉ</span>
+</div>

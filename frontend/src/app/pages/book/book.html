@@ -1,0 +1,160 @@
+@if (down()) {
+  <p class="banner" role="alert">
+    <span class="ico" aria-hidden="true">!</span
+    ><span>Service momentanément indisponible. Vos critères sont conservés.</span
+    ><button type="button" (click)="retry()">Réessayer</button>
+  </p>
+}
+
+<header class="head">
+  <div>
+    <p class="kicker mb-4">Réserver</p>
+    @if (step() === 'slot') {
+      <h1 class="page-title">Quand avez-vous besoin d'une salle ?</h1>
+    } @else {
+      <h1 class="page-title">
+        {{ heading().main }} <span class="dim">{{ heading().dim }}</span>
+      </h1>
+    }
+  </div>
+  <div class="steps">
+    <button
+      class="stp"
+      type="button"
+      [class.cur]="step() === 'slot'"
+      [attr.aria-current]="step() === 'slot' ? 'step' : null"
+      (click)="toSlot()"
+    >
+      <span class="n">01</span>LE CRÉNEAU
+    </button>
+    <span
+      class="stp"
+      [class.cur]="step() === 'rooms'"
+      [attr.aria-current]="step() === 'rooms' ? 'step' : null"
+      ><span class="n">02</span>LES SALLES</span
+    >
+  </div>
+</header>
+
+@if (step() === 'slot') {
+  <app-slot-bar
+    [now]="now"
+    [rooms]="rooms()"
+    [badDay]="tried() && badDay()"
+    [badDuration]="tried() && badDuration()"
+    [(day)]="day"
+    [(start)]="start"
+    [(end)]="end"
+    [(people)]="people"
+    [(type)]="type"
+    [(building)]="building"
+    (search)="search()"
+  />
+  @if (tried() && errors().length) {
+    <ul class="errs" role="alert">
+      @for (e of errors(); track e) {
+        <li>{{ e }}</li>
+      }
+    </ul>
+  }
+  <p class="helper">
+    <span>LUN–SAM · 08:00–20:00 · 30 MIN À 4 H · {{ lastLabel() }}</span
+    ><span>DURÉE {{ duration() }}</span>
+  </p>
+  <app-occupancy-chart
+    [free]="chartFree()"
+    [taken]="chartTaken()"
+    [busy]="busy()"
+    [start]="start()"
+    [end]="end()"
+    [valid]="valid()"
+    [firstFree]="firstFree()"
+    [dayLabel]="dayShort()"
+    [people]="people()"
+    (pick)="moveSlot($event)"
+  />
+} @else {
+  <div class="sum">
+    <p class="s">
+      <span>{{ dayShort() }}</span><i></i><span>{{ timeLabel() }}</span
+      ><i></i><span>{{ people() }} PERSONNE{{ people() > 1 ? 'S' : '' }}</span>
+      @if (filtersLabel()) {
+        <i></i><span>{{ filtersLabel() }}</span>
+      }
+    </p>
+    <button class="ghost" type="button" (click)="toSlot()">Modifier</button>
+  </div>
+
+  @if (loading()) {
+    <p class="wait" role="status">Recherche des salles libres…</p>
+  } @else if (listRooms().length) {
+    <div class="layout">
+      <app-free-rooms
+        [rooms]="listRooms()"
+        [busy]="busy()"
+        [start]="start()"
+        [end]="end()"
+        [people]="people()"
+        [selected]="choice()"
+        [failed]="failed()"
+        [failure]="failure()"
+        (choose)="choose($event)"
+      />
+      <app-confirm-panel
+        [room]="selected()"
+        [dayLabel]="dayShort()"
+        [timeLabel]="timeLabel()"
+        [people]="people()"
+        [result]="result()"
+        [booked]="booked()"
+        [error]="error()"
+        [sending]="sending()"
+        [missing]="missing()"
+        (confirm)="confirm($event)"
+        (cancel)="cancel()"
+        (others)="cancel()"
+        (restart)="restart()"
+      />
+    </div>
+  } @else if (!down()) {
+    <div class="empty">
+      <svg width="200" height="64" viewBox="0 -4 200 64" aria-hidden="true">
+        <rect class="b" x="0" y="0" width="60" height="24" rx="6" />
+        <rect class="b" x="66" y="0" width="70" height="24" rx="6" />
+        <rect class="f" x="142" y="0" width="58" height="24" rx="6" />
+        <rect class="b" x="0" y="32" width="96" height="24" rx="6" />
+        <rect class="b" x="102" y="32" width="38" height="24" rx="6" />
+        <rect class="f" x="146" y="32" width="54" height="24" rx="6" />
+        <rect class="s" x="64" y="-2" width="78" height="60" rx="8" />
+      </svg>
+      <p>Aucune salle libre sur ce créneau.</p>
+      <div class="sugg">
+        @if (suggestion(); as s) {
+          <button class="ghost" type="button" (click)="moveSlot(s.start)">
+            Essayer {{ s.label }}
+          </button>
+        }
+        <button class="ghost" type="button" (click)="toSlot()">Changer de date</button>
+      </div>
+    </div>
+  }
+}
+
+@if (toast()) {
+  <div class="toast" role="status">
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.6"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+    {{ toast() }}
+  </div>
+}

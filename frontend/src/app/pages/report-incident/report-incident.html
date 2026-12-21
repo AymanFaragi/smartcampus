@@ -1,0 +1,134 @@
+<header class="head">
+  <div>
+    <p class="kicker mb-4">Signalement</p>
+    <h1 class="page-title">Signaler un problème.</h1>
+  </div>
+  <a class="txt" routerLink="/signalements">Mes signalements</a>
+</header>
+
+@if (created(); as incident) {
+  <section class="tile done" role="status" aria-labelledby="done-t">
+    <span class="ok" aria-hidden="true"
+      ><svg
+        width="22"
+        height="22"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.4"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M5 12.5l4.5 4.5L19 7.5" /></svg
+    ></span>
+    <h2 id="done-t">Signalement {{ number(incident) }} envoyé.</h2>
+    <p>
+      L'administration est prévenue pour la salle <b>{{ incident.roomCode }}</b>. Vous suivrez son
+      traitement dans « Mes signalements ».
+    </p>
+    <div class="done-f">
+      <a class="cta" routerLink="/signalements">Suivre mes signalements</a>
+      <a class="txt" [routerLink]="['/salles', incident.roomId]">Retour à la salle</a>
+      <button class="txt" type="button" (click)="again()">Signaler autre chose</button>
+    </div>
+  </section>
+} @else {
+  <form class="tile form" novalidate (submit)="submit($event)">
+    <div class="grp">
+      <label class="grp-l" for="ri-room"
+        ><span>SALLE</span>
+        @if (room(); as r) {
+          <b>{{ r.name }}</b>
+        }
+      </label>
+      @switch (rooms().kind) {
+        @case ('error') {
+          <p class="f-err" role="alert">
+            Impossible de charger les salles.
+            <button class="txt" type="button" (click)="retryRooms()">Réessayer</button>
+          </p>
+        }
+        @case ('loading') {
+          <select id="ri-room" class="field" disabled aria-busy="true">
+            <option>Chargement des salles…</option>
+          </select>
+        }
+        @default {
+          <select
+            #roomSelect
+            id="ri-room"
+            class="field"
+            [class.bad]="errors().roomId"
+            [attr.aria-invalid]="!!errors().roomId"
+            aria-describedby="ri-room-e"
+            (change)="pickRoom(roomSelect.value)"
+          >
+            <option value="" [selected]="roomId() === null">Choisir une salle</option>
+            @for (r of roomList(); track r.id) {
+              <option [value]="r.id" [selected]="r.id === roomId()">
+                {{ r.code }} · {{ r.name }}
+              </option>
+            }
+          </select>
+        }
+      }
+      @if (errors().roomId; as message) {
+        <p class="err" id="ri-room-e">{{ message }}</p>
+      }
+    </div>
+
+    <div class="grp" role="radiogroup" aria-labelledby="ri-cat-l" aria-describedby="ri-cat-e">
+      <p class="grp-l" id="ri-cat-l"><span>CATÉGORIE</span></p>
+      <div class="chips">
+        @for (c of categories; track c) {
+          <button
+            class="chip"
+            type="button"
+            role="radio"
+            [class.on]="category() === c"
+            [attr.aria-checked]="category() === c"
+            (click)="pickCategory(c)"
+          >
+            {{ labels[c] }}
+          </button>
+        }
+      </div>
+      @if (errors().category; as message) {
+        <p class="err" id="ri-cat-e">{{ message }}</p>
+      }
+    </div>
+
+    <div class="grp">
+      <label class="grp-l" for="ri-desc"
+        ><span>DESCRIPTION</span><b>{{ length() }} / {{ max }}</b></label
+      >
+      <textarea
+        #desc
+        id="ri-desc"
+        class="field"
+        rows="5"
+        [attr.maxlength]="max"
+        placeholder="Ex. Le projecteur ne s'allume plus depuis ce matin."
+        [class.bad]="errors().description"
+        [attr.aria-invalid]="!!errors().description"
+        aria-describedby="ri-desc-e"
+        [value]="description()"
+        (input)="write(desc.value)"
+      ></textarea>
+      @if (errors().description; as message) {
+        <p class="err" id="ri-desc-e">{{ message }}</p>
+      }
+    </div>
+
+    @if (error(); as message) {
+      <p class="f-err" role="alert">{{ message }}</p>
+    }
+
+    <div class="foot">
+      <p class="rules">L'ADMINISTRATION EST PRÉVENUE DÈS L'ENVOI</p>
+      <button class="cta" type="submit" [disabled]="sending()">
+        {{ sending() ? 'Envoi…' : 'Envoyer le signalement' }}
+      </button>
+    </div>
+  </form>
+}

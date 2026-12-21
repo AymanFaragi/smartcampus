@@ -12,7 +12,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
-import ma.ensak.smartcampus.auth.user.UserRepository;
+import ma.ensak.smartcampus.auth.repository.UserRepository;
 
 @ExtendWith(MockitoExtension.class)
 class AdminAccountInitializerTest {

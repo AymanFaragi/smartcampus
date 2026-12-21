@@ -1,0 +1,256 @@
+<header class="head">
+  <div>
+    <p class="kicker mb-4">Administration · Signalements</p>
+    <h1 class="page-title">Signalements à traiter.</h1>
+  </div>
+</header>
+
+<nav class="atabs" aria-label="Administration">
+  <a routerLink="/admin/salles">SALLES</a>
+  <a class="on" routerLink="/admin/signalements" aria-current="page">SIGNALEMENTS</a>
+  <a routerLink="/admin/comptes">COMPTES</a>
+  <a routerLink="/admin/securite">JOURNAL DE SÉCURITÉ</a>
+</nav>
+
+<div class="filters" role="search">
+  <label class="search">
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      aria-hidden="true"
+    >
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="M20 20l-4.2-4.2" />
+    </svg>
+    <input
+      #search
+      type="search"
+      aria-label="Rechercher un signalement"
+      placeholder="Salle, description ou auteur"
+      [value]="q()"
+      (input)="q.set(search.value)"
+    />
+  </label>
+  <div class="seg" role="radiogroup" aria-label="Statut">
+    @for (f of filters; track f.key) {
+      <button
+        type="button"
+        role="radio"
+        [class.on]="filter() === f.key"
+        [attr.aria-checked]="filter() === f.key"
+        (click)="filter.set(f.key)"
+      >
+        {{ f.label }} <span class="n">{{ counts()[f.key] }}</span>
+      </button>
+    }
+  </div>
+</div>
+
+<p class="count">
+  <span
+    ><b>{{ rows().length }}</b> SIGNALEMENT{{ rows().length > 1 ? 'S' : '' }} AFFICHÉ{{
+      rows().length > 1 ? 'S' : ''
+    }}</span
+  >
+  <span>{{ counts()['a-traiter'] }} À TRAITER</span>
+  <span [class.hot]="urgent() > 0">{{ urgent() }} PRIORITÉ HAUTE</span>
+</p>
+
+<div class="rows-h" aria-hidden="true">
+  <span>PRIORITÉ</span><span>N° · DATE</span><span>SALLE</span><span>PROBLÈME</span
+  ><span>STATUT</span><span></span>
+</div>
+<div class="rows">
+  @switch (state().kind) {
+    @case ('loading') {
+      <p class="none" aria-busy="true">Chargement des signalements…</p>
+    }
+    @case ('error') {
+      <p class="none">
+        Impossible de charger les signalements.
+        <button class="act" type="button" (click)="retry()">Réessayer</button>
+      </p>
+    }
+    @default {
+      @for (i of rows(); track i.id; let n = $index) {
+        <article class="row" [class.off]="!isActive(i)" [style.animation-delay.ms]="n * 40">
+          <span class="r-pr" [class]="'r-pr ' + i.priority"
+            ><svg viewBox="0 0 24 24" aria-hidden="true">
+              @switch (i.priority) {
+                @case ('HAUTE') {
+                  <path d="M6 12l6-6 6 6M6 18.5l6-6 6 6" />
+                }
+                @case ('NORMALE') {
+                  <path d="M5 9.5h14M5 14.5h14" />
+                }
+                @default {
+                  <path d="M6 9l6 6 6-6" />
+                }
+              }</svg
+            >{{ priorityLabels[i.priority] }}</span
+          >
+          <span class="r-no"
+            ><b>{{ number(i) }}</b
+            ><span>{{ dayMonth(i.createdAt) }}</span></span
+          >
+          <a class="r-rm" [routerLink]="['/salles', i.roomId]">{{ i.roomCode }}</a>
+          <span class="r-pb"
+            ><b>{{ categories[i.category] }}</b
+            ><span class="ds">{{ i.description }}</span>
+            @if (i.reporterEmail) {
+              <span class="by">PAR {{ i.reporterEmail }}</span>
+            }
+            @if (i.adminComment) {
+              <span class="reply">{{ i.adminComment }}</span>
+            }
+          </span>
+          <span class="st" [class]="'st ' + i.status">{{ statuses[i.status] }}</span>
+          <span class="acts">
+            @if (isActive(i)) {
+              @if (i.status === 'OUVERT') {
+                <button
+                  class="act"
+                  type="button"
+                  [disabled]="busyId() === i.id"
+                  [attr.aria-label]="'Prendre en charge ' + number(i)"
+                  (click)="take(i)"
+                >
+                  Prendre en charge
+                </button>
+              }
+              <button
+                class="act"
+                type="button"
+                [attr.aria-label]="'Traiter ' + number(i)"
+                (click)="open(i)"
+              >
+                Traiter
+              </button>
+            } @else if (i.resolvedAt) {
+              <span class="closed">CLOS LE {{ dayMonth(i.resolvedAt) }}</span>
+            }
+          </span>
+        </article>
+      } @empty {
+        <p class="none">Aucun signalement dans cette vue.</p>
+      }
+    }
+  }
+</div>
+
+@if (draft(); as d) {
+  <div class="scrim" (click)="close()">
+    <div
+      class="dlg"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="dlg-t"
+      (click)="$event.stopPropagation()"
+    >
+      <h2 id="dlg-t">Traiter {{ number(d.incident) }}</h2>
+      <div class="facts">
+        <div>
+          <span class="lb">SALLE</span><span class="v">{{ d.incident.roomCode }}</span>
+        </div>
+        <div>
+          <span class="lb">CATÉGORIE</span
+          ><span class="v">{{ categories[d.incident.category] }}</span>
+        </div>
+        @if (d.incident.reporterEmail) {
+          <div>
+            <span class="lb">AUTEUR</span><span class="v">{{ d.incident.reporterEmail }}</span>
+          </div>
+        }
+      </div>
+      <p class="quote">{{ d.incident.description }}</p>
+
+      <div class="grp">
+        <p class="grp-l" id="dlg-dec">DÉCISION</p>
+        <div class="seg" role="radiogroup" aria-labelledby="dlg-dec">
+          @for (o of decisions; track o[0]) {
+            <button
+              type="button"
+              role="radio"
+              [class.on]="d.decision === o[0]"
+              [attr.aria-checked]="d.decision === o[0]"
+              (click)="edit({ decision: o[0] })"
+            >
+              {{ o[1] }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="grp">
+        <p class="grp-l" id="dlg-pr">PRIORITÉ</p>
+        <div class="seg" role="radiogroup" aria-labelledby="dlg-pr">
+          @for (p of priorities; track p) {
+            <button
+              type="button"
+              role="radio"
+              [class.on]="d.priority === p"
+              [attr.aria-checked]="d.priority === p"
+              (click)="edit({ priority: p })"
+            >
+              {{ priorityLabels[p] }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="grp">
+        <label class="grp-l" for="dlg-c"
+          >RÉPONSE À L'AUTEUR{{ d.decision === 'REJETE' ? ' · OBLIGATOIRE' : '' }}</label
+        >
+        <textarea
+          #comment
+          id="dlg-c"
+          class="field"
+          rows="3"
+          maxlength="1000"
+          placeholder="Ex. Lampe du projecteur changée ce matin."
+          [class.bad]="tried() && commentMissing()"
+          [value]="d.comment"
+          (input)="edit({ comment: comment.value })"
+        ></textarea>
+        @if (tried() && commentMissing()) {
+          <p class="err">Indiquez la raison du rejet</p>
+        }
+      </div>
+
+      @if (dialogError(); as message) {
+        <p class="f-err" role="alert">{{ message }}</p>
+      }
+      <div class="dlg-f">
+        <button class="save" type="button" [disabled]="busy()" (click)="confirm()">
+          {{ busy() ? 'Enregistrement…' : 'Enregistrer' }}
+        </button>
+        <button class="ghost" type="button" [disabled]="busy()" (click)="close()">Annuler</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (toast(); as message) {
+  <div class="toast" role="status">
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.6"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+    {{ message }}
+  </div>
+}

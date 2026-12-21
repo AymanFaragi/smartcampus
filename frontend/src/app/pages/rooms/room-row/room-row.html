@@ -1,0 +1,76 @@
+<span class="ix">{{ index() }}</span>
+<span class="r-code">{{ room().code }}</span>
+<span class="r-nm">
+  <b>{{ room().name }}</b>
+  <span>
+    {{ location(room()) }} · {{ typeShort[room().type] }}
+    @if (room().openIncidents > 0) {
+      <span class="pb">{{ problemLabel(room().openIncidents) }}</span>
+    }
+  </span>
+</span>
+<span class="r-eq" [attr.aria-label]="equipmentAria()">
+  @for (item of room().equipment; track item) {
+    <span class="tipped" tabindex="0" [attr.data-tip]="labels[item]">
+      <app-equipment-icon [kind]="item" />
+    </span>
+  }
+</span>
+<span class="r-cap" [attr.aria-label]="room().capacity + ' places'">
+  <span
+    ><b>{{ room().capacity }}</b
+    >PL.</span
+  >
+  <i aria-hidden="true"><em [style.width.%]="capacity()"></em></i>
+</span>
+<span class="r-act">
+  <a
+    class="book"
+    [routerLink]="['/salles', room().id]"
+    [attr.aria-label]="'Voir la salle ' + room().code"
+    >Voir</a
+  >
+  <a
+    class="book"
+    routerLink="/reserver"
+    [queryParams]="{ salle: room().id }"
+    [attr.aria-label]="'Réserver la salle ' + room().code"
+    >Réserver</a
+  >
+</span>
+<button
+  class="tg"
+  type="button"
+  [attr.aria-expanded]="open()"
+  [attr.aria-label]="(open() ? 'Masquer' : 'Afficher') + ' le détail de ' + room().code"
+  (click)="open.set(!open())"
+></button>
+<div class="det" [attr.aria-hidden]="!open()">
+  <div class="det-in">
+    <div class="det-g">
+      <div class="det-c">
+        <span class="lb">ÉQUIPEMENTS</span>
+        <span class="deqs">
+          @for (item of all; track item) {
+            <span class="deq" [class.no]="!room().equipment.includes(item)">
+              <app-equipment-icon [kind]="item" [size]="18" />{{ labels[item] }}
+            </span>
+          }
+        </span>
+      </div>
+      <div class="det-c">
+        <span class="lb">PROBLÈMES SIGNALÉS</span>
+        @if (room().openIncidents > 0) {
+          <div class="pbi">
+            <span>{{
+              room().openIncidents === 1 ? 'Problème signalé' : 'Problèmes signalés'
+            }}</span>
+            <span class="st">{{ problemLabel(room().openIncidents) }} · OUVERT</span>
+          </div>
+        } @else {
+          <p class="pb-none">Aucun problème signalé.</p>
+        }
+      </div>
+    </div>
+  </div>
+</div>

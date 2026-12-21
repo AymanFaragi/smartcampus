@@ -1,0 +1,186 @@
+:host {
+  display: block;
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 48px;
+  margin-bottom: 32px;
+}
+.form,
+.done {
+  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 32px;
+}
+.grp {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.grp-l {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  font: 500 10px var(--font-mono);
+  letter-spacing: 0.12em;
+  color: var(--dim);
+}
+.grp-l b {
+  font: 500 13px var(--font-sans);
+  letter-spacing: 0;
+  color: var(--ink);
+}
+.field {
+  width: 100%;
+  min-height: 52px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  border: 1px solid var(--tile-border);
+  background: var(--inset);
+  color: var(--ink);
+  font: 400 15px/1.5 var(--font-sans);
+  transition: border-color 0.2s;
+}
+select.field {
+  appearance: none;
+  cursor: pointer;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--dim) 50%),
+    linear-gradient(135deg, var(--dim) 50%, transparent 50%);
+  background-position:
+    calc(100% - 24px) 50%,
+    calc(100% - 18px) 50%;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+}
+select.field option {
+  background: var(--panel);
+  color: var(--ink);
+}
+textarea.field {
+  resize: vertical;
+  min-height: 140px;
+}
+.field::placeholder {
+  color: var(--dim);
+}
+.field:hover,
+.field:focus-visible {
+  border-color: var(--line-strong);
+}
+.field.bad {
+  border-color: var(--hl);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid var(--tile-border);
+  background: none;
+  color: var(--muted);
+  font: 500 14px var(--font-sans);
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    border-color 0.2s,
+    background-color 0.2s;
+}
+.chip:hover,
+.chip:focus-visible {
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+.chip.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.err {
+  margin: 0;
+  font-size: 13px;
+  color: var(--hl-text);
+}
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.rules {
+  margin: 0;
+  font: 500 10px var(--font-mono);
+  letter-spacing: 0.12em;
+  color: var(--dim);
+}
+.cta {
+  font-size: 26px;
+}
+.cta:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.done {
+  gap: 20px;
+}
+.ok {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+}
+.done h2 {
+  margin: 0;
+  font: 300 40px/1.05 var(--font-display);
+  font-stretch: 110%;
+  letter-spacing: -0.03em;
+}
+.done p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.done b {
+  font-weight: 500;
+  color: var(--ink);
+}
+.done-f {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 32px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 899px) {
+  .form,
+  .done {
+    padding: 24px 20px;
+  }
+  .done h2 {
+    font-size: 32px;
+  }
+}
