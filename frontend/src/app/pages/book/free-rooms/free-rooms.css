@@ -1,0 +1,358 @@
+:host {
+  display: block;
+}
+.lst-h {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 8px 16px;
+}
+.lst-h,
+.rows-h,
+.legend,
+.lb,
+.r-nm > span,
+.r-cap > span {
+  font: 500 10px var(--font-mono);
+  letter-spacing: 0.12em;
+  color: var(--dim);
+}
+.lst-h {
+  font-size: 12px;
+}
+.lst-h b {
+  font-weight: 500;
+  color: var(--ink);
+}
+.rows {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--line);
+}
+.row,
+.rows-h {
+  display: grid;
+  grid-template-columns: 36px 124px minmax(0, 1fr) 60px 72px 104px 44px;
+  column-gap: 14px;
+}
+.rows-h {
+  padding: 0 0 10px 8px;
+}
+.row {
+  grid-template-areas:
+    'ix code nm eq cap ch tg'
+    '. det det det det det det';
+  align-items: center;
+  padding: 20px 0 20px 8px;
+  border-bottom: 1px solid var(--line);
+  animation: rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.row.gone {
+  opacity: 0.5;
+}
+.ix {
+  grid-area: ix;
+  font: 500 12px var(--font-mono);
+  color: var(--dim);
+}
+.r-code {
+  grid-area: code;
+  font: 300 40px/1 var(--font-display);
+  font-stretch: 110%;
+  letter-spacing: -0.04em;
+  color: var(--muted);
+  transition: color 0.25s;
+}
+.row:hover .r-code {
+  color: var(--ink);
+}
+.row.sel .ix,
+.row.sel .r-code,
+.row.sel .choose {
+  color: var(--accent-text);
+}
+.r-nm {
+  grid-area: nm;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.r-nm b {
+  font: 500 15px/1.2 var(--font-sans);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.r-nm > span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  letter-spacing: 0.1em;
+}
+.pb {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--hl-text);
+}
+.pb::before,
+.det-pb::before {
+  content: '';
+  flex: none;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--hl);
+}
+.r-eq {
+  grid-area: eq;
+  display: flex;
+  gap: 8px;
+  color: var(--dim);
+}
+.r-cap {
+  grid-area: cap;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.r-cap > span {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  letter-spacing: 0.1em;
+}
+.r-cap b {
+  font: 300 24px/1 var(--font-display);
+  font-stretch: 110%;
+  color: var(--ink);
+}
+.r-cap i {
+  display: block;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--inset);
+  overflow: hidden;
+}
+.r-cap em {
+  display: block;
+  height: 100%;
+  background: var(--muted);
+}
+.choose {
+  grid-area: ch;
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: 300 22px/1 var(--font-display);
+  font-stretch: 112%;
+  letter-spacing: -0.03em;
+  color: var(--dim);
+  white-space: nowrap;
+  transition: color 0.25s;
+}
+.choose svg {
+  display: none;
+}
+.row.sel .choose svg {
+  display: block;
+}
+.choose:hover:not(:disabled),
+.choose:focus-visible {
+  color: var(--ink);
+}
+.choose:disabled {
+  cursor: not-allowed;
+  font: 500 11px var(--font-mono);
+  letter-spacing: 0.12em;
+}
+.tg {
+  grid-area: tg;
+  position: relative;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dim);
+  cursor: pointer;
+}
+.tg:hover,
+.tg:focus-visible {
+  color: var(--ink);
+}
+.tg::before,
+.tg::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 14px;
+  height: 1.5px;
+  margin: -0.75px 0 0 -7px;
+  background: currentColor;
+  transition: transform 0.3s;
+}
+.tg::after {
+  transform: rotate(90deg);
+}
+.row.open .tg::after {
+  transform: none;
+}
+.det {
+  grid-area: det;
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.35s;
+}
+.row.open .det {
+  grid-template-rows: 1fr;
+}
+.det-in {
+  min-height: 0;
+  overflow: hidden;
+}
+.det-g {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 20px 32px;
+  padding: 24px 0 8px;
+}
+.det-c {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.eqi {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.det-pb {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--warn-tint);
+  font: 500 11px var(--font-mono);
+  letter-spacing: 0.1em;
+  color: var(--hl-text);
+}
+.dl-t,
+.dl {
+  display: grid;
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+}
+.dl-t {
+  height: 14px;
+}
+.dl-t span {
+  grid-row: 1;
+  justify-self: center;
+  font: 500 10px var(--font-mono);
+  color: var(--accent-text);
+  white-space: nowrap;
+}
+.dl-t span.x {
+  color: var(--dim);
+}
+.dl {
+  height: 12px;
+  border-radius: 4px;
+  background: var(--inset);
+}
+.dl i {
+  grid-row: 1;
+  border-radius: 4px;
+  background: var(--booked);
+}
+.dl i.q {
+  background: var(--accent);
+}
+.dl i.q.x {
+  background: var(--busy);
+  border: 1px solid var(--line-strong);
+}
+.dl-ax {
+  display: flex;
+  justify-content: space-between;
+  font: 500 9px var(--font-mono);
+  color: var(--dim);
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding: 16px 8px 0;
+  letter-spacing: 0.1em;
+}
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.legend i {
+  width: 20px;
+  height: 10px;
+  border-radius: 4px;
+  background: var(--inset);
+}
+.legend i.b {
+  background: var(--booked);
+}
+.legend i.q {
+  background: var(--accent);
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (max-width: 899px) {
+  .rows-h,
+  .r-eq {
+    display: none;
+  }
+  .row {
+    grid-template-columns: 24px minmax(0, 1fr) 64px 44px;
+    grid-template-areas:
+      'ix code cap tg'
+      '. nm nm nm'
+      '. ch ch ch'
+      '. det det det';
+    gap: 8px;
+    padding: 16px 0 16px 4px;
+  }
+  .r-code {
+    font-size: 32px;
+  }
+  .choose {
+    justify-self: start;
+  }
+  .det-g {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .row,
+  .det,
+  .tg::after {
+    animation: none;
+    transition: none;
+  }
+}

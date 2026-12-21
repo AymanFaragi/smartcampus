@@ -48,7 +48,11 @@ export const routes: Routes = [
         title: 'Salle · SmartCampus',
         loadComponent: () => import('./pages/room-detail/room-detail').then((m) => m.RoomDetail),
       },
-      page('reserver', 'Réserver', { kicker: 'Réservation', title: 'Réserver une salle' }),
+      {
+        path: 'reserver',
+        title: 'Réserver · SmartCampus',
+        loadComponent: () => import('./pages/book/book').then((m) => m.BookRoom),
+      },
       {
         path: 'mes-reservations',
         title: 'Mes réservations · SmartCampus',

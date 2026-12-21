@@ -1,0 +1,224 @@
+:host {
+  display: block;
+}
+.occ {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-top: 48px;
+  padding: 32px;
+  border-radius: 28px;
+  background: var(--tile);
+  border: 1px solid var(--tile-border);
+  box-shadow: inset 0 1px 0 var(--tile-shine);
+}
+.occ-h {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 32px;
+}
+.t {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.lb,
+.occ-f,
+.tt-g {
+  font: 500 10px var(--font-mono);
+  letter-spacing: 0.12em;
+  color: var(--dim);
+}
+.lb {
+  font-size: 11px;
+}
+h2 {
+  font: 300 32px/1.05 var(--font-display);
+  font-stretch: 110%;
+  letter-spacing: -0.03em;
+}
+.dim {
+  color: var(--dim);
+}
+.occ-f {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  letter-spacing: 0.1em;
+}
+.occ-f span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.occ-f i {
+  width: 20px;
+  height: 10px;
+  border-radius: 4px;
+}
+.a,
+.tt-f {
+  background: var(--free);
+}
+.z,
+.tt-b {
+  background: var(--booked);
+}
+.tt-wrap {
+  overflow-x: auto;
+}
+.tt {
+  display: grid;
+  grid-template-columns: 168px repeat(24, minmax(0, 1fr));
+  min-width: 800px;
+}
+.tt-h {
+  grid-row: 1;
+  align-self: end;
+  padding: 0 0 18px 6px;
+  border-left: 1px solid var(--line-strong);
+  font: 500 11px/1 var(--font-mono);
+  color: var(--dim);
+}
+.tt-h.on {
+  color: var(--ink);
+}
+.tt-g {
+  grid-column: 1 / -1;
+  align-self: end;
+  display: flex;
+  gap: 8px;
+  padding-bottom: 8px;
+}
+.tt-g b {
+  font-weight: 500;
+  color: var(--ink);
+}
+.tt-g.busy b {
+  color: var(--dim);
+}
+.tt-sep {
+  grid-column: 1 / -1;
+  align-self: end;
+  height: 1px;
+  background: var(--line);
+}
+.tt-lb {
+  z-index: 1;
+  grid-column: 1;
+  align-self: center;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding-right: 16px;
+  white-space: nowrap;
+  animation: fade 0.4s ease-out both;
+}
+.tt-lb b {
+  font: 300 20px/1 var(--font-display);
+  font-stretch: 110%;
+  letter-spacing: -0.02em;
+}
+.tt-lb small {
+  margin-left: auto;
+  font: 500 10px var(--font-mono);
+  color: var(--dim);
+}
+.tt-lb.off b {
+  color: var(--dim);
+}
+.tt-b,
+.tt-f {
+  align-self: center;
+  height: 20px;
+  margin: 0 2px;
+  border-radius: 6px;
+  transform-origin: left center;
+  animation: grow 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.tt-b {
+  z-index: 2;
+}
+.tt-b.off {
+  opacity: 0.55;
+}
+.tt-f {
+  z-index: 3;
+}
+.tt-rng {
+  z-index: 2;
+  grid-row: 1;
+  align-self: end;
+  height: 4px;
+  margin: 0 2px 6px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.tt-chip {
+  z-index: 3;
+  grid-row: 1;
+  justify-self: center;
+  align-self: start;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font: 500 11px var(--font-mono);
+  white-space: nowrap;
+}
+.tt-hit {
+  z-index: 4;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+.tt-hit:hover:not(:disabled),
+.tt-hit:focus-visible {
+  background: var(--hover);
+}
+.tt-hit:disabled {
+  cursor: not-allowed;
+}
+.tt-past {
+  z-index: 5;
+  background: var(--bg);
+  opacity: 0.6;
+  pointer-events: none;
+}
+.none {
+  padding: 24px 0 8px;
+  color: var(--muted);
+}
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+}
+@media (max-width: 899px) {
+  .occ {
+    margin-top: 32px;
+    padding: 20px 16px;
+    border-radius: 20px;
+  }
+  h2 {
+    font-size: 26px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tt-b,
+  .tt-f,
+  .tt-lb {
+    animation: none;
+  }
+}
