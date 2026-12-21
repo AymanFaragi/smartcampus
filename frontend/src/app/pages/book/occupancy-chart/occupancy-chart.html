@@ -1,0 +1,99 @@
+<section class="occ" aria-labelledby="occ-title">
+  <div class="occ-h">
+    <div class="t">
+      <span class="lb">{{ dayLabel() }} · {{ poolLabel() }}</span>
+      <h2 id="occ-title">
+        {{ title().main }} <span class="dim">{{ title().sub }}</span>
+      </h2>
+    </div>
+    <div class="occ-f" aria-hidden="true">
+      <span><i class="a"></i>LIBRE SUR VOTRE CRÉNEAU</span
+      ><span><i class="z"></i>DÉJÀ RÉSERVÉ</span>
+    </div>
+  </div>
+
+  @if (rows().length) {
+    <div class="tt-wrap">
+      <div
+        class="tt"
+        [style.grid-template-rows]="template()"
+        role="group"
+        aria-label="Occupation des salles de 8 h à 20 h. Touchez une demi-heure pour y déplacer le créneau."
+      >
+        @for (h of hours; track h.slot) {
+          <span
+            class="tt-h"
+            [class.on]="isOn(h.slot)"
+            [style.grid-column]="h.col"
+            aria-hidden="true"
+            >{{ h.label }}</span
+          >
+        }
+        @if (valid()) {
+          <span class="tt-chip" [style.grid-column]="band()" aria-hidden="true">{{
+            bandLabel()
+          }}</span>
+          <span class="tt-rng" [style.grid-column]="band()" aria-hidden="true"></span>
+        }
+        @for (r of rows(); track r.key) {
+          @if (r.kind === 'group') {
+            <span class="tt-g" [class.busy]="r.busy" [style.grid-row]="r.row"
+              ><b>{{ r.n }}</b
+              >{{ r.label }}</span
+            >
+          } @else {
+            <span class="tt-sep" [style.grid-row]="r.row" aria-hidden="true"></span>
+            <span
+              class="tt-lb"
+              [class.off]="!r.free"
+              [style.grid-row]="r.row"
+              [style.animation-delay.ms]="r.delay"
+              ><b>{{ r.room.code }}</b
+              ><small>{{ r.room.capacity }} PL.</small></span
+            >
+            @for (b of r.busy; track $index) {
+              <span
+                class="tt-b"
+                [class.off]="!r.free"
+                [style.grid-row]="r.row"
+                [style.grid-column]="b"
+                [style.animation-delay.ms]="r.delay"
+                aria-hidden="true"
+              ></span>
+            }
+            @if (r.free && valid()) {
+              <span
+                class="tt-f"
+                [style.grid-row]="r.row"
+                [style.grid-column]="band()"
+                [style.animation-delay.ms]="r.delay + 180"
+                aria-hidden="true"
+              ></span>
+            }
+          }
+        }
+        @for (c of hits(); track c.slot) {
+          <button
+            class="tt-hit"
+            type="button"
+            [style.grid-row]="hitRows()"
+            [style.grid-column]="c.col"
+            [disabled]="c.off"
+            [attr.aria-label]="c.aria"
+            (click)="pick.emit(c.slot)"
+          ></button>
+        }
+        @if (firstFree() > 0) {
+          <span
+            class="tt-past"
+            [style.grid-row]="hitRows()"
+            [style.grid-column]="pastCol()"
+            aria-hidden="true"
+          ></span>
+        }
+      </div>
+    </div>
+  } @else {
+    <p class="none">Aucune salle ne correspond à ces critères.</p>
+  }
+</section>

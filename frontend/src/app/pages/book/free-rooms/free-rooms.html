@@ -1,0 +1,115 @@
+<div class="lst-h">
+  <b>{{ countLabel() }}</b><span>TRIÉES PAR CAPACITÉ LA PLUS PROCHE</span>
+</div>
+<div class="rows-h" aria-hidden="true">
+  <span></span><span>SALLE</span><span></span><span>ÉQUIP.</span><span>PLACES</span>
+</div>
+<div class="rows">
+  @for (r of rows(); track r.room.id) {
+    <article
+      class="row"
+      [class.sel]="r.selected"
+      [class.gone]="r.gone"
+      [class.open]="open() === r.room.id"
+      [style.animation-delay.ms]="r.delay"
+    >
+      <span class="ix">{{ r.ix }}</span>
+      <span class="r-code">{{ r.room.code }}</span>
+      <span class="r-nm"
+        ><b>{{ r.room.name }}</b
+        ><span
+          >{{ r.loc }}
+          @if (r.problem && !r.gone) {
+            <span class="pb">{{ r.problem }}</span>
+          }
+        </span></span
+      >
+      <span class="r-eq" [attr.title]="r.equipmentTitle" [attr.aria-label]="r.equipmentTitle">
+        @for (e of r.equipment; track e.kind) {
+          <app-equipment-icon [kind]="e.kind" [size]="16" />
+        }
+      </span>
+      <span
+        class="r-cap"
+        [attr.aria-label]="r.room.capacity + ' places, ' + people() + ' personnes'"
+        ><span
+          ><b>{{ r.room.capacity }}</b
+          >PL.</span
+        ><i aria-hidden="true"><em [style.width.%]="r.fit"></em></i
+      ></span>
+      <button
+        class="choose"
+        type="button"
+        [disabled]="r.gone"
+        [attr.aria-pressed]="r.selected"
+        [attr.aria-label]="'Choisir ' + r.room.code + ', ' + r.room.name"
+        (click)="pick(r.room.id)"
+      >
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M5 12.5l4.5 4.5L19 7.5" /></svg
+        >{{ r.button }}
+      </button>
+      <button
+        class="tg"
+        type="button"
+        [attr.aria-expanded]="open() === r.room.id"
+        [attr.aria-label]="
+          (open() === r.room.id ? 'Masquer' : 'Afficher') + ' les détails de ' + r.room.code
+        "
+        (click)="toggle(r.room.id)"
+      ></button>
+      <div class="det" [attr.aria-hidden]="open() !== r.room.id">
+        <div class="det-in">
+          <div class="det-g">
+            <div class="det-c">
+              <span class="lb">ÉQUIPEMENTS</span>
+              @for (e of r.equipment; track e.kind) {
+                <span class="eqi"
+                  ><app-equipment-icon [kind]="e.kind" [size]="18" />{{ e.name }}</span
+                >
+              } @empty {
+                <span class="eqi">Aucun équipement</span>
+              }
+            </div>
+            <div class="det-c">
+              <span class="lb">JOURNÉE · {{ r.dayFree }}</span>
+              <span class="dl-t" aria-hidden="true"
+                ><span [class.x]="r.taken" [style.grid-column]="r.slotCol">{{
+                  slotLabel()
+                }}</span></span
+              >
+              <span class="dl">
+                @for (s of r.segments; track $index) {
+                  <i [style.grid-column]="s"></i>
+                }
+                <i class="q" [class.x]="r.taken" [style.grid-column]="r.slotCol"></i>
+              </span>
+              <span class="dl-ax" aria-hidden="true"
+                ><span>08H</span><span>12H</span><span>16H</span><span>20H</span></span
+              >
+            </div>
+            @if (r.problem && !r.gone) {
+              <p class="det-pb">
+                {{ r.problem }} SIGNALÉ{{ r.room.openIncidents > 1 ? 'S' : '' }} DANS CETTE SALLE
+              </p>
+            }
+          </div>
+        </div>
+      </div>
+    </article>
+  }
+</div>
+<div class="legend" aria-hidden="true">
+  <span><i class="b"></i>DÉJÀ RÉSERVÉ</span><span><i class="q"></i>VOTRE CRÉNEAU</span
+  ><span><i></i>LIBRE</span>
+</div>
