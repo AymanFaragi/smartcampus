@@ -40,7 +40,7 @@ pipeline {
                 TF_VERSION = '1.17.3'
             }
             steps {
-                // Installe Terraform au premier passage si l'agent ne l'a pas
+       
                 sh '''
                     tf_dir="$HOME/.terraform-bin/$TF_VERSION"
                     if [ ! -x "$tf_dir/terraform" ]; then
