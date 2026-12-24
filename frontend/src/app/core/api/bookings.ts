@@ -48,6 +48,10 @@ export class BookingsApi {
     return this.http.get<Booking[]>('/api/bookings/me');
   }
 
+  all(): Observable<Booking[]> {
+    return this.http.get<Booking[]>('/api/bookings');
+  }
+
   book(request: BookingRequest): Observable<Booking> {
     return this.http.post<Booking>('/api/bookings', request);
   }

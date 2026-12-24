@@ -20,6 +20,11 @@ export const ADMIN_LINKS = [
     description: 'Créer, modifier et désactiver des salles',
   },
   {
+    path: '/admin/reservations',
+    label: 'Réservations',
+    description: 'Consulter et annuler les réservations',
+  },
+  {
     path: '/admin/signalements',
     label: 'Signalements',
     description: 'Traiter les problèmes signalés',

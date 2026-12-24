@@ -249,7 +249,7 @@ export class MyBookings {
   }
 }
 
-function cancelMessage(error: unknown): string {
+export function cancelMessage(error: unknown): string {
   if (error instanceof HttpErrorResponse && error.status === 409) {
     return error.error?.detail === 'Réservation déjà annulée'
       ? 'Cette réservation est déjà annulée.'

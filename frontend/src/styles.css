@@ -331,6 +331,7 @@
     app-report-incident,
     app-my-incidents,
     app-admin-incidents,
+    app-admin-bookings,
     app-book-room
   ) {
     .empty {
@@ -551,7 +552,13 @@
     }
   }
   [data-theme='clair']
-    :is(app-my-bookings, app-report-incident, app-my-incidents, app-admin-incidents)
+    :is(
+      app-my-bookings,
+      app-report-incident,
+      app-my-incidents,
+      app-admin-incidents,
+      app-admin-bookings
+    )
     .scrim {
     background: rgba(39, 39, 39, 0.28);
   }
@@ -568,6 +575,7 @@
         app-report-incident,
         app-my-incidents,
         app-admin-incidents,
+        app-admin-bookings,
         app-book-room
       )
       .dlg {
