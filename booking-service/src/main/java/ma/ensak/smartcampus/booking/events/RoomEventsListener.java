@@ -9,6 +9,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import ma.ensak.smartcampus.booking.booking.BookingService;
 import ma.ensak.smartcampus.common.events.EventEnvelope;
 import ma.ensak.smartcampus.common.events.EventQueues;
 import ma.ensak.smartcampus.common.events.Events;
@@ -23,9 +24,11 @@ public class RoomEventsListener {
     private static final Logger log = LoggerFactory.getLogger(RoomEventsListener.class);
 
     private final ProcessedEventStore processedEvents;
+    private final BookingService bookings;
 
-    public RoomEventsListener(ProcessedEventStore processedEvents) {
+    public RoomEventsListener(ProcessedEventStore processedEvents, BookingService bookings) {
         this.processedEvents = processedEvents;
+        this.bookings = bookings;
     }
 
     @RabbitListener(queues = QUEUE)
@@ -39,7 +42,8 @@ public class RoomEventsListener {
             log.info("Événement déjà traité, ignoré : {}", event.eventId());
             return false;
         }
-        log.info("Salle désactivée reçue : {} ({})", event.data().roomCode(), event.data().roomId());
+        int cancelled = bookings.cancelUpcomingOfRoom(event.data().roomId());
+        log.info("Salle désactivée : {}, {} réservation(s) annulée(s)", event.data().roomCode(), cancelled);
         return true;
     }
 
