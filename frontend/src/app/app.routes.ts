@@ -86,6 +86,12 @@ export const routes: Routes = [
               import('./pages/admin-rooms/admin-rooms').then((m) => m.AdminRooms),
           },
           {
+            path: 'reservations',
+            title: 'Administration · Réservations · SmartCampus',
+            loadComponent: () =>
+              import('./pages/admin-bookings/admin-bookings').then((m) => m.AdminBookings),
+          },
+          {
             path: 'signalements',
             title: 'Administration · Signalements · SmartCampus',
             loadComponent: () =>
