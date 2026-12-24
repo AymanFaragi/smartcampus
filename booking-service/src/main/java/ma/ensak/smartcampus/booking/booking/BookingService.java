@@ -12,6 +12,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.server.ResponseStatusException;
 
 import ma.ensak.smartcampus.booking.lock.RoomDayLockRepository;
+import ma.ensak.smartcampus.booking.lock.UserLock;
 import ma.ensak.smartcampus.booking.room.RoomClient;
 import ma.ensak.smartcampus.booking.room.RoomInfo;
 import ma.ensak.smartcampus.common.security.CurrentUser;
@@ -23,14 +24,16 @@ public class BookingService {
 
     private final BookingRepository bookings;
     private final RoomDayLockRepository locks;
+    private final UserLock userLock;
     private final RoomClient rooms;
     private final TransactionTemplate transaction;
     private final Clock clock;
 
-    public BookingService(BookingRepository bookings, RoomDayLockRepository locks, RoomClient rooms,
-                          TransactionTemplate transaction, Clock clock) {
+    public BookingService(BookingRepository bookings, RoomDayLockRepository locks, UserLock userLock,
+                          RoomClient rooms, TransactionTemplate transaction, Clock clock) {
         this.bookings = bookings;
         this.locks = locks;
+        this.userLock = userLock;
         this.rooms = rooms;
         this.transaction = transaction;
         this.clock = clock;
@@ -48,14 +51,17 @@ public class BookingService {
         BookingRules.checkCapacity(request.attendees(), room.capacity());
 
         return transaction.execute(status -> {
+            if (STUDENT_ROLE.equals(user.role())) {
+                // Verrou par étudiant : le quota reste juste même s'il réserve deux salles en même temps.
+                userLock.lock(user.id());
+                BookingRules.checkStudentQuota(
+                        bookings.countUpcomingByUser(user.id(), now.toLocalDate(), now.toLocalTime()));
+            }
+
             // Verrou par salle et par jour : deux réservations simultanées passent l'une après l'autre.
             locks.createIfAbsent(room.id(), request.date());
             locks.lock(room.id(), request.date());
 
-            if (STUDENT_ROLE.equals(user.role())) {
-                BookingRules.checkStudentQuota(
-                        bookings.countUpcomingByUser(user.id(), now.toLocalDate(), now.toLocalTime()));
-            }
             boolean taken = bookings.findByRoomIdAndDateAndStatus(room.id(), request.date(), BookingStatus.CONFIRMED)
                     .stream()
                     .anyMatch(existing -> existing.overlaps(request.start(), request.end()));
@@ -95,5 +101,18 @@ public class BookingService {
         boolean own = booking.getUserId().equals(user.id());
         booking.cancel(own ? CancellationReason.USER : CancellationReason.ADMIN, now);
         return booking;
+    }
+
+    /** Annule les réservations à venir d'une salle désactivée et renvoie leur nombre. */
+    @Transactional
+    public int cancelUpcomingOfRoom(Long roomId) {
+        LocalDateTime now = LocalDateTime.now(clock);
+        List<Booking> upcoming = bookings.findByRoomIdAndStatusAndDateGreaterThanEqual(
+                        roomId, BookingStatus.CONFIRMED, now.toLocalDate())
+                .stream()
+                .filter(booking -> booking.isUpcoming(now))
+                .toList();
+        upcoming.forEach(booking -> booking.cancel(CancellationReason.ROOM_DEACTIVATED, now));
+        return upcoming.size();
     }
 }
