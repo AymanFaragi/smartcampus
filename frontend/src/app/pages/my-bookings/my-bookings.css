@@ -410,6 +410,18 @@
   color: var(--ink);
 }
 
+/* fenêtre moyenne : colonnes fixes réduites pour laisser de la place à l'objet */
+@media (min-width: 900px) and (max-width: 1199px) {
+  .rows-h,
+  .row {
+    grid-template-columns: 84px 108px 120px minmax(0, 1fr) 80px 92px 116px 44px;
+    column-gap: 12px;
+  }
+  .reason {
+    white-space: normal;
+  }
+}
+
 /* téléphone */
 @media (max-width: 899px) {
   .tools {
