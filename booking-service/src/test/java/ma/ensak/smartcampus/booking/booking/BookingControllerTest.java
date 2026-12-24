@@ -54,6 +54,7 @@ class BookingControllerTest {
         bookings.deleteAll();
         when(rooms.findRoom(eq(ROOM), any())).thenReturn(Optional.of(new RoomInfo(ROOM, "B-204", 30, true)));
         when(rooms.findRoom(eq(102L), any())).thenReturn(Optional.of(new RoomInfo(102L, "B-205", 30, false)));
+        when(rooms.findRoom(eq(103L), any())).thenReturn(Optional.of(new RoomInfo(103L, "B-206", 30, true)));
         when(rooms.findRoom(eq(999L), any())).thenReturn(Optional.empty());
     }
 
@@ -163,6 +164,34 @@ class BookingControllerTest {
         } finally {
             pool.shutdownNow();
         }
+    }
+
+    @Test
+    void etudiant_deuxSallesEnMemeTemps_quotaRespecte() throws Exception {
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        try {
+            for (int round = 0; round < 20; round++) {
+                bookings.deleteAll();
+                String token = student(21);
+                book(token, ROOM, "2026-12-08", "10:00", "11:00", 5).andExpect(status().isCreated());
+                book(token, ROOM, "2026-12-09", "10:00", "11:00", 5).andExpect(status().isCreated());
+
+                CountDownLatch start = new CountDownLatch(1);
+                Future<Integer> first = pool.submit(() -> bookAfter(start, token, ROOM));
+                Future<Integer> second = pool.submit(() -> bookAfter(start, token, 103L));
+                start.countDown();
+
+                assertThat(new int[] {first.get(), second.get()}).containsExactlyInAnyOrder(201, 409);
+                assertThat(bookings.findAll()).hasSize(3);
+            }
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    private int bookAfter(CountDownLatch start, String token, long roomId) throws Exception {
+        start.await();
+        return book(token, roomId, "2026-12-10", "10:00", "11:00", 5).andReturn().getResponse().getStatus();
     }
 
     private org.springframework.test.web.servlet.ResultActions book(String token, long roomId, String date,
