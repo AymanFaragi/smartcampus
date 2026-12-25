@@ -33,7 +33,7 @@ export const ADMIN_LINKS = [
   {
     path: '/admin/securite',
     label: 'Journal de sécurité',
-    description: 'Comptes verrouillés après trois échecs',
+    description: 'Échecs de connexion et verrouillages',
   },
 ];
 

@@ -1,14 +1,14 @@
 package ma.ensak.smartcampus.auth.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -19,6 +19,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import ma.ensak.smartcampus.auth.entity.Role;
 import ma.ensak.smartcampus.auth.entity.SecurityEvent;
+import ma.ensak.smartcampus.auth.entity.SecurityEventType;
 import ma.ensak.smartcampus.auth.entity.User;
 import ma.ensak.smartcampus.auth.repository.SecurityEventRepository;
 import ma.ensak.smartcampus.auth.repository.UserRepository;
@@ -43,13 +44,20 @@ class LoginAttemptServiceTest {
         user = new User("etudiant@usms.ac.ma", "$2a$hash", Role.ETUDIANT, true);
     }
 
+    private List<SecurityEventType> journalisedTypes(int count) {
+        ArgumentCaptor<SecurityEvent> events = ArgumentCaptor.forClass(SecurityEvent.class);
+        verify(securityEvents, times(count)).save(events.capture());
+        return events.getAllValues().stream().map(SecurityEvent::getType).toList();
+    }
+
     @Test
-    void sousLeSeuil_pasDeJournalisation() {
+    void sousLeSeuil_echecsJournalisesSansVerrouillage() {
         assertThat(loginAttempts.registerFailure(user, "10.0.0.1")).isFalse();
         assertThat(loginAttempts.registerFailure(user, "10.0.0.1")).isFalse();
 
         assertThat(user.getFailedAttempts()).isEqualTo(2);
-        verify(securityEvents, never()).save(any());
+        assertThat(user.getLockedUntil()).isNull();
+        assertThat(journalisedTypes(2)).containsOnly(SecurityEventType.ECHEC_CONNEXION);
     }
 
     @Test
@@ -60,7 +68,8 @@ class LoginAttemptServiceTest {
         assertThat(loginAttempts.registerFailure(user, "10.0.0.1")).isTrue();
 
         ArgumentCaptor<SecurityEvent> event = ArgumentCaptor.forClass(SecurityEvent.class);
-        verify(securityEvents).save(event.capture());
+        verify(securityEvents, times(4)).save(event.capture());
+        assertThat(event.getValue().getType()).isEqualTo(SecurityEventType.VERROUILLAGE);
         assertThat(event.getValue().getEmail()).isEqualTo("etudiant@usms.ac.ma");
         assertThat(event.getValue().getIpAddress()).isEqualTo("10.0.0.1");
     }

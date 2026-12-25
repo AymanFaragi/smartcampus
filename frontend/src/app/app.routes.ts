@@ -1,18 +1,6 @@
 import { Routes } from '@angular/router';
 
 import { authGuard, guestGuard, roleGuard } from './core/auth/guards';
-import { PageInfo } from './pages/placeholder/placeholder';
-
-const placeholder = () => import('./pages/placeholder/placeholder').then((m) => m.Placeholder);
-
-function page(path: string, title: string, info: PageInfo): Routes[number] {
-  return {
-    path,
-    title: `${title} · SmartCampus`,
-    loadComponent: placeholder,
-    data: { page: info },
-  };
-}
 
 export const routes: Routes = [
   {
@@ -97,14 +85,18 @@ export const routes: Routes = [
             loadComponent: () =>
               import('./pages/admin-incidents/admin-incidents').then((m) => m.AdminIncidents),
           },
-          page('comptes', 'Administration', {
-            kicker: 'Administration · Comptes',
-            title: 'Comptes',
-          }),
-          page('securite', 'Administration', {
-            kicker: 'Administration · Journal de sécurité',
-            title: 'Journal de sécurité',
-          }),
+          {
+            path: 'comptes',
+            title: 'Administration · Comptes · SmartCampus',
+            loadComponent: () =>
+              import('./pages/admin-accounts/admin-accounts').then((m) => m.AdminAccounts),
+          },
+          {
+            path: 'securite',
+            title: 'Administration · Journal de sécurité · SmartCampus',
+            loadComponent: () =>
+              import('./pages/admin-security/admin-security').then((m) => m.AdminSecurity),
+          },
         ],
       },
       {

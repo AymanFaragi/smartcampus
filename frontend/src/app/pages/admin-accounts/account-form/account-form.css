@@ -1,0 +1,240 @@
+:host {
+  --warn-tint: rgba(255, 61, 90, 0.1);
+}
+:host-context([data-theme='clair']) {
+  --warn-tint: rgba(175, 27, 63, 0.06);
+}
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(10, 6, 7, 0.55);
+  backdrop-filter: blur(4px);
+}
+.drawer {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 81;
+  width: 480px;
+  max-width: calc(100% - 24px);
+  display: flex;
+  flex-direction: column;
+  border-radius: 28px;
+  background: var(--glass-solid);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.4);
+  animation: in 0.32s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@keyframes in {
+  from {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+}
+.dr-h,
+.dr-f {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 28px 28px 20px;
+  border-bottom: 1px solid var(--line);
+}
+.k,
+.f-l {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font: 500 10px var(--font-mono);
+  letter-spacing: 0.12em;
+  color: var(--dim);
+}
+.k {
+  margin-bottom: 8px;
+}
+.f-l.bad {
+  color: var(--hl-text);
+}
+h2 {
+  font: 300 34px/1 var(--font-display);
+  font-stretch: 110%;
+  letter-spacing: -0.03em;
+}
+.x {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: var(--dim);
+  cursor: pointer;
+}
+.x:hover,
+.x:focus-visible {
+  color: var(--ink);
+}
+.x::before,
+.x::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 16px;
+  height: 1.5px;
+  margin: -0.75px 0 0 -8px;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+.x::after {
+  transform: rotate(-45deg);
+}
+.dr-b {
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 24px 28px;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.in {
+  width: 100%;
+  height: 52px;
+  border-radius: 16px;
+  border: 1px solid var(--tile-border);
+  background: var(--inset);
+  color: var(--ink);
+}
+.in {
+  padding: 0 18px;
+  font: 400 16px var(--font-sans);
+}
+.in::placeholder {
+  color: var(--dim);
+}
+.in:hover,
+.in:focus {
+  border-color: var(--line-strong);
+}
+.in.bad {
+  border-color: var(--hl);
+  background: var(--warn-tint);
+}
+.f-err {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--hl-text);
+}
+.f-err::before {
+  content: '';
+  flex: none;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--hl);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chip {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--tile-border);
+  background: none;
+  color: var(--muted);
+  font: 500 13px var(--font-sans);
+  cursor: pointer;
+}
+.chip:hover,
+.chip:focus-visible {
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+.chip.sel {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.dr-f {
+  align-items: center;
+  padding: 20px 28px 24px;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+.save {
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: 300 28px/1 var(--font-display);
+  font-stretch: 112%;
+  letter-spacing: -0.03em;
+  color: var(--dim);
+}
+.save:hover,
+.save:focus-visible {
+  color: var(--ink);
+}
+.save:disabled {
+  opacity: 0.4;
+}
+.ghost {
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: none;
+  color: var(--muted);
+  font: 500 14px var(--font-sans);
+  cursor: pointer;
+}
+.ghost:hover,
+.ghost:focus-visible {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+@media (max-width: 899px) {
+  .drawer {
+    top: auto;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    width: auto;
+    max-height: 88%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drawer {
+    animation: none;
+  }
+}
+.pw {
+  display: flex;
+  gap: 20px;
+}
+.pw button {
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: 500 13px var(--font-sans);
+  cursor: pointer;
+}
+.pw button:hover,
+.pw button:focus-visible {
+  color: var(--ink);
+}

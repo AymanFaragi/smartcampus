@@ -198,6 +198,7 @@ describe('Dashboard', () => {
       active: true,
       failedAttempts: 3,
       lockedUntil: '2026-11-30T10:45:00',
+      lastLoginAt: null,
     };
     await flush('/api/bookings/me', []);
     await flush('/api/incidents/me', []);

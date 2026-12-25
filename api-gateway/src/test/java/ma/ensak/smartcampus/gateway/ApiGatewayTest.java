@@ -184,6 +184,17 @@ class ApiGatewayTest {
     }
 
     @Test
+    void adresseDuClient_transmiseAuService() {
+        client.post().uri("/api/auth/login").contentType(MediaType.APPLICATION_JSON).bodyValue("{}")
+                .header("X-Forwarded-For", "41.250.1.2")
+                .exchange()
+                .expectStatus().isOk();
+
+        assertThat(header("/api/auth/login", "X-Forwarded-For")).singleElement().asString()
+                .startsWith("41.250.1.2,");
+    }
+
+    @Test
     void chaqueServiceAUneRoute() {
         String token = validToken();
         for (String path : List.of("/api/auth/me", "/api/rooms/1", "/api/bookings/me", "/api/incidents/me")) {

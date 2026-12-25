@@ -90,6 +90,15 @@ public class User {
         failedAttempts = 0;
     }
 
+    public void unlock() {
+        lockedUntil = null;
+        failedAttempts = 0;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
+    }
+
     public int registerFailedAttempt() {
         return ++failedAttempts;
     }
