@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
+import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
@@ -12,6 +14,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import ma.ensak.smartcampus.auth.entity.Role;
+import ma.ensak.smartcampus.auth.entity.SecurityEvent;
+import ma.ensak.smartcampus.auth.entity.SecurityEventType;
 import ma.ensak.smartcampus.auth.entity.User;
 import ma.ensak.smartcampus.auth.repository.SecurityEventRepository;
 import ma.ensak.smartcampus.auth.repository.UserRepository;
@@ -83,18 +87,36 @@ class LoginServiceTest {
     }
 
     @Test
-    void troisEchecs_evenementJournalise() {
+    void troisEchecs_echecsPuisVerrouillageJournalises() {
         String email = newAccount(true);
         loginService.authenticate(email, "x", IP);
         loginService.authenticate(email, "x", IP);
         assertThat(loginService.authenticate(email, "x", IP)).isEqualTo(LoginResult.ACCOUNT_LOCKED);
 
         assertThat(securityEvents.findByEmailIgnoreCase(email))
-                .singleElement()
-                .satisfies(event -> {
+                .hasSize(4)
+                .allSatisfy(event -> {
                     assertThat(event.getIpAddress()).isEqualTo(IP);
                     assertThat(event.getOccurredAt()).isNotNull();
-                });
+                })
+                .extracting(SecurityEvent::getType)
+                .containsOnlyOnce(SecurityEventType.VERROUILLAGE);
+    }
+
+    @Test
+    void echecsSansCompteUtilisable_journalises() {
+        String unknown = "Inconnu-" + UUID.randomUUID() + "@usms.ac.ma";
+        String inactive = newAccount(false);
+        loginService.authenticate(unknown, "x", IP);
+        loginService.authenticate(inactive, "Secret123", IP);
+
+        for (String email : List.of(unknown, inactive)) {
+            assertThat(securityEvents.findByEmailIgnoreCase(email)).singleElement()
+                    .satisfies(event -> {
+                        assertThat(event.getType()).isEqualTo(SecurityEventType.ECHEC_CONNEXION);
+                        assertThat(event.getEmail()).isEqualTo(email.toLowerCase(Locale.ROOT));
+                    });
+        }
     }
 
     @Test

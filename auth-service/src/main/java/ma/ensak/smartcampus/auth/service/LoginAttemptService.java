@@ -9,6 +9,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import ma.ensak.smartcampus.auth.entity.SecurityEvent;
+import ma.ensak.smartcampus.auth.entity.SecurityEventType;
 import ma.ensak.smartcampus.auth.entity.User;
 import ma.ensak.smartcampus.auth.repository.SecurityEventRepository;
 import ma.ensak.smartcampus.auth.repository.UserRepository;
@@ -30,16 +31,21 @@ public class LoginAttemptService {
         this.clock = clock;
     }
 
+    /** Journalise un échec, sans toucher au compteur (compte inconnu, désactivé ou déjà verrouillé). */
+    public void recordFailure(String email, String ipAddress) {
+        journal(SecurityEventType.ECHEC_CONNEXION, email, ipAddress);
+    }
+
     public boolean registerFailure(User user, String ipAddress) {
+        recordFailure(user.getEmail(), ipAddress);
         int failedAttempts = user.registerFailedAttempt();
         if (failedAttempts < MAX_ATTEMPTS) {
             users.save(user);
             return false;
         }
-        LocalDateTime now = LocalDateTime.now(clock);
-        user.lockUntil(now.plus(LOCK_DURATION));
+        user.lockUntil(LocalDateTime.now(clock).plus(LOCK_DURATION));
         users.save(user);
-        securityEvents.save(new SecurityEvent(now, user.getEmail(), ipAddress));
+        journal(SecurityEventType.VERROUILLAGE, user.getEmail(), ipAddress);
         log.warn("[SECURITY] {} échecs consécutifs pour {} depuis {}", failedAttempts, user.getEmail(), ipAddress);
         return true;
     }
@@ -47,5 +53,9 @@ public class LoginAttemptService {
     public void registerSuccess(User user) {
         user.registerSuccessfulLogin(LocalDateTime.now(clock));
         users.save(user);
+    }
+
+    private void journal(SecurityEventType type, String email, String ipAddress) {
+        securityEvents.save(new SecurityEvent(type, LocalDateTime.now(clock), email, ipAddress));
     }
 }

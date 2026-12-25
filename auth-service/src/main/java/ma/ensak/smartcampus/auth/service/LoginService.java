@@ -43,12 +43,15 @@ public class LoginService {
 
         User user = users.findByEmailIgnoreCase(email).orElse(null);
         if (user == null) {
+            loginAttempts.recordFailure(email.toLowerCase(Locale.ROOT), ipAddress);
             return LoginOutcome.failure(LoginResult.INVALID_CREDENTIALS);
         }
         if (!user.isActive()) {
+            loginAttempts.recordFailure(user.getEmail(), ipAddress);
             return LoginOutcome.failure(LoginResult.INACTIVE_ACCOUNT);
         }
         if (user.isLockedAt(LocalDateTime.now(clock))) {
+            loginAttempts.recordFailure(user.getEmail(), ipAddress);
             return LoginOutcome.failure(LoginResult.ACCOUNT_LOCKED);
         }
 
