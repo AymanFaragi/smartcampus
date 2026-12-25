@@ -1,0 +1,164 @@
+<header class="head">
+  <p class="kicker mb-4">Administration · Journal de sécurité</p>
+  <h1 class="page-title">Journal de sécurité.</h1>
+</header>
+
+<nav class="atabs" aria-label="Administration">
+  <a routerLink="/admin/salles">SALLES</a>
+  <a routerLink="/admin/reservations">RÉSERVATIONS</a>
+  <a routerLink="/admin/signalements">SIGNALEMENTS</a>
+  <a routerLink="/admin/comptes">COMPTES</a>
+  <a class="on" routerLink="/admin/securite" aria-current="page">JOURNAL DE SÉCURITÉ</a>
+</nav>
+
+<div class="filters" role="search">
+  <label class="search">
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      aria-hidden="true"
+    >
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="M20 20l-4.2-4.2" />
+    </svg>
+    <input
+      #box
+      type="search"
+      aria-label="Rechercher par e-mail"
+      placeholder="Adresse e-mail"
+      (input)="searchEmail(box.value)"
+    />
+  </label>
+  <div class="seg" role="radiogroup" aria-label="Événement">
+    @for (f of types; track f.key) {
+      <button
+        type="button"
+        role="radio"
+        [class.on]="search().type === f.key"
+        [attr.aria-checked]="search().type === f.key"
+        (click)="setType(f.key)"
+      >
+        {{ f.label }}
+      </button>
+    }
+  </div>
+</div>
+
+@if (result(); as r) {
+  <p class="count">
+    <span
+      ><b>{{ r.total }}</b> ÉVÉNEMENT{{ r.total > 1 ? 'S' : '' }}</span
+    >
+    <span>DU PLUS RÉCENT AU PLUS ANCIEN</span>
+  </p>
+}
+
+<div class="rows-h" aria-hidden="true">
+  <span>DATE</span><span>E-MAIL</span><span>ADRESSE IP</span><span>ÉVÉNEMENT</span><span></span>
+</div>
+<div class="rows">
+  @switch (state().kind) {
+    @case ('loading') {
+      <p class="none" aria-busy="true">Chargement du journal…</p>
+    }
+    @case ('error') {
+      <p class="none">
+        Impossible de charger le journal.
+        <button class="act" type="button" (click)="reload()">Réessayer</button>
+      </p>
+    }
+    @default {
+      @for (r of rows(); track r.event.id) {
+        <article class="row">
+          <span class="mono">{{ r.at }}</span>
+          <span class="em">{{ r.event.email }}</span>
+          <span class="mono">{{ r.event.ipAddress ?? '—' }}</span>
+          @if (r.event.type === 'VERROUILLAGE') {
+            <span class="st hot">VERROUILLAGE</span>
+          } @else {
+            <span class="st">ÉCHEC DE CONNEXION</span>
+          }
+          <span class="acts">
+            @if (r.locked; as account) {
+              <button
+                class="act"
+                type="button"
+                [attr.aria-label]="'Déverrouiller ' + account.email"
+                (click)="ask(account)"
+              >
+                Déverrouiller
+              </button>
+            }
+          </span>
+        </article>
+      } @empty {
+        <p class="none">Aucun événement de sécurité.</p>
+      }
+    }
+  }
+</div>
+
+@if (result(); as r) {
+  @if (r.totalPages > 1) {
+    <nav class="pager" aria-label="Pages du journal">
+      <button class="act" type="button" [disabled]="r.page === 0" (click)="turn(-1)">
+        Plus récents
+      </button>
+      <span>PAGE {{ r.page + 1 }} / {{ r.totalPages }}</span>
+      <button class="act" type="button" [disabled]="r.page + 1 >= r.totalPages" (click)="turn(1)">
+        Plus anciens
+      </button>
+    </nav>
+  }
+}
+
+@if (asking(); as a) {
+  <div class="scrim" (click)="dismiss()">
+    <div
+      class="dlg"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="dlg-t"
+      aria-describedby="dlg-d"
+      (click)="$event.stopPropagation()"
+    >
+      <h2 id="dlg-t">Déverrouiller ce compte ?</h2>
+      <p id="dlg-d">
+        <b>{{ a.email }}</b> pourra se reconnecter tout de suite.
+      </p>
+      @if (dialogError(); as message) {
+        <p class="f-err" role="alert">{{ message }}</p>
+      }
+      <div class="dlg-f">
+        <button class="danger" type="button" [disabled]="busy()" (click)="unlock()">
+          Déverrouiller
+        </button>
+        <button class="ghost" type="button" [disabled]="busy()" (click)="dismiss()">Annuler</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (toast(); as message) {
+  <div class="toast" role="status">
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.6"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+    {{ message }}
+  </div>
+}

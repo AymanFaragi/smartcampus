@@ -1,0 +1,89 @@
+<div class="scrim" aria-hidden="true" (click)="close()"></div>
+<aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="dr-t">
+  <div class="dr-h">
+    <div>
+      <span class="k">NOUVEAU COMPTE</span>
+      <h2 id="dr-t">Créer un compte</h2>
+    </div>
+    <button class="x" type="button" aria-label="Fermer" (click)="close()"></button>
+  </div>
+
+  <form class="dr-b" id="account-form" novalidate (submit)="$event.preventDefault(); save()">
+    <div class="field">
+      <label class="f-l" for="f-email" [class.bad]="error('email')"><span>E-MAIL</span></label>
+      <input
+        #emailIn
+        class="in"
+        id="f-email"
+        type="email"
+        maxlength="255"
+        placeholder="prenom.nom@usms.ac.ma"
+        autocomplete="off"
+        [class.bad]="error('email')"
+        [value]="email()"
+        (input)="setEmail(emailIn.value)"
+      />
+      @if (error('email'); as message) {
+        <p class="f-err" role="alert">{{ message }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <label class="f-l" for="f-password" [class.bad]="error('password')"
+        ><span>MOT DE PASSE</span><span>8 CARACTÈRES, LETTRE ET CHIFFRE</span></label
+      >
+      <input
+        #passwordIn
+        class="in"
+        id="f-password"
+        [type]="visible() ? 'text' : 'password'"
+        maxlength="72"
+        autocomplete="new-password"
+        [class.bad]="error('password')"
+        [value]="password()"
+        (input)="setPassword(passwordIn.value)"
+      />
+      <div class="pw">
+        <button type="button" (click)="generate()">Générer</button>
+        <button type="button" [attr.aria-pressed]="visible()" (click)="visible.set(!visible())">
+          {{ visible() ? 'Masquer' : 'Afficher' }}
+        </button>
+      </div>
+      @if (error('password'); as message) {
+        <p class="f-err" role="alert">{{ message }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <span class="f-l" id="l-role">RÔLE</span>
+      <div class="chips" role="radiogroup" aria-labelledby="l-role">
+        @for (r of roles; track r[0]) {
+          <button
+            class="chip"
+            type="button"
+            role="radio"
+            [class.sel]="role() === r[0]"
+            [attr.aria-checked]="role() === r[0]"
+            (click)="role.set(r[0])"
+          >
+            {{ r[1] }}
+          </button>
+        }
+      </div>
+      @if (error('role'); as message) {
+        <p class="f-err" role="alert">{{ message }}</p>
+      }
+    </div>
+
+    @if (failure(); as message) {
+      <p class="f-err" role="alert">{{ message }}</p>
+    }
+  </form>
+
+  <div class="dr-f">
+    <button class="save" type="submit" form="account-form" [disabled]="saving()">
+      {{ saving() ? 'Création…' : 'Créer' }}
+    </button>
+    <button class="ghost" type="button" [disabled]="saving()" (click)="close()">Annuler</button>
+  </div>
+</aside>

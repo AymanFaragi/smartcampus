@@ -98,6 +98,14 @@ export function longDate(date: Date): string {
   return `${LONG_WEEKDAYS[date.getDay()]} ${date.getDate() === 1 ? '1er' : date.getDate()} ${MONTHS[date.getMonth()]}`;
 }
 
+export function clockTime(date: Date): string {
+  return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+}
+
+export function timestamp(date: Date): string {
+  return `${date.getDate()} ${SHORT_MONTHS[date.getMonth()]} ${date.getFullYear()} · ${clockTime(date)}`;
+}
+
 export function upcoming(bookings: readonly Booking[], now: Date): Booking[] {
   return bookings
     .filter((b) => b.status === 'CONFIRMED' && endOf(b) > now)

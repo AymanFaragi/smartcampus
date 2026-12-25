@@ -332,6 +332,8 @@
     app-my-incidents,
     app-admin-incidents,
     app-admin-bookings,
+    app-admin-accounts,
+    app-admin-security,
     app-book-room
   ) {
     .empty {
@@ -557,7 +559,9 @@
       app-report-incident,
       app-my-incidents,
       app-admin-incidents,
-      app-admin-bookings
+      app-admin-bookings,
+      app-admin-accounts,
+      app-admin-security
     )
     .scrim {
     background: rgba(39, 39, 39, 0.28);
@@ -576,6 +580,8 @@
         app-my-incidents,
         app-admin-incidents,
         app-admin-bookings,
+        app-admin-accounts,
+        app-admin-security,
         app-book-room
       )
       .dlg {

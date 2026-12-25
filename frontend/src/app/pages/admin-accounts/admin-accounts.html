@@ -1,0 +1,214 @@
+<header class="head">
+  <div>
+    <p class="kicker mb-4">Administration · Comptes</p>
+    <h1 class="page-title">Comptes.</h1>
+  </div>
+  <button class="cta" type="button" (click)="creating.set(true)">Nouveau compte</button>
+</header>
+
+<nav class="atabs" aria-label="Administration">
+  <a routerLink="/admin/salles">SALLES</a>
+  <a routerLink="/admin/reservations">RÉSERVATIONS</a>
+  <a routerLink="/admin/signalements">SIGNALEMENTS</a>
+  <a class="on" routerLink="/admin/comptes" aria-current="page">COMPTES</a>
+  <a routerLink="/admin/securite">JOURNAL DE SÉCURITÉ</a>
+</nav>
+
+<div class="filters" role="search">
+  <label class="search">
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      aria-hidden="true"
+    >
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="M20 20l-4.2-4.2" />
+    </svg>
+    <input
+      #search
+      type="search"
+      aria-label="Rechercher un compte"
+      placeholder="Adresse e-mail"
+      [value]="q()"
+      (input)="q.set(search.value)"
+    />
+  </label>
+  <div class="seg" role="radiogroup" aria-label="Rôle">
+    @for (f of roles; track f.key) {
+      <button
+        type="button"
+        role="radio"
+        [class.on]="role() === f.key"
+        [attr.aria-checked]="role() === f.key"
+        (click)="role.set(f.key)"
+      >
+        {{ f.label }}
+      </button>
+    }
+  </div>
+  <div class="seg" role="radiogroup" aria-label="Statut">
+    @for (f of filters; track f.key) {
+      <button
+        type="button"
+        role="radio"
+        [class.on]="filter() === f.key"
+        [attr.aria-checked]="filter() === f.key"
+        (click)="filter.set(f.key)"
+      >
+        {{ f.label }} <span class="n">{{ counts()[f.key] }}</span>
+      </button>
+    }
+  </div>
+</div>
+
+<p class="count">
+  <span
+    ><b>{{ visible().length }}</b> COMPTE{{ visible().length > 1 ? 'S' : '' }} AFFICHÉ{{
+      visible().length > 1 ? 'S' : ''
+    }}</span
+  >
+</p>
+
+<div class="rows-h" aria-hidden="true">
+  <span>E-MAIL</span><span>RÔLE</span><span>STATUT</span><span>DERNIÈRE CONNEXION</span
+  ><span></span>
+</div>
+<div class="rows">
+  @switch (state().kind) {
+    @case ('loading') {
+      <p class="none" aria-busy="true">Chargement des comptes…</p>
+    }
+    @case ('error') {
+      <p class="none">
+        Impossible de charger les comptes.
+        <button class="act" type="button" (click)="reload()">Réessayer</button>
+      </p>
+    }
+    @default {
+      @for (r of visible(); track r.account.id) {
+        <article class="row">
+          <span class="em"
+            >{{ r.account.email }}
+            @if (r.own) {
+              <span class="me">VOUS</span>
+            }
+          </span>
+          <span class="mono">{{ roleLabels[r.account.role] }}</span>
+          @switch (r.status) {
+            @case ('actif') {
+              <span class="st">ACTIF</span>
+            }
+            @case ('verrouille') {
+              <span class="st hot"
+                >VERROUILLÉ<span>JUSQU'À {{ r.until }}</span></span
+              >
+            }
+            @default {
+              <span class="st off">DÉSACTIVÉ</span>
+            }
+          }
+          <span class="mono">{{ r.lastLogin }}</span>
+          <span class="acts">
+            @if (r.status === 'verrouille') {
+              <button
+                class="act"
+                type="button"
+                [attr.aria-label]="'Déverrouiller ' + r.account.email"
+                (click)="ask('deverrouiller', r.account)"
+              >
+                Déverrouiller
+              </button>
+            }
+            @if (r.account.active) {
+              <button
+                class="act"
+                type="button"
+                [disabled]="r.own"
+                [attr.title]="r.own ? 'Vous ne pouvez pas désactiver votre propre compte.' : null"
+                [attr.aria-label]="'Désactiver ' + r.account.email"
+                (click)="ask('desactiver', r.account)"
+              >
+                Désactiver
+              </button>
+            } @else {
+              <button
+                class="act"
+                type="button"
+                [disabled]="busy()"
+                [attr.aria-label]="'Réactiver ' + r.account.email"
+                (click)="reactivate(r.account)"
+              >
+                Réactiver
+              </button>
+            }
+          </span>
+        </article>
+      } @empty {
+        <p class="none">Aucun compte dans cette vue.</p>
+      }
+    }
+  }
+</div>
+
+@if (creating()) {
+  <app-account-form (saved)="created($event)" (closed)="creating.set(false)" />
+}
+
+@if (asking(); as d) {
+  <div class="scrim" (click)="dismiss()">
+    <div
+      class="dlg"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="dlg-t"
+      aria-describedby="dlg-d"
+      (click)="$event.stopPropagation()"
+    >
+      <h2 id="dlg-t">
+        {{ d.kind === 'desactiver' ? 'Désactiver ce compte ?' : 'Déverrouiller ce compte ?' }}
+      </h2>
+      <p id="dlg-d">
+        <b>{{ d.account.email }}</b>
+        @if (d.kind === 'desactiver') {
+          ne pourra plus se connecter. S'il est déjà connecté, sa session peut rester ouverte
+          jusqu'à une heure.
+        } @else {
+          pourra se reconnecter tout de suite.
+        }
+      </p>
+      @if (dialogError(); as message) {
+        <p class="f-err" role="alert">{{ message }}</p>
+      }
+      <div class="dlg-f">
+        <button class="danger" type="button" [disabled]="busy()" (click)="confirm()">
+          {{ d.kind === 'desactiver' ? 'Désactiver' : 'Déverrouiller' }}
+        </button>
+        <button class="ghost" type="button" [disabled]="busy()" (click)="dismiss()">Annuler</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (toast(); as message) {
+  <div class="toast" role="status">
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.6"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+    {{ message }}
+  </div>
+}
