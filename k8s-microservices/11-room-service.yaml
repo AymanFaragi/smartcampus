@@ -1,0 +1,110 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: room-service
+  namespace: smartcampus
+  labels:
+    app: room-service
+    app.kubernetes.io/part-of: smartcampus
+spec:
+  type: ClusterIP
+  selector:
+    app: room-service
+  ports:
+    - port: 80
+      targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: room-service
+  namespace: smartcampus
+  labels:
+    app: room-service
+    app.kubernetes.io/part-of: smartcampus
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: room-service
+  template:
+    metadata:
+      labels:
+        app: room-service
+        app.kubernetes.io/part-of: smartcampus
+    spec:
+      enableServiceLinks: false
+      initContainers:
+        - name: attendre-dependances
+          image: busybox:1.36
+          command: ["sh", "-c", "until nc -z postgres 5432; do echo attente postgres; sleep 2; done && until nc -z rabbitmq 5672; do echo attente rabbitmq; sleep 2; done"]
+      containers:
+        - name: room-service
+          image: smartcampus-room-service:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: smartcampus-secret
+                  key: JWT_SECRET
+            - name: DB_URL
+              value: "jdbc:postgresql://postgres:5432/room_db"
+            - name: DB_USER
+              value: "room_user"
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: smartcampus-secret
+                  key: SERVICES_DB_PASSWORD
+            - name: SEED_DEMO_DATA
+              valueFrom:
+                configMapKeyRef:
+                  name: smartcampus-config
+                  key: SEED_DEMO_DATA
+            - name: RABBITMQ_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: smartcampus-config
+                  key: RABBITMQ_HOST
+            - name: RABBITMQ_USER
+              valueFrom:
+                configMapKeyRef:
+                  name: smartcampus-config
+                  key: RABBITMQ_USER
+            - name: RABBITMQ_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: smartcampus-secret
+                  key: RABBITMQ_PASSWORD
+          startupProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8080
+            initialDelaySeconds: 20
+            timeoutSeconds: 5
+            periodSeconds: 10
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8080
+            timeoutSeconds: 5
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8080
+            timeoutSeconds: 5
+            periodSeconds: 10
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: "150m"
+              memory: "320Mi"
+            limits:
+              cpu: "1"
+              memory: "512Mi"

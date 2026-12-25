@@ -3,6 +3,7 @@ target/
 *.iml
 .vscode/
 .env
+k8s-microservices/01-secret.yaml
 
 # Terraform
 **/.terraform/
