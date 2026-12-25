@@ -1,0 +1,108 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-init
+  namespace: smartcampus
+  labels:
+    app.kubernetes.io/part-of: smartcampus
+data:
+  01-databases.sh: |
+    #!/bin/sh
+    set -eu
+
+    for service in auth room booking incident; do
+      psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname postgres \
+        -v db="${service}_db" -v usr="${service}_user" -v pwd="$SERVICES_DB_PASSWORD" <<'SQL'
+    CREATE USER :"usr" WITH PASSWORD :'pwd';
+    CREATE DATABASE :"db" OWNER :"usr";
+    REVOKE ALL ON DATABASE :"db" FROM PUBLIC;
+    SQL
+    done
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: smartcampus
+  labels:
+    app: postgres
+    app.kubernetes.io/part-of: smartcampus
+spec:
+  type: ClusterIP
+  selector:
+    app: postgres
+  ports:
+    - port: 5432
+      targetPort: 5432
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+  namespace: smartcampus
+  labels:
+    app: postgres
+    app.kubernetes.io/part-of: smartcampus
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+        app.kubernetes.io/part-of: smartcampus
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_USER
+              value: "postgres"
+            - name: PGDATA
+              value: "/var/lib/postgresql/data/pgdata"
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: smartcampus-secret
+                  key: POSTGRES_PASSWORD
+            - name: SERVICES_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: smartcampus-secret
+                  key: SERVICES_DB_PASSWORD
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+            - name: init
+              mountPath: /docker-entrypoint-initdb.d
+              readOnly: true
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "postgres"]
+            timeoutSeconds: 5
+            periodSeconds: 5
+            failureThreshold: 10
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              memory: "512Mi"
+      volumes:
+        - name: init
+          configMap:
+            name: postgres-init
+            defaultMode: 493 # 0755 in octal
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 1Gi
