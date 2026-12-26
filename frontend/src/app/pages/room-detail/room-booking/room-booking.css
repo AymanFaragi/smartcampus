@@ -175,6 +175,11 @@ h2 {
 .cell:focus-visible {
   background: var(--line-strong);
 }
+.cell:disabled {
+  background: var(--inset);
+  opacity: 0.35;
+  cursor: default;
+}
 .cell.in {
   background: var(--range);
   border-radius: 0;

@@ -1,7 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
-import { QuickSearch, defaultDay, firstSlot } from './quick-search';
+import { defaultDay, firstSlot } from '../../../shared/dates';
+import { QuickSearch } from './quick-search';
 
 describe('QuickSearch', () => {
   let fixture: ComponentFixture<QuickSearch>;

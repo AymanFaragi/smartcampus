@@ -2,9 +2,13 @@ import { Component, computed, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { Room } from '../../../core/api/rooms';
+import { defaultDay, firstSlot } from '../../../shared/dates';
 
 const SLOTS = 24;
 const MAX_SLOTS = 8;
+/** Créneau proposé : 10 h à 12 h, ou le premier encore possible aujourd'hui. */
+const DEFAULT_START = 4;
+const DEFAULT_LENGTH = 4;
 const WEEKDAYS = ['DIM', 'LUN', 'MAR', 'MER', 'JEU', 'VEN', 'SAM'];
 const LONG_DAYS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
 const MONTHS = [
@@ -67,15 +71,19 @@ function isoDate(day: Date): string {
 export class RoomBooking {
   readonly room = input.required<Room>();
 
-  protected readonly days = nextDays(new Date()).map((date) => ({
+  private readonly now = new Date();
+  protected readonly days = nextDays(defaultDay(this.now)).map((date) => ({
     date,
     wd: WEEKDAYS[date.getDay()],
     n: date.getDate(),
     aria: `${LONG_DAYS[date.getDay()]} ${date.getDate()} ${MONTHS[date.getMonth()]}`,
   }));
   protected readonly day = signal(0);
-  protected readonly start = signal(4);
-  protected readonly end = signal(8);
+  private readonly minSlot = computed(() =>
+    isoDate(this.days[this.day()].date) === isoDate(this.now) ? firstSlot(this.now) : 0,
+  );
+  protected readonly start = signal(Math.max(DEFAULT_START, this.minSlot()));
+  protected readonly end = signal(Math.min(this.start() + DEFAULT_LENGTH, SLOTS));
   protected readonly mode = signal<'start' | 'end'>('start');
   protected readonly error = signal('');
 
@@ -98,6 +106,7 @@ export class RoomBooking {
           inside,
           first: slot === this.start(),
           last: slot === this.end() - 1,
+          past: slot < this.minSlot(),
           aria: slotTime(slot) + (inside ? ', dans le créneau' : ''),
         };
       }),
@@ -111,6 +120,16 @@ export class RoomBooking {
     debut: this.startTime(),
     fin: this.endTime(),
   }));
+
+  protected pickDay(index: number): void {
+    this.day.set(index);
+    if (this.start() < this.minSlot()) {
+      this.start.set(this.minSlot());
+      this.end.set(Math.min(this.start() + DEFAULT_LENGTH, SLOTS));
+      this.mode.set('start');
+      this.error.set('');
+    }
+  }
 
   protected pick(slot: number): void {
     if (this.mode() === 'start' || slot < this.start()) {

@@ -11,7 +11,16 @@ import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 
 import { slotTime } from '../../room-detail/room-booking/room-booking';
-import { LONG_WEEKDAYS, MONTHS, WEEKDAYS, addDays, isoDate, startOfDay } from '../../../shared/dates';
+import {
+  LONG_WEEKDAYS,
+  MONTHS,
+  WEEKDAYS,
+  addDays,
+  defaultDay,
+  firstSlot,
+  isoDate,
+  startOfDay,
+} from '../../../shared/dates';
 
 const SLOTS = 24;
 const MAX_SLOTS = 8;
@@ -20,19 +29,6 @@ const CAPACITY_STEP = 5;
 const MAX_CAPACITY = 300;
 
 type Menu = 'date' | 'from' | 'to' | null;
-
-export function firstSlot(now: Date): number {
-  const minutes = now.getHours() * 60 + now.getMinutes() - 8 * 60;
-  return Math.max(0, Math.ceil(minutes / 30));
-}
-
-export function defaultDay(now: Date): Date {
-  let day = startOfDay(now);
-  if (firstSlot(now) >= SLOTS) {
-    day = addDays(day, 1);
-  }
-  return day.getDay() === 0 ? addDays(day, 1) : day;
-}
 
 @Component({
   selector: 'app-quick-search',
