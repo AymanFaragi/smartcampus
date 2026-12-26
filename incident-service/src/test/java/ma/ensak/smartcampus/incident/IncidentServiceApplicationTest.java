@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.time.LocalDateTime;
 import java.util.EnumSet;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -33,6 +34,12 @@ class IncidentServiceApplicationTest {
 
     @Autowired
     private EventPublisher eventPublisher;
+
+    // La base H2 est partagée avec les autres classes de test
+    @BeforeEach
+    void setUp() {
+        incidents.deleteAll();
+    }
 
     @Test
     void schemaFlywayConformeAuxEntites_signalementOuvertPrioriteNormale() {
