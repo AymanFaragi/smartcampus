@@ -1,0 +1,24 @@
+---
+microservices_namespace: smartcampus
+microservices_manifests: "{{ playbook_dir }}/../../k8s-microservices"
+
+# Images construites sur le poste par défaut. Pour celles de Docker Hub :
+#   -e microservices_image_prefix=<compte>/ -e microservices_image_tag=<version>
+microservices_image_prefix: ""
+microservices_image_tag: "1.0"
+
+microservices_base:
+  - postgres
+  - rabbitmq
+
+microservices_composants:
+  - { nom: auth-service, fichier: 10-auth-service.yaml }
+  - { nom: room-service, fichier: 11-room-service.yaml }
+  - { nom: booking-service, fichier: 12-booking-service.yaml }
+  - { nom: incident-service, fichier: 13-incident-service.yaml }
+  - { nom: api-gateway, fichier: 20-api-gateway.yaml }
+  - { nom: frontend, fichier: 21-frontend.yaml }
+
+# Un service Java peut mettre plusieurs minutes à démarrer sur une petite machine.
+microservices_essais: 90
+microservices_delai: 10
