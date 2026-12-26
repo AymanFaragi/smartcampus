@@ -1,0 +1,7 @@
+# Copier ce fichier en terraform.tfvars (ignoré par Git), puis remplacer les valeurs
+postgres_password    = "a-remplacer"
+services_db_password = "a-remplacer"
+rabbitmq_password    = "a-remplacer"
+jwt_secret           = "a-remplacer-par-une-longue-valeur-aleatoire"
+admin_email          = ""
+admin_password       = ""
