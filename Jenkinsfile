@@ -85,13 +85,17 @@ pipeline {
 
         stage('Terraform') {
             steps {
-                dir('infra/terraform') {
-                    sh '$HOME/.ci-tools/terraform-$TF_VERSION/terraform fmt -check -diff -recursive'
-                    // Télécharge le provider Docker : on réessaie si le réseau coupe
-                    retry(3) {
-                        sh '$HOME/.ci-tools/terraform-$TF_VERSION/terraform init -backend=false -input=false -no-color'
+                script {
+                    for (dossier in ['infra/terraform', 'infra/terraform-microservices']) {
+                        dir(dossier) {
+                            sh '$HOME/.ci-tools/terraform-$TF_VERSION/terraform fmt -check -diff -recursive'
+                            // Télécharge le provider : on réessaie si le réseau coupe
+                            retry(3) {
+                                sh '$HOME/.ci-tools/terraform-$TF_VERSION/terraform init -backend=false -input=false -no-color'
+                            }
+                            sh '$HOME/.ci-tools/terraform-$TF_VERSION/terraform validate -no-color'
+                        }
                     }
-                    sh '$HOME/.ci-tools/terraform-$TF_VERSION/terraform validate -no-color'
                 }
             }
         }
