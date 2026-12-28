@@ -6,11 +6,12 @@ import {
   LONG_WEEKDAYS,
   WEEKDAYS,
   addDays,
+  defaultDay,
+  firstSlot,
   isoDate,
   parseDate,
   startOfDay,
 } from '../../shared/dates';
-import { defaultDay, firstSlot } from '../dashboard/quick-search/quick-search';
 import { slotTime } from '../room-detail/room-booking/room-booking';
 
 /** Demi-heures de 8 h à 20 h : 0 = 08:00, 24 = 20:00 (fin exclue). */

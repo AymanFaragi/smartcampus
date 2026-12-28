@@ -1,0 +1,34 @@
+---
+- name: Lire la configuration et les secrets
+  kubernetes.core.k8s_info:
+    api_version: v1
+    kind: "{{ item.kind }}"
+    name: "{{ item.name }}"
+    namespace: "{{ microservices_namespace }}"
+  loop:
+    - { kind: ConfigMap, name: smartcampus-config }
+    - { kind: Secret, name: smartcampus-secret }
+  loop_control:
+    label: "{{ item.kind }}/{{ item.name }}"
+  register: microservices_config
+  no_log: true
+
+- name: Arrêter si la base n'existe pas
+  ansible.builtin.assert:
+    that: microservices_config.results | map(attribute='resources') | map('length') | min == 1
+    fail_msg: >-
+      Configuration ou secrets absents du namespace {{ microservices_namespace }} :
+      créer d'abord la base (voir infra/ansible/README.md).
+    quiet: true
+
+- name: Attendre PostgreSQL et RabbitMQ
+  kubernetes.core.k8s_info:
+    api_version: apps/v1
+    kind: StatefulSet
+    name: "{{ item }}"
+    namespace: "{{ microservices_namespace }}"
+  loop: "{{ microservices_base }}"
+  register: microservices_statefulset
+  until: (microservices_statefulset.resources | first | default({})).status.readyReplicas | default(0) >= 1
+  retries: "{{ microservices_essais }}"
+  delay: "{{ microservices_delai }}"

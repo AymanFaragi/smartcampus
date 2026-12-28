@@ -1,0 +1,35 @@
+---
+- name: Appliquer les fichiers Kubernetes
+  kubernetes.core.k8s:
+    state: present
+    apply: true
+    namespace: "{{ microservices_namespace }}"
+    resource_definition: >-
+      {{ lookup('ansible.builtin.file', microservices_manifests ~ '/' ~ item.fichier)
+         | regex_replace('image: smartcampus-([a-z-]+):\S+',
+                         'image: ' ~ microservices_image_prefix ~ 'smartcampus-\1:' ~ microservices_image_tag)
+         | from_yaml_all | list }}
+  loop: "{{ microservices_composants }}"
+  loop_control:
+    label: "{{ item.nom }}"
+
+- name: Attendre que tous les pods soient prêts
+  kubernetes.core.k8s_info:
+    api_version: apps/v1
+    kind: Deployment
+    name: "{{ item.nom }}"
+    namespace: "{{ microservices_namespace }}"
+  loop: "{{ microservices_composants }}"
+  loop_control:
+    label: "{{ item.nom }}"
+  register: microservices_deployment
+  vars:
+    deployment: "{{ microservices_deployment.resources | first }}"
+    voulus: "{{ deployment.spec.replicas | int }}"
+  until:
+    - deployment.status.observedGeneration | default(0) | int >= deployment.metadata.generation | int
+    - deployment.status.updatedReplicas | default(0) | int == voulus | int
+    - deployment.status.readyReplicas | default(0) | int == voulus | int
+    - deployment.status.replicas | default(0) | int == voulus | int
+  retries: "{{ microservices_essais }}"
+  delay: "{{ microservices_delai }}"

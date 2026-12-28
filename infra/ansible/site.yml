@@ -1,0 +1,6 @@
+---
+- name: Déployer les microservices SmartCampus sur Kubernetes
+  hosts: cluster
+  gather_facts: false
+  roles:
+    - microservices

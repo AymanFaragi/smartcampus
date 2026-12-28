@@ -1,0 +1,29 @@
+---
+- name: Trouver un pod du frontend
+  kubernetes.core.k8s_info:
+    api_version: v1
+    kind: Pod
+    namespace: "{{ microservices_namespace }}"
+    label_selectors: app=frontend
+    field_selectors: status.phase=Running
+  register: microservices_frontend
+
+# Depuis le cluster, pour ne pas dépendre de l'adresse de Minikube.
+# 401 sans jeton : la requête a bien traversé Nginx puis la gateway.
+- name: Interroger l'application
+  kubernetes.core.k8s_exec:
+    namespace: "{{ microservices_namespace }}"
+    pod: "{{ microservices_frontend.resources[0].metadata.name }}"
+    container: frontend
+    command: curl -s -o /dev/null -w %{http_code} {{ item.url }}
+  loop:
+    - { nom: page d'accueil, url: "http://frontend:8080/", code: "200" }
+    - { nom: santé de la gateway, url: "http://api-gateway:8080/actuator/health/readiness", code: "200" }
+    - { nom: API sans jeton, url: "http://frontend:8080/api/rooms", code: "401" }
+  loop_control:
+    label: "{{ item.nom }}"
+  register: microservices_reponse
+  until: microservices_reponse.stdout | default('') == item.code
+  retries: 6
+  delay: 5
+  changed_when: false

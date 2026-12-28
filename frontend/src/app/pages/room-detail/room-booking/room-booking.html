@@ -15,7 +15,7 @@
         [class.sel]="day() === i"
         [attr.aria-pressed]="day() === i"
         [attr.aria-label]="d.aria"
-        (click)="day.set(i)"
+        (click)="pickDay(i)"
       >
         <span class="wd">{{ d.wd }}</span><span class="dn">{{ d.n }}</span>
       </button>
@@ -60,6 +60,7 @@
             [class.in]="c.inside"
             [class.first]="c.first"
             [class.last]="c.last"
+            [disabled]="c.past"
             [attr.aria-label]="c.aria"
             [attr.aria-pressed]="c.inside"
             (click)="pick(c.slot)"

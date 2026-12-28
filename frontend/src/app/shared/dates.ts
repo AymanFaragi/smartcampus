@@ -115,3 +115,18 @@ export function upcoming(bookings: readonly Booking[], now: Date): Booking[] {
 export function timeRange(booking: Booking): string {
   return `${shortTime(booking.start)}–${shortTime(booking.end)}`;
 }
+
+/** Première demi-heure encore possible aujourd'hui : 0 = 08:00, 24 = plus rien. */
+export function firstSlot(now: Date): number {
+  const minutes = now.getHours() * 60 + now.getMinutes() - FIRST_HOUR * 60;
+  return Math.max(0, Math.ceil(minutes / 30));
+}
+
+/** Aujourd'hui, ou le jour ouvré suivant si la journée est finie. */
+export function defaultDay(now: Date): Date {
+  let day = startOfDay(now);
+  if (firstSlot(now) >= HOURS * 2) {
+    day = addDays(day, 1);
+  }
+  return day.getDay() === 0 ? addDays(day, 1) : day;
+}

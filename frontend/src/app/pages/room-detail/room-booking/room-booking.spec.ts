@@ -28,6 +28,10 @@ describe('RoomBooking', () => {
     return new URLSearchParams(href.split('?')[1]);
   }
 
+  // Lundi 7 décembre 2026, 7 h : tous les créneaux du jour sont encore libres.
+  beforeEach(() => vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 7, 7) }));
+  afterEach(() => vi.useRealTimers());
+
   it('heures des demi-heures', () => {
     expect(slotTime(0)).toBe('08:00');
     expect(slotTime(3)).toBe('09:30');
@@ -56,5 +60,43 @@ describe('RoomBooking', () => {
     await pick(20);
     expect(element().textContent).toContain('Durée limitée à 4 heures');
     expect(link().get('fin')).toBe('12:00');
+  });
+
+  it('propose 10 h à 12 h le matin', async () => {
+    await open();
+    expect(link().get('date')).toBe('2026-12-07');
+    expect(link().get('debut')).toBe('10:00');
+    expect(link().get('fin')).toBe('12:00');
+  });
+
+  it("l'après-midi : ne propose pas un créneau déjà passé", async () => {
+    vi.setSystemTime(new Date(2026, 11, 7, 15, 10));
+    await open();
+    expect(link().get('date')).toBe('2026-12-07');
+    expect(link().get('debut')).toBe('15:30');
+    expect(link().get('fin')).toBe('17:30');
+    const cells = element().querySelectorAll<HTMLButtonElement>('.cell');
+    expect(cells[14].disabled).toBe(true);
+    expect(cells[15].disabled).toBe(false);
+  });
+
+  it('retour à aujourd’hui avec une heure passée : avance le créneau', async () => {
+    vi.setSystemTime(new Date(2026, 11, 7, 15, 10));
+    await open();
+    const days = element().querySelectorAll<HTMLButtonElement>('.day');
+    days[1].click();
+    await fixture.whenStable();
+    await pick(0);
+    expect(link().get('debut')).toBe('08:00');
+    days[0].click();
+    await fixture.whenStable();
+    expect(link().get('debut')).toBe('15:30');
+  });
+
+  it('campus fermé pour la journée : commence le lendemain', async () => {
+    vi.setSystemTime(new Date(2026, 11, 7, 21));
+    await open();
+    expect(link().get('date')).toBe('2026-12-08');
+    expect(link().get('debut')).toBe('10:00');
   });
 });

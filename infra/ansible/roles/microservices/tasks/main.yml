@@ -1,0 +1,9 @@
+---
+- name: Vérifier la base préparée par Terraform
+  ansible.builtin.import_tasks: base.yml
+
+- name: Déployer les composants
+  ansible.builtin.import_tasks: deploiement.yml
+
+- name: Vérifier que l'application répond
+  ansible.builtin.import_tasks: verification.yml

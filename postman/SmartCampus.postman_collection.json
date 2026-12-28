@@ -1,0 +1,1457 @@
+{
+  "info": {
+    "_postman_id": "26e78f8e-b817-5c94-96d5-b1ed6d90cf91",
+    "name": "SmartCampus — Démonstration",
+    "description": "Principales fonctions de l'API SmartCampus à travers la gateway.\n\n1. Importer aussi `SmartCampus.postman_environment.json` et sélectionner cet environnement.\n2. Vérifier `gatewayUrl` et renseigner les trois mots de passe des comptes de démonstration (valeurs locales, à ne pas exporter).\n3. Lancer les dossiers dans l'ordre, ou toute la collection avec « Run ».",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Accès refusé sans jeton (401)",
+      "description": "La gateway refuse toute requête sans jeton valide.",
+      "item": [
+        {
+          "name": "Salles sans jeton",
+          "id": "ddbcd730-9831-5cfd-88be-6e7fddf67853",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Accès refusé (401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gatewayUrl}}/api/rooms",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "rooms"
+              ]
+            },
+            "description": "Aucun en-tête Authorization : 401."
+          },
+          "response": []
+        },
+        {
+          "name": "Jeton falsifié",
+          "id": "4accffb5-cd6e-5abd-a7d2-dcd773ec6282",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Accès refusé (401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gatewayUrl}}/api/rooms",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "rooms"
+              ]
+            },
+            "description": "Un jeton mal signé est refusé : 401.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "jeton.falsifie.invalide",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Connexion avec un compte inconnu",
+          "id": "fd4746bd-c52f-53f7-8a54-b2572debb498",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Connexion refusée (401)', () => pm.response.to.have.status(401));",
+                  "pm.test('Message générique', () => pm.expect(pm.response.json().detail).to.eql('E-mail ou mot de passe incorrect'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/api/auth/login",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Le message ne dit pas si le compte existe.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"inconnu@usms.ac.ma\",\n  \"password\": \"mauvais-mot-de-passe\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ],
+      "auth": {
+        "type": "noauth"
+      }
+    },
+    {
+      "name": "2. Connexion",
+      "description": "Chaque connexion enregistre son jeton automatiquement.",
+      "item": [
+        {
+          "name": "Connexion étudiant",
+          "id": "8f6e0431-4838-51ff-bb42-2b29f2cad8ed",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('motDePasseEtudiant')) {",
+                  "  console.warn('Renseigner motDePasseEtudiant dans l\\'environnement SmartCampus.');",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Connexion acceptée', () => pm.response.to.have.status(200));",
+                  "const corps = pm.response.json();",
+                  "pm.test('Rôle ETUDIANT', () => pm.expect(corps.user.role).to.eql('ETUDIANT'));",
+                  "pm.collectionVariables.set('jetonEtudiant', corps.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/api/auth/login",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Le jeton reçu est enregistré dans la variable `jetonEtudiant` et utilisé par les requêtes suivantes.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{emailEtudiant}}\",\n  \"password\": \"{{motDePasseEtudiant}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Connexion enseignant",
+          "id": "528ba52a-1aa1-5d46-a59f-cc445f859ffe",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('motDePasseEnseignant')) {",
+                  "  console.warn('Renseigner motDePasseEnseignant dans l\\'environnement SmartCampus.');",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Connexion acceptée', () => pm.response.to.have.status(200));",
+                  "const corps = pm.response.json();",
+                  "pm.test('Rôle ENSEIGNANT', () => pm.expect(corps.user.role).to.eql('ENSEIGNANT'));",
+                  "pm.collectionVariables.set('jetonEnseignant', corps.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/api/auth/login",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Le jeton reçu est enregistré dans la variable `jetonEnseignant` et utilisé par les requêtes suivantes.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{emailEnseignant}}\",\n  \"password\": \"{{motDePasseEnseignant}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Connexion administrateur",
+          "id": "a7170cc3-bb7a-51e8-8ebc-5f669ce3eb0a",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('motDePasseAdmin')) {",
+                  "  console.warn('Renseigner motDePasseAdmin dans l\\'environnement SmartCampus.');",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Connexion acceptée', () => pm.response.to.have.status(200));",
+                  "const corps = pm.response.json();",
+                  "pm.test('Rôle ADMIN', () => pm.expect(corps.user.role).to.eql('ADMIN'));",
+                  "pm.collectionVariables.set('jetonAdmin', corps.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/api/auth/login",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Le jeton reçu est enregistré dans la variable `jetonAdmin` et utilisé par les requêtes suivantes.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{emailAdmin}}\",\n  \"password\": \"{{motDePasseAdmin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Mon compte",
+          "id": "c3ac19ce-00ee-5702-afc0-404fc45e0791",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Compte lu', () => pm.response.to.have.status(200));",
+                  "pm.test('Compte étudiant', () => pm.expect(pm.response.json().role).to.eql('ETUDIANT'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gatewayUrl}}/api/auth/me",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            },
+            "description": "Le compte lu dans le jeton de l'étudiant.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jetonEtudiant}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. Salles",
+      "description": "Recherche et détail des salles.",
+      "item": [
+        {
+          "name": "Toutes les salles",
+          "id": "711e2a87-2b39-5351-870f-ea201bfeee00",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Liste reçue', () => pm.response.to.have.status(200));",
+                  "const page = pm.response.json();",
+                  "pm.test('Au moins une salle', () => pm.expect(page.items).to.not.be.empty);",
+                  "pm.collectionVariables.set('salles', JSON.stringify(page.items.map(({ id, capacity }) => ({ id, capacity }))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gatewayUrl}}/api/rooms?page=0&size=100",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "rooms"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "100"
+                }
+              ]
+            },
+            "description": "Liste paginée des salles actives."
+          },
+          "response": []
+        },
+        {
+          "name": "Labos d'au moins 25 places",
+          "id": "eb73f511-552e-5382-9b1e-846af0b8bcbf",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Recherche acceptée', () => pm.response.to.have.status(200));",
+                  "pm.test('Résultats conformes aux filtres', () => {",
+                  "  pm.response.json().items.forEach((salle) => {",
+                  "    pm.expect(salle.type).to.eql('LABO');",
+                  "    pm.expect(salle.capacity).to.be.at.least(25);",
+                  "  });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gatewayUrl}}/api/rooms?type=LABO&minCapacity=25",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "rooms"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "LABO"
+                },
+                {
+                  "key": "minCapacity",
+                  "value": "25"
+                }
+              ]
+            },
+            "description": "Les filtres se combinent."
+          },
+          "response": []
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{jetonEtudiant}}",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "4. Réservations",
+      "description": "Le créneau choisi est libre et tombe une semaine plus tard, hors dimanche : la collection se rejoue sans rien modifier.",
+      "item": [
+        {
+          "name": "Salles occupées ce jour-là",
+          "id": "1aa5d3b7-4c55-53b2-a2c8-182b46ee05c3",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const jour = new Date();",
+                  "jour.setDate(jour.getDate() + 7);",
+                  "if (jour.getDay() === 0) jour.setDate(jour.getDate() + 1);",
+                  "const deux = (n) => String(n).padStart(2, '0');",
+                  "pm.collectionVariables.set('dateReservation', `${jour.getFullYear()}-${deux(jour.getMonth() + 1)}-${deux(jour.getDate())}`);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Occupation lue', () => pm.response.to.have.status(200));",
+                  "const prises = new Set(pm.response.json()",
+                  "  .filter((r) => r.start < '19:00' && r.end > '18:00')",
+                  "  .map((r) => r.roomId));",
+                  "const libre = JSON.parse(pm.collectionVariables.get('salles')).find((s) => !prises.has(s.id));",
+                  "pm.test('Une salle est libre', () => pm.expect(libre).to.be.an('object'));",
+                  "pm.collectionVariables.set('salleId', libre.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gatewayUrl}}/api/bookings/occupancy?date={{dateReservation}}",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "occupancy"
+              ],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "{{dateReservation}}"
+                }
+              ]
+            },
+            "description": "Choisit une salle libre de 18 h à 19 h pour la suite."
+          },
+          "response": []
+        },
+        {
+          "name": "Détail de la salle choisie",
+          "id": "5a74bf38-0d81-592a-801d-69b044360c8a",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Salle trouvée', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gatewayUrl}}/api/rooms/{{salleId}}",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "rooms",
+                "{{salleId}}"
+              ]
+            },
+            "description": "Équipements, capacité et problèmes en cours."
+          },
+          "response": []
+        },
+        {
+          "name": "Réserver la salle",
+          "id": "b460ca1c-2637-5e4e-9133-1bf87364ad06",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Réservation créée', () => pm.response.to.have.status(201));",
+                  "const reservation = pm.response.json();",
+                  "pm.test('Réservation confirmée', () => pm.expect(reservation.status).to.eql('CONFIRMED'));",
+                  "pm.collectionVariables.set('reservationId', reservation.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/api/bookings",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ]
+            },
+            "description": "Réservation confirmée tout de suite.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roomId\": {{salleId}},\n  \"date\": \"{{dateReservation}}\",\n  \"start\": \"18:00\",\n  \"end\": \"19:00\",\n  \"attendees\": 5,\n  \"purpose\": \"Démonstration Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Même créneau demandé par un enseignant (409)",
+          "id": "5abb0e31-dab3-5d73-9804-b9bc70dfffd7",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Conflit détecté (409)', () => pm.response.to.have.status(409));",
+                  "pm.test('Créneau indisponible', () => pm.expect(pm.response.json().detail).to.eql('Créneau indisponible'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/api/bookings",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ]
+            },
+            "description": "Pas de double réservation.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jetonEnseignant}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roomId\": {{salleId}},\n  \"date\": \"{{dateReservation}}\",\n  \"start\": \"18:30\",\n  \"end\": \"19:30\",\n  \"attendees\": 5,\n  \"purpose\": \"Réunion pédagogique\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Mes réservations",
+          "id": "930db8f7-70a3-5ec9-b76c-c7b3e58f528d",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Liste reçue', () => pm.response.to.have.status(200));",
+                  "const id = Number(pm.collectionVariables.get('reservationId'));",
+                  "pm.test('Réservation présente', () => pm.expect(pm.response.json().map((r) => r.id)).to.include(id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gatewayUrl}}/api/bookings/me",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "me"
+              ]
+            },
+            "description": "La nouvelle réservation est dans la liste."
+          },
+          "response": []
+        },
+        {
+          "name": "Annuler ma réservation",
+          "id": "83a23a38-5199-5297-bf4c-2dcc95ac3b84",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Annulation acceptée', () => pm.response.to.have.status(200));",
+                  "pm.test('Réservation annulée', () => pm.expect(pm.response.json().status).to.eql('CANCELLED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{gatewayUrl}}/api/bookings/{{reservationId}}/cancel",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "{{reservationId}}",
+                "cancel"
+              ]
+            },
+            "description": "Le créneau redevient libre."
+          },
+          "response": []
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{jetonEtudiant}}",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "5. Signalements",
+      "description": "Un étudiant signale un problème.",
+      "item": [
+        {
+          "name": "Signaler un problème",
+          "id": "2401a2eb-23a1-5c38-aa93-479b824fa0bd",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Signalement créé', () => pm.response.to.have.status(201));",
+                  "const signalement = pm.response.json();",
+                  "pm.test('Signalement ouvert', () => pm.expect(signalement.status).to.eql('OUVERT'));",
+                  "pm.collectionVariables.set('signalementId', signalement.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/api/incidents",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "incidents"
+              ]
+            },
+            "description": "Le signalement est ouvert avec une priorité normale.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roomId\": {{salleId}},\n  \"category\": \"AUTRE\",\n  \"description\": \"Démonstration Postman : la porte ferme mal.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Même signalement une seconde fois (409)",
+          "id": "40efec03-bec0-5309-b211-eebec7a520b8",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Doublon refusé (409)', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/api/incidents",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "incidents"
+              ]
+            },
+            "description": "Un problème encore ouvert n'est pas signalé deux fois par la même personne.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roomId\": {{salleId}},\n  \"category\": \"AUTRE\",\n  \"description\": \"Démonstration Postman : la porte ferme mal.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Mes signalements",
+          "id": "cc2c37e9-2f22-5d84-a9b4-e9c487abd10f",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Liste reçue', () => pm.response.to.have.status(200));",
+                  "const id = Number(pm.collectionVariables.get('signalementId'));",
+                  "pm.test('Signalement présent', () => pm.expect(pm.response.json().map((s) => s.id)).to.include(id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gatewayUrl}}/api/incidents/me",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "incidents",
+                "me"
+              ]
+            },
+            "description": "Suivi par l'auteur."
+          },
+          "response": []
+        },
+        {
+          "name": "Problèmes en cours de la salle",
+          "id": "bdad2d5f-9a73-5d83-91c9-f719c3344eaa",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Liste reçue', () => pm.response.to.have.status(200));",
+                  "pm.test('Auteur masqué', () => pm.response.json().forEach((s) => pm.expect(s.reporterEmail).to.not.be.ok));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gatewayUrl}}/api/incidents/rooms/{{salleId}}",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "incidents",
+                "rooms",
+                "{{salleId}}"
+              ]
+            },
+            "description": "Un étudiant ne voit pas l'e-mail de l'auteur."
+          },
+          "response": []
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{jetonEtudiant}}",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "6. Accès refusé à un étudiant (403)",
+      "description": "Le jeton est valide, mais le rôle ne suffit pas.",
+      "item": [
+        {
+          "name": "Toutes les réservations",
+          "id": "3077b60b-ead5-5762-b5fc-182f046b07da",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Accès refusé (403)', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gatewayUrl}}/api/bookings",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ]
+            },
+            "description": "Réservé à l'administration."
+          },
+          "response": []
+        },
+        {
+          "name": "Traiter un signalement",
+          "id": "8a297e6a-d646-54b5-be2c-127de75349f5",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Accès refusé (403)', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/api/incidents/{{signalementId}}",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "incidents",
+                "{{signalementId}}"
+              ]
+            },
+            "description": "Réservé à l'administration.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"RESOLU\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Liste des comptes",
+          "id": "43dd5335-dbb2-5294-bb5f-e1a155f70980",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Accès refusé (403)', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gatewayUrl}}/api/auth/users",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "users"
+              ]
+            },
+            "description": "Réservé à l'administration."
+          },
+          "response": []
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{jetonEtudiant}}",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "7. Administration",
+      "description": "Les mêmes ressources avec le jeton de l'administrateur.",
+      "item": [
+        {
+          "name": "Réservations de tous les utilisateurs",
+          "id": "88f33faa-b157-5cf3-9319-9f6e2cf15103",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Liste reçue', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gatewayUrl}}/api/bookings",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Signalements ouverts",
+          "id": "7d1411dc-56ae-5eda-a5b9-3f198282d974",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Liste reçue', () => pm.response.to.have.status(200));",
+                  "const id = Number(pm.collectionVariables.get('signalementId'));",
+                  "const signalement = pm.response.json().find((s) => s.id === id);",
+                  "pm.test('Auteur visible', () => pm.expect(signalement.reporterEmail).to.eql(pm.environment.get('emailEtudiant')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gatewayUrl}}/api/incidents?status=OUVERT",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "incidents"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "OUVERT"
+                }
+              ]
+            },
+            "description": "L'administrateur voit l'auteur."
+          },
+          "response": []
+        },
+        {
+          "name": "Prendre en charge",
+          "id": "6a877150-42c2-573d-a77a-d7200270aa37",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Mise à jour acceptée', () => pm.response.to.have.status(200));",
+                  "pm.test('En cours', () => pm.expect(pm.response.json().status).to.eql('EN_COURS'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/api/incidents/{{signalementId}}",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "incidents",
+                "{{signalementId}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"EN_COURS\",\n  \"priority\": \"HAUTE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Rejeter sans raison (400)",
+          "id": "f6f5e235-3ae8-5b83-98f1-f5e98694995e",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Raison exigée (400)', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/api/incidents/{{signalementId}}",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "incidents",
+                "{{signalementId}}"
+              ]
+            },
+            "description": "Un rejet doit être expliqué.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"REJETE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Résoudre",
+          "id": "108a0e80-a95b-5bec-9d3c-105b8267c790",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Mise à jour acceptée', () => pm.response.to.have.status(200));",
+                  "pm.test('Résolu', () => pm.expect(pm.response.json().status).to.eql('RESOLU'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/api/incidents/{{signalementId}}",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "incidents",
+                "{{signalementId}}"
+              ]
+            },
+            "description": "Clôt le signalement avec une réponse à l'auteur.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"RESOLU\",\n  \"comment\": \"Porte réparée.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Journal de sécurité",
+          "id": "08b5441d-ba84-55e8-8e59-53d88ba71128",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Journal reçu', () => pm.response.to.have.status(200));",
+                  "pm.test('Échec de connexion journalisé', () => pm.expect(pm.response.json().total).to.be.above(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gatewayUrl}}/api/auth/security-events?email=inconnu&size=5",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "security-events"
+              ],
+              "query": [
+                {
+                  "key": "email",
+                  "value": "inconnu"
+                },
+                {
+                  "key": "size",
+                  "value": "5"
+                }
+              ]
+            },
+            "description": "On y retrouve la connexion refusée du début."
+          },
+          "response": []
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{jetonAdmin}}",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "8. Déconnexion",
+      "description": "Après la déconnexion, l'ancien jeton ne marche plus.",
+      "item": [
+        {
+          "name": "Se déconnecter",
+          "id": "2284a723-a0fd-5473-b5de-491bfb460aaf",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Déconnexion acceptée', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{gatewayUrl}}/api/auth/logout",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "logout"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Ancien jeton refusé (401)",
+          "id": "e96e00f7-4ce6-53eb-a019-1b83b77420dc",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "setTimeout(() => {}, 2000);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Jeton révoqué (401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gatewayUrl}}/api/rooms",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "rooms"
+              ]
+            },
+            "description": "La révocation passe par RabbitMQ : on attend deux secondes avant de vérifier."
+          },
+          "response": []
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{jetonEtudiant}}",
+            "type": "string"
+          }
+        ]
+      }
+    }
+  ],
+  "auth": {
+    "type": "noauth"
+  },
+  "variable": [
+    {
+      "key": "jetonEtudiant",
+      "value": ""
+    },
+    {
+      "key": "jetonEnseignant",
+      "value": ""
+    },
+    {
+      "key": "jetonAdmin",
+      "value": ""
+    },
+    {
+      "key": "salles",
+      "value": ""
+    },
+    {
+      "key": "salleId",
+      "value": ""
+    },
+    {
+      "key": "dateReservation",
+      "value": ""
+    },
+    {
+      "key": "reservationId",
+      "value": ""
+    },
+    {
+      "key": "signalementId",
+      "value": ""
+    }
+  ]
+}
